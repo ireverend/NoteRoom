@@ -37,26 +37,71 @@ export function Header({
     });
   }
 
-  const isOnProfile = pathname === '/profile' || pathname.startsWith('/profile/');
+  const isOnProfile =
+    pathname === '/profile' || pathname.startsWith('/profile/');
+
+  const languageSwitch = (
+    <div
+      role="group"
+      aria-label={tHeader('languageLabel')}
+      className="inline-flex shrink-0 items-center gap-0.5 rounded-md border border-border bg-card p-0.5"
+    >
+      <button
+        type="button"
+        disabled={isChangingLang}
+        onClick={() => handleLanguageSwitch('tr')}
+        aria-label={tHeader('switchToTurkish')}
+        aria-pressed={locale === 'tr'}
+        className={`min-h-8 min-w-8 rounded-sm px-2 text-xs font-semibold transition-colors ${
+          locale === 'tr'
+            ? 'bg-soft-accent text-accent'
+            : 'text-muted hover:text-text'
+        }`}
+      >
+        {tHeader('languageShortTr')}
+      </button>
+      <button
+        type="button"
+        disabled={isChangingLang}
+        onClick={() => handleLanguageSwitch('en')}
+        aria-label={tHeader('switchToEnglish')}
+        aria-pressed={locale === 'en'}
+        className={`min-h-8 min-w-8 rounded-sm px-2 text-xs font-semibold transition-colors ${
+          locale === 'en'
+            ? 'bg-soft-accent text-accent'
+            : 'text-muted hover:text-text'
+        }`}
+      >
+        {tHeader('languageShortEn')}
+      </button>
+    </div>
+  );
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-bg/95 backdrop-blur-xs">
-      <div className="mx-auto flex h-16 max-w-4xl items-center justify-between gap-4 px-5 sm:px-8">
+      <div className="mx-auto flex h-16 max-w-4xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-8">
         <Link
           href="/"
           aria-label={tHeader('homeAria')}
-          className="text-xl font-bold tracking-tight text-text transition-opacity hover:opacity-80"
+          className="shrink-0 text-xl font-bold tracking-tight text-text transition-opacity hover:opacity-80"
         >
           {tCommon('appName')}
         </Link>
 
         {isAuthenticated ? (
-          <nav className="flex min-w-0 items-center gap-3 sm:gap-5">
+          <nav className="flex min-w-0 items-center gap-2.5 sm:gap-4">
+            {languageSwitch}
+
+            <span
+              className="h-4 w-px shrink-0 bg-border"
+              aria-hidden="true"
+            />
+
             <Link
               href="/profile"
               aria-label={tHeader('profileAria')}
               aria-current={isOnProfile ? 'page' : undefined}
-              className={`max-w-[160px] truncate py-1 text-sm transition-colors sm:max-w-[240px] ${
+              className={`max-w-[105px] truncate py-1 text-sm transition-colors sm:max-w-[200px] ${
                 isOnProfile
                   ? 'border-b-2 border-accent font-semibold text-accent'
                   : 'text-text hover:text-accent'
@@ -80,40 +125,7 @@ export function Header({
             </button>
           </nav>
         ) : (
-          <div
-            role="group"
-            aria-label={tHeader('languageLabel')}
-            className="inline-flex items-center gap-1 rounded-md border border-border bg-card p-0.5"
-          >
-            <button
-              type="button"
-              disabled={isChangingLang}
-              onClick={() => handleLanguageSwitch('tr')}
-              aria-label={tHeader('switchToTurkish')}
-              aria-pressed={locale === 'tr'}
-              className={`min-h-8 min-w-9 rounded-sm px-2.5 text-xs font-semibold transition-colors ${
-                locale === 'tr'
-                  ? 'bg-soft-accent text-accent'
-                  : 'text-muted hover:text-text'
-              }`}
-            >
-              {tHeader('languageShortTr')}
-            </button>
-            <button
-              type="button"
-              disabled={isChangingLang}
-              onClick={() => handleLanguageSwitch('en')}
-              aria-label={tHeader('switchToEnglish')}
-              aria-pressed={locale === 'en'}
-              className={`min-h-8 min-w-9 rounded-sm px-2.5 text-xs font-semibold transition-colors ${
-                locale === 'en'
-                  ? 'bg-soft-accent text-accent'
-                  : 'text-muted hover:text-text'
-              }`}
-            >
-              {tHeader('languageShortEn')}
-            </button>
-          </div>
+          languageSwitch
         )}
       </div>
     </header>

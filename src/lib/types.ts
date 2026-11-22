@@ -4,15 +4,15 @@ export type ThemePreference = 'system' | 'light' | 'dark';
 export type UserRole = 'member' | 'admin';
 
 export const FONT_OPTIONS = [
-  'georgia',
   'lora',
+  'georgia',
   'inter',
   'open_sans',
   'arial',
 ] as const;
 
 export type FontPreference = (typeof FONT_OPTIONS)[number];
-export const DEFAULT_FONT: FontPreference = 'georgia';
+export const DEFAULT_FONT: FontPreference = 'lora';
 
 export const STUDY_YEAR_OPTIONS = [
   '',

@@ -14,7 +14,7 @@
   --error: #B3412F;
   --error-soft: color-mix(in srgb, var(--error) 10%, var(--card));
   --accent-hover: color-mix(in srgb, var(--accent) 88%, var(--text));
-  --font-site: Georgia, 'Times New Roman', serif;
+  --font-site: var(--font-lora), Georgia, serif;
 }
 
 .dark {

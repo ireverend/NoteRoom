@@ -461,7 +461,7 @@ export function ProfileView({
                             >
                               {tPrefs(`fonts.${option}`)}
                             </span>
-                            {option === 'georgia' && (
+                            {option === 'lora' && (
                               <span className="text-xs text-muted">
                                 ({tPrefs('defaultBadge')})
                               </span>
