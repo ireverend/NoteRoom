@@ -27,6 +27,27 @@ export const STUDY_YEAR_OPTIONS = [
 
 export type StudyYearOption = (typeof STUDY_YEAR_OPTIONS)[number];
 
+export const POST_CATEGORIES = [
+  'lecture_notes',
+  'quiz',
+  'midterm',
+  'final',
+  'homework',
+  'lab',
+  'question',
+  'review',
+  'other',
+] as const;
+
+export type PostCategory = (typeof POST_CATEGORIES)[number];
+export const DEFAULT_POST_CATEGORY: PostCategory = 'lecture_notes';
+
+export const WEEK_ELIGIBLE_CATEGORIES: readonly PostCategory[] = [
+  'lecture_notes',
+  'homework',
+  'lab',
+];
+
 export const COURSE_FILES_BUCKET = 'course-files';
 
 export const ALLOWED_UPLOAD_MIME_TYPES = [
@@ -102,8 +123,8 @@ export interface RoomPost {
   author_display_name: string;
   title: string;
   body: string;
-  week: number;
-  topic: string;
+  week: number | null;
+  category: PostCategory;
   created_at: string;
   updated_at: string;
   files: PostFile[];
@@ -138,6 +159,20 @@ export function isValidStudyYear(
     value !== null &&
     (STUDY_YEAR_OPTIONS as readonly string[]).includes(value)
   );
+}
+
+export function isValidPostCategory(
+  value: string | undefined | null
+): value is PostCategory {
+  return (
+    value !== undefined &&
+    value !== null &&
+    (POST_CATEGORIES as readonly string[]).includes(value)
+  );
+}
+
+export function categorySupportsWeek(category: PostCategory): boolean {
+  return WEEK_ELIGIBLE_CATEGORIES.includes(category);
 }
 
 export function isAllowedUploadMimeType(

@@ -7,7 +7,12 @@ import { LeaveRoomButton } from '@/components/LeaveRoomButton';
 import { PhotoLightbox } from '@/components/PhotoLightbox';
 import { PostComposer } from '@/components/PostComposer';
 import { PostItem } from '@/components/PostItem';
-import type { PostFile, RoomPost } from '@/lib/types';
+import {
+  POST_CATEGORIES,
+  type PostCategory,
+  type PostFile,
+  type RoomPost,
+} from '@/lib/types';
 
 export function RoomFeedView({
   courseId,
@@ -30,8 +35,8 @@ export function RoomFeedView({
   const tPosts = useTranslations('room.posts');
 
   const [isComposerOpen, setIsComposerOpen] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [selectedWeek, setSelectedWeek] = useState<string>('');
-  const [selectedTopic, setSelectedTopic] = useState<string>('');
   const [lightbox, setLightbox] = useState<{
     photos: PostFile[];
     index: number;
@@ -40,38 +45,32 @@ export function RoomFeedView({
   const usedWeeks = useMemo(() => {
     const set = new Set<number>();
     for (const post of initialPosts) {
-      set.add(post.week);
+      if (post.week !== null) {
+        set.add(post.week);
+      }
     }
     return Array.from(set).sort((a, b) => a - b);
   }, [initialPosts]);
 
-  const usedTopics = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const post of initialPosts) {
-      const key = post.topic.trim().toLowerCase();
-      if (key && !map.has(key)) {
-        map.set(key, post.topic.trim());
-      }
-    }
-    return Array.from(map.values()).sort((a, b) => a.localeCompare(b));
-  }, [initialPosts]);
-
   const filteredPosts = useMemo(() => {
     return initialPosts.filter((post) => {
-      if (selectedWeek && post.week !== Number(selectedWeek)) {
+      if (selectedCategory && post.category !== (selectedCategory as PostCategory)) {
         return false;
       }
-      if (
-        selectedTopic &&
-        post.topic.trim().toLowerCase() !== selectedTopic.trim().toLowerCase()
-      ) {
+      if (selectedWeek && post.week !== Number(selectedWeek)) {
         return false;
       }
       return true;
     });
-  }, [initialPosts, selectedTopic, selectedWeek]);
+  }, [initialPosts, selectedCategory, selectedWeek]);
 
-  const hasActiveFilters = Boolean(selectedWeek || selectedTopic);
+  const hasWeeksInRoom = usedWeeks.length > 0;
+  const hasActiveFilters = Boolean(selectedCategory || selectedWeek);
+
+  function clearFilters() {
+    setSelectedCategory('');
+    setSelectedWeek('');
+  }
 
   return (
     <section className="mx-auto w-full max-w-3xl">
@@ -110,66 +109,64 @@ export function RoomFeedView({
       {isMember && isComposerOpen && (
         <PostComposer
           courseId={courseId}
-          existingTopics={usedTopics}
           onSuccess={() => setIsComposerOpen(false)}
           onCancel={() => setIsComposerOpen(false)}
         />
       )}
 
-      {/* Week & Topic filters */}
+      {/* Category & optional Week filters */}
       {initialPosts.length > 0 && (
         <div className="mt-6 flex flex-col gap-3 border-b border-border pb-6 sm:flex-row sm:items-end">
           <div className="flex-1 space-y-1">
             <label
-              htmlFor="filter-week"
+              htmlFor="filter-category"
               className="block text-xs font-medium text-muted"
             >
-              {tPosts('filterWeekLabel')}
+              {tPosts('filterCategoryLabel')}
             </label>
             <select
-              id="filter-week"
-              value={selectedWeek}
-              onChange={(e) => setSelectedWeek(e.target.value)}
+              id="filter-category"
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
               className="block min-h-10 w-full rounded-md border border-border bg-card px-3 py-2 text-sm text-text focus:border-accent focus:outline-none"
             >
-              <option value="">{tPosts('filterAllWeeks')}</option>
-              {usedWeeks.map((week) => (
-                <option key={week} value={week}>
-                  {tPosts('weekLabel', { week })}
+              <option value="">{tPosts('filterAllCategories')}</option>
+              {POST_CATEGORIES.map((category) => (
+                <option key={category} value={category}>
+                  {tPosts(`categories.${category}`)}
                 </option>
               ))}
             </select>
           </div>
 
-          <div className="flex-1 space-y-1">
-            <label
-              htmlFor="filter-topic"
-              className="block text-xs font-medium text-muted"
-            >
-              {tPosts('filterTopicLabel')}
-            </label>
-            <select
-              id="filter-topic"
-              value={selectedTopic}
-              onChange={(e) => setSelectedTopic(e.target.value)}
-              className="block min-h-10 w-full rounded-md border border-border bg-card px-3 py-2 text-sm text-text focus:border-accent focus:outline-none"
-            >
-              <option value="">{tPosts('filterAllTopics')}</option>
-              {usedTopics.map((topic) => (
-                <option key={topic} value={topic}>
-                  {topic}
-                </option>
-              ))}
-            </select>
-          </div>
+          {hasWeeksInRoom && (
+            <div className="flex-1 space-y-1">
+              <label
+                htmlFor="filter-week"
+                className="block text-xs font-medium text-muted"
+              >
+                {tPosts('filterWeekLabel')}
+              </label>
+              <select
+                id="filter-week"
+                value={selectedWeek}
+                onChange={(e) => setSelectedWeek(e.target.value)}
+                className="block min-h-10 w-full rounded-md border border-border bg-card px-3 py-2 text-sm text-text focus:border-accent focus:outline-none"
+              >
+                <option value="">{tPosts('filterAllWeeks')}</option>
+                {usedWeeks.map((week) => (
+                  <option key={week} value={week}>
+                    {tPosts('weekLabel', { week })}
+                  </option>
+                ))}
+              </select>
+            </div>
+          )}
 
           {hasActiveFilters && (
             <button
               type="button"
-              onClick={() => {
-                setSelectedWeek('');
-                setSelectedTopic('');
-              }}
+              onClick={clearFilters}
               className="min-h-10 shrink-0 rounded-md border border-border bg-card px-3.5 py-2 text-xs font-medium text-muted transition-colors hover:border-accent hover:text-text"
             >
               {tPosts('clearFilters')}
@@ -198,10 +195,7 @@ export function RoomFeedView({
           </p>
           <button
             type="button"
-            onClick={() => {
-              setSelectedWeek('');
-              setSelectedTopic('');
-            }}
+            onClick={clearFilters}
             className="mt-4 min-h-10 rounded-md border border-border bg-bg px-4 py-2 text-xs font-semibold text-accent transition-colors hover:border-accent"
           >
             {tPosts('clearFilters')}
@@ -217,7 +211,6 @@ export function RoomFeedView({
               currentUserId={currentUserId}
               isMember={isMember}
               isAdmin={isAdmin}
-              existingTopics={usedTopics}
               onOpenPhotos={(photos, index) => setLightbox({ photos, index })}
             />
           ))}
