@@ -37,8 +37,8 @@
   },
   "auth": {
     "emailLabel": "E-posta",
-    "emailPlaceholder": "ad@ornek.com",
-    "emailHint": "6 haneli doğrulama kodunu alabileceğiniz bir e-posta adresi kullanın.",
+    "emailPlaceholder": "ad.soyad@stu.aydin.edu.tr",
+    "emailHint": "Yalnızca @stu.aydin.edu.tr öğrenci e-postaları (veya onaylı e-posta adresleri) kayıt olabilir.",
     "passwordLabel": "Şifre",
     "passwordPlaceholder": "En az 8 karakter",
     "confirmPasswordLabel": "Şifreyi onayla",
@@ -57,7 +57,7 @@
     },
     "signup": {
       "title": "Hesap oluştur",
-      "subtitle": "E-posta adresinize 6 haneli bir doğrulama kodu göndereceğiz.",
+      "subtitle": "@stu.aydin.edu.tr öğrenci e-postanız (veya onaylı bir e-posta) ile kayıt olun. Doğrulama için 6 haneli kod göndereceğiz.",
       "submit": "6 haneli kod gönder",
       "submitting": "Hesap oluşturuluyor...",
       "hasAccount": "Zaten hesabın var mı?",
@@ -82,8 +82,7 @@
     "errors": {
       "supabaseNotConfigured": "Supabase henüz yapılandırılmadı. Lütfen önce anahtarlarınızı .env.local dosyasına ekleyin.",
       "invalidEmail": "Lütfen geçerli bir e-posta adresi girin.",
-      "domainNotAllowed": "Bu e-posta alan adıyla şu anda kayıt olunamıyor.",
-      "domainNotAllowedWithList": "Yalnızca {domains} uzantılı e-posta adreslerine izin verilir.",
+      "emailNotAllowed": "Yalnızca @stu.aydin.edu.tr öğrenci e-postaları veya önceden onaylı e-posta adresleri kayıt olabilir.",
       "passwordTooShort": "Şifre en az 8 karakter olmalıdır.",
       "passwordsDoNotMatch": "Şifreler eşleşmiyor.",
       "invalidCredentials": "E-posta veya şifre hatalı.",
@@ -93,7 +92,6 @@
       "userAlreadyExists": "Bu e-posta adresiyle zaten bir hesap var. Giriş yapmayı deneyin.",
       "rateLimited": "Çok fazla deneme yapıldı. Lütfen bir dakika bekleyip tekrar deneyin.",
       "emailSendFailed": "Doğrulama e-postası gönderilemedi. Lütfen biraz bekleyip tekrar deneyin (Supabase'in yerleşik e-posta göndericisinin saatlik limiti düşüktür).",
-      "databaseRejected": "Kayıt veritabanı kontrolü tarafından reddedildi. E-postanızın izinli olduğundan ve güncel SQL kurulum betiğinin Supabase'te çalıştırıldığından emin olun.",
       "generic": "Bir hata oluştu. Lütfen tekrar deneyin."
     }
   },

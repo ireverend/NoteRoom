@@ -37,8 +37,8 @@
   },
   "auth": {
     "emailLabel": "Email",
-    "emailPlaceholder": "you@example.com",
-    "emailHint": "Use an email address you can open to get your 6-digit code.",
+    "emailPlaceholder": "name.surname@stu.aydin.edu.tr",
+    "emailHint": "Only @stu.aydin.edu.tr student emails (or approved email addresses) can sign up.",
     "passwordLabel": "Password",
     "passwordPlaceholder": "At least 8 characters",
     "confirmPasswordLabel": "Confirm password",
@@ -57,7 +57,7 @@
     },
     "signup": {
       "title": "Create an account",
-      "subtitle": "We will send a 6-digit confirmation code to your email.",
+      "subtitle": "Sign up with your @stu.aydin.edu.tr student email (or an approved email). We will send a 6-digit code to confirm it.",
       "submit": "Send 6-digit code",
       "submitting": "Creating account...",
       "hasAccount": "Already have an account?",
@@ -82,8 +82,7 @@
     "errors": {
       "supabaseNotConfigured": "Supabase is not configured yet. Please add your keys to .env.local first.",
       "invalidEmail": "Please enter a valid email address.",
-      "domainNotAllowed": "This email domain is not allowed to sign up right now.",
-      "domainNotAllowedWithList": "Only email addresses ending in {domains} are allowed.",
+      "emailNotAllowed": "Only @stu.aydin.edu.tr student emails or pre-approved email addresses can sign up.",
       "passwordTooShort": "Password must be at least 8 characters long.",
       "passwordsDoNotMatch": "Passwords do not match.",
       "invalidCredentials": "Incorrect email or password.",
@@ -93,7 +92,6 @@
       "userAlreadyExists": "An account with this email already exists. Try logging in instead.",
       "rateLimited": "Too many attempts. Please wait a minute and try again.",
       "emailSendFailed": "Could not send the confirmation email. Please wait a bit and try again (Supabase's built-in email sender has a low hourly limit).",
-      "databaseRejected": "Signup was rejected by the database check. Make sure your email is allowed and the latest SQL setup script has been run in Supabase.",
       "generic": "Something went wrong. Please try again."
     }
   },

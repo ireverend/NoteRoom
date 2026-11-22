@@ -11,33 +11,6 @@ export function isValidEmailFormat(email: string): boolean {
   return EMAIL_FORMAT_REGEX.test(normalizeEmail(email));
 }
 
-export function isEmailAllowedForDomains(
-  email: string,
-  allowedDomains: string[]
-): boolean {
-  const normalized = normalizeEmail(email);
-  if (!EMAIL_FORMAT_REGEX.test(normalized)) {
-    return false;
-  }
-
-  if (allowedDomains.length === 0) {
-    return true;
-  }
-
-  const emailDomain = normalized.split('@')[1] ?? '';
-  return allowedDomains.some(
-    (entry) => entry.trim().toLowerCase().replace(/^@+/, '') === emailDomain
-  );
-}
-
-export function formatAllowedDomains(allowedDomains: string[]): string {
-  return allowedDomains
-    .map((entry) => entry.trim().toLowerCase().replace(/^@+/, ''))
-    .filter(Boolean)
-    .map((domain) => `@${domain}`)
-    .join(', ');
-}
-
 export function isValidOtpCode(code: string): boolean {
   return OTP_CODE_REGEX.test(code.trim());
 }
