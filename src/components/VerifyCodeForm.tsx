@@ -23,6 +23,7 @@ export function VerifyCodeForm({ initialEmail }: { initialEmail: string }) {
   const [email, setEmail] = useState(initialEmail);
   const [code, setCode] = useState('');
   const [errorKey, setErrorKey] = useState<AuthErrorKey | null>(null);
+  const [debugMessage, setDebugMessage] = useState<string | null>(null);
   const [resendSuccess, setResendSuccess] = useState(false);
   const [cooldown, setCooldown] = useState(0);
   const [isVerifying, startVerifyTransition] = useTransition();
@@ -44,6 +45,7 @@ export function VerifyCodeForm({ initialEmail }: { initialEmail: string }) {
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setErrorKey(null);
+    setDebugMessage(null);
     setResendSuccess(false);
 
     if (!isAllowedStudentEmail(email)) {
@@ -61,6 +63,7 @@ export function VerifyCodeForm({ initialEmail }: { initialEmail: string }) {
 
       if (!result.ok) {
         setErrorKey(result.errorKey ?? 'generic');
+        setDebugMessage(result.debugMessage ?? null);
         return;
       }
 
@@ -75,6 +78,7 @@ export function VerifyCodeForm({ initialEmail }: { initialEmail: string }) {
 
   function handleResend() {
     setErrorKey(null);
+    setDebugMessage(null);
     setResendSuccess(false);
 
     if (!isAllowedStudentEmail(email)) {
@@ -86,6 +90,7 @@ export function VerifyCodeForm({ initialEmail }: { initialEmail: string }) {
       const result = await resendCodeAction(email);
       if (!result.ok) {
         setErrorKey(result.errorKey ?? 'generic');
+        setDebugMessage(result.debugMessage ?? null);
         return;
       }
       setResendSuccess(true);
@@ -114,9 +119,12 @@ export function VerifyCodeForm({ initialEmail }: { initialEmail: string }) {
       {errorKey && (
         <div
           role="alert"
-          className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900/70 dark:bg-red-950/50 dark:text-red-200"
+          className="mb-5 space-y-1 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900/70 dark:bg-red-950/50 dark:text-red-200"
         >
-          {tErrors(errorKey)}
+          <p>{tErrors(errorKey)}</p>
+          {debugMessage && (
+            <p className="font-mono text-xs opacity-80">{debugMessage}</p>
+          )}
         </div>
       )}
 

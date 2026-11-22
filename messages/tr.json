@@ -85,6 +85,8 @@
       "otpMustBeSixDigits": "Lütfen e-postanızdaki 6 haneli kodu girin.",
       "userAlreadyExists": "Bu e-posta adresiyle zaten bir hesap var. Giriş yapmayı deneyin.",
       "rateLimited": "Çok fazla deneme yapıldı. Lütfen bir dakika bekleyip tekrar deneyin.",
+      "emailSendFailed": "Doğrulama e-postası gönderilemedi. Lütfen biraz bekleyip tekrar deneyin (Supabase'in yerleşik e-posta göndericisinin saatlik limiti düşüktür).",
+      "databaseRejected": "Kayıt veritabanı kontrolü tarafından reddedildi. E-postanızın izinli olduğundan ve güncel SQL kurulum betiğinin Supabase'te çalıştırıldığından emin olun.",
       "generic": "Bir hata oluştu. Lütfen tekrar deneyin."
     }
   },

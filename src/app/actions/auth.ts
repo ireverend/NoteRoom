@@ -33,23 +33,28 @@ export type AuthErrorKey =
   | 'otpMustBeSixDigits'
   | 'userAlreadyExists'
   | 'rateLimited'
+  | 'emailSendFailed'
+  | 'databaseRejected'
   | 'generic';
 
 export interface SignUpResult {
   ok: boolean;
   email?: string;
   errorKey?: AuthErrorKey;
+  debugMessage?: string;
 }
 
 export interface VerifyResult {
   ok: boolean;
   theme?: ThemePreference;
   errorKey?: AuthErrorKey;
+  debugMessage?: string;
 }
 
 export interface ResendResult {
   ok: boolean;
   errorKey?: AuthErrorKey;
+  debugMessage?: string;
 }
 
 export interface LogInResult {
@@ -57,43 +62,80 @@ export interface LogInResult {
   theme?: ThemePreference;
   unconfirmedEmail?: string;
   errorKey?: AuthErrorKey;
+  debugMessage?: string;
 }
 
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
+const IS_DEV = process.env.NODE_ENV === 'development';
 
-function mapSupabaseAuthError(message: string): AuthErrorKey {
+function formatDebugError(error: {
+  message?: string;
+  code?: string;
+  status?: number;
+}): string | undefined {
+  if (!IS_DEV) return undefined;
+  const parts = [
+    error.status ? `HTTP ${error.status}` : null,
+    error.code ? `[${error.code}]` : null,
+    error.message ?? null,
+  ].filter(Boolean);
+  return parts.join(' ');
+}
+
+function mapSupabaseAuthError(
+  message: string,
+  code?: string
+): AuthErrorKey {
   const lower = message.toLowerCase();
+  const lowerCode = (code ?? '').toLowerCase();
 
   if (lower.includes('stu.aydin.edu.tr') || lower.includes('check_violation')) {
     return 'invalidEmailDomain';
   }
-  if (lower.includes('email not confirmed')) {
+  if (lower.includes('database error saving new user')) {
+    return 'databaseRejected';
+  }
+  if (
+    lower.includes('error sending confirmation') ||
+    lower.includes('error sending email') ||
+    lower.includes('error sending magic link')
+  ) {
+    return 'emailSendFailed';
+  }
+  if (
+    lower.includes('email not confirmed') ||
+    lowerCode === 'email_not_confirmed'
+  ) {
     return 'emailNotConfirmed';
   }
   if (
     lower.includes('invalid login credentials') ||
-    lower.includes('invalid credentials')
+    lower.includes('invalid credentials') ||
+    lowerCode === 'invalid_credentials'
   ) {
     return 'invalidCredentials';
   }
   if (
     lower.includes('already registered') ||
     lower.includes('already exists') ||
-    lower.includes('user already')
+    lower.includes('user already') ||
+    lowerCode === 'user_already_exists'
   ) {
     return 'userAlreadyExists';
   }
   if (
     lower.includes('token') ||
     lower.includes('otp') ||
-    lower.includes('expired')
+    lower.includes('expired') ||
+    lowerCode === 'otp_expired'
   ) {
     return 'invalidOtp';
   }
   if (
     lower.includes('rate limit') ||
     lower.includes('too many') ||
-    lower.includes('security purposes')
+    lower.includes('security purposes') ||
+    lowerCode.includes('rate_limit')
   ) {
     return 'rateLimited';
   }
@@ -189,7 +231,16 @@ export async function signUpAction(input: {
   });
 
   if (error) {
-    return { ok: false, errorKey: mapSupabaseAuthError(error.message) };
+    console.error('[NoteRoom auth:signUp]', {
+      status: error.status,
+      code: error.code,
+      message: error.message,
+    });
+    return {
+      ok: false,
+      errorKey: mapSupabaseAuthError(error.message, error.code),
+      debugMessage: formatDebugError(error),
+    };
   }
 
   if (
@@ -230,7 +281,16 @@ export async function verifyCodeAction(input: {
   });
 
   if (error) {
-    return { ok: false, errorKey: mapSupabaseAuthError(error.message) };
+    console.error('[NoteRoom auth:verifyOtp]', {
+      status: error.status,
+      code: error.code,
+      message: error.message,
+    });
+    return {
+      ok: false,
+      errorKey: mapSupabaseAuthError(error.message, error.code),
+      debugMessage: formatDebugError(error),
+    };
   }
 
   const theme = await syncCookiesFromProfile();
@@ -255,7 +315,16 @@ export async function resendCodeAction(emailInput: string): Promise<ResendResult
   });
 
   if (error) {
-    return { ok: false, errorKey: mapSupabaseAuthError(error.message) };
+    console.error('[NoteRoom auth:resend]', {
+      status: error.status,
+      code: error.code,
+      message: error.message,
+    });
+    return {
+      ok: false,
+      errorKey: mapSupabaseAuthError(error.message, error.code),
+      debugMessage: formatDebugError(error),
+    };
   }
 
   return { ok: true };
@@ -286,11 +355,25 @@ export async function logInAction(input: {
   });
 
   if (error) {
-    const errorKey = mapSupabaseAuthError(error.message);
+    console.error('[NoteRoom auth:logIn]', {
+      status: error.status,
+      code: error.code,
+      message: error.message,
+    });
+    const errorKey = mapSupabaseAuthError(error.message, error.code);
     if (errorKey === 'emailNotConfirmed') {
-      return { ok: false, errorKey, unconfirmedEmail: email };
+      return {
+        ok: false,
+        errorKey,
+        unconfirmedEmail: email,
+        debugMessage: formatDebugError(error),
+      };
     }
-    return { ok: false, errorKey };
+    return {
+      ok: false,
+      errorKey,
+      debugMessage: formatDebugError(error),
+    };
   }
 
   const theme = await syncCookiesFromProfile();

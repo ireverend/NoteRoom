@@ -21,11 +21,13 @@ export function SignupForm() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errorKey, setErrorKey] = useState<AuthErrorKey | null>(null);
+  const [debugMessage, setDebugMessage] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setErrorKey(null);
+    setDebugMessage(null);
 
     if (!isAllowedStudentEmail(email)) {
       setErrorKey('invalidEmailDomain');
@@ -52,6 +54,7 @@ export function SignupForm() {
 
       if (!result.ok || !result.email) {
         setErrorKey(result.errorKey ?? 'generic');
+        setDebugMessage(result.debugMessage ?? null);
         return;
       }
 
@@ -73,9 +76,12 @@ export function SignupForm() {
       {errorKey && (
         <div
           role="alert"
-          className="mb-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900/70 dark:bg-red-950/50 dark:text-red-200"
+          className="mb-5 space-y-1 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900/70 dark:bg-red-950/50 dark:text-red-200"
         >
-          {tErrors(errorKey)}
+          <p>{tErrors(errorKey)}</p>
+          {debugMessage && (
+            <p className="font-mono text-xs opacity-80">{debugMessage}</p>
+          )}
         </div>
       )}
 

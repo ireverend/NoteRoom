@@ -85,6 +85,8 @@
       "otpMustBeSixDigits": "Please enter the 6-digit code from your email.",
       "userAlreadyExists": "An account with this email already exists. Try logging in instead.",
       "rateLimited": "Too many attempts. Please wait a minute and try again.",
+      "emailSendFailed": "Could not send the confirmation email. Please wait a bit and try again (Supabase's built-in email sender has a low hourly limit).",
+      "databaseRejected": "Signup was rejected by the database check. Make sure your email is allowed and the latest SQL setup script has been run in Supabase.",
       "generic": "Something went wrong. Please try again."
     }
   },
