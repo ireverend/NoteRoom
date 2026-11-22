@@ -27,6 +27,27 @@ export const STUDY_YEAR_OPTIONS = [
 
 export type StudyYearOption = (typeof STUDY_YEAR_OPTIONS)[number];
 
+export const COURSE_FILES_BUCKET = 'course-files';
+
+export const ALLOWED_UPLOAD_MIME_TYPES = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+  'application/pdf',
+] as const;
+
+export type AllowedUploadMimeType = (typeof ALLOWED_UPLOAD_MIME_TYPES)[number];
+
+export const ALLOWED_IMAGE_MIME_TYPES = [
+  'image/jpeg',
+  'image/png',
+  'image/webp',
+] as const;
+
+export const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
+export const MAX_FILES_PER_POST = 5;
+export const MAX_IMAGE_DIMENSION_PX = 1600;
+
 export interface Profile {
   id: string;
   display_name: string;
@@ -65,6 +86,29 @@ export interface AdminCourse {
   members: CourseMember[];
 }
 
+export interface PostFile {
+  id: string;
+  post_id: string;
+  storage_path: string;
+  file_type: AllowedUploadMimeType;
+  size: number;
+  created_at: string;
+}
+
+export interface RoomPost {
+  id: string;
+  course_id: string;
+  author_id: string;
+  author_display_name: string;
+  title: string;
+  body: string;
+  week: number;
+  topic: string;
+  created_at: string;
+  updated_at: string;
+  files: PostFile[];
+}
+
 export const THEME_COOKIE_NAME = 'noteroom-theme';
 export const FONT_COOKIE_NAME = 'noteroom-font';
 
@@ -94,4 +138,14 @@ export function isValidStudyYear(
     value !== null &&
     (STUDY_YEAR_OPTIONS as readonly string[]).includes(value)
   );
+}
+
+export function isAllowedUploadMimeType(
+  value: string
+): value is AllowedUploadMimeType {
+  return (ALLOWED_UPLOAD_MIME_TYPES as readonly string[]).includes(value);
+}
+
+export function isImageMimeType(value: string): boolean {
+  return (ALLOWED_IMAGE_MIME_TYPES as readonly string[]).includes(value);
 }
