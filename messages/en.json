@@ -1,0 +1,231 @@
+{
+  "metadata": {
+    "title": "NoteRoom",
+    "description": "Course notes, photos, PDFs, and class updates for Istanbul Aydın University students."
+  },
+  "common": {
+    "appName": "NoteRoom",
+    "loading": "Loading...",
+    "save": "Save changes",
+    "saving": "Saving...",
+    "saved": "Saved",
+    "cancel": "Cancel",
+    "logOut": "Log out",
+    "loggingOut": "Logging out...",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
+  },
+  "header": {
+    "homeAria": "Go to NoteRoom home",
+    "profileAria": "Open profile and preferences",
+    "adminLink": "Admin",
+    "adminAria": "Open admin courses page",
+    "languageLabel": "Language",
+    "switchToTurkish": "Switch language to Turkish",
+    "switchToEnglish": "Switch language to English",
+    "languageShortTr": "TR",
+    "languageShortEn": "EN"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The page you are looking for does not exist or is not available.",
+    "backHome": "Go to My rooms"
+  },
+  "setupBanner": {
+    "title": "Supabase connection not configured yet",
+    "description": "Add your NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local and restart the dev server to enable sign up and log in."
+  },
+  "auth": {
+    "emailLabel": "Email",
+    "emailPlaceholder": "you@example.com",
+    "emailHint": "Use an email address you can open to get your 6-digit code.",
+    "passwordLabel": "Password",
+    "passwordPlaceholder": "At least 8 characters",
+    "confirmPasswordLabel": "Confirm password",
+    "confirmPasswordPlaceholder": "Re-enter your password",
+    "displayNameLabel": "Display name (optional)",
+    "displayNamePlaceholder": "How classmates will see your name",
+    "login": {
+      "title": "Log in",
+      "subtitle": "Sign in with your NoteRoom email and password.",
+      "submit": "Log in",
+      "submitting": "Logging in...",
+      "noAccount": "New to NoteRoom?",
+      "createAccount": "Create an account",
+      "unconfirmedPrompt": "Your email is not confirmed yet.",
+      "goToVerify": "Enter 6-digit confirmation code"
+    },
+    "signup": {
+      "title": "Create an account",
+      "subtitle": "We will send a 6-digit confirmation code to your email.",
+      "submit": "Send 6-digit code",
+      "submitting": "Creating account...",
+      "hasAccount": "Already have an account?",
+      "logIn": "Log in"
+    },
+    "verify": {
+      "title": "Enter your 6-digit code",
+      "subtitleWithEmail": "We sent a 6-digit code to {email}. Type it below to finish signing up.",
+      "subtitleNoEmail": "Enter your email and the 6-digit confirmation code from your inbox.",
+      "codeLabel": "6-digit confirmation code",
+      "codePlaceholder": "000000",
+      "submit": "Verify and continue",
+      "verifying": "Verifying...",
+      "didNotReceive": "Did not get the email? Check your spam folder or request a new code.",
+      "resend": "Resend code",
+      "resending": "Sending...",
+      "resendCountdown": "Resend code in {seconds}s",
+      "resendSuccess": "A new 6-digit code has been sent to your email.",
+      "backToSignup": "Use a different email",
+      "backToLogin": "Back to log in"
+    },
+    "errors": {
+      "supabaseNotConfigured": "Supabase is not configured yet. Please add your keys to .env.local first.",
+      "invalidEmail": "Please enter a valid email address.",
+      "domainNotAllowed": "This email domain is not allowed to sign up right now.",
+      "domainNotAllowedWithList": "Only email addresses ending in {domains} are allowed.",
+      "passwordTooShort": "Password must be at least 8 characters long.",
+      "passwordsDoNotMatch": "Passwords do not match.",
+      "invalidCredentials": "Incorrect email or password.",
+      "emailNotConfirmed": "Please confirm your email with the 6-digit code first.",
+      "invalidOtp": "That code is invalid or has expired. Please check the 6 digits or request a new code.",
+      "otpMustBeSixDigits": "Please enter the 6-digit code from your email.",
+      "userAlreadyExists": "An account with this email already exists. Try logging in instead.",
+      "rateLimited": "Too many attempts. Please wait a minute and try again.",
+      "emailSendFailed": "Could not send the confirmation email. Please wait a bit and try again (Supabase's built-in email sender has a low hourly limit).",
+      "databaseRejected": "Signup was rejected by the database check. Make sure your email is allowed and the latest SQL setup script has been run in Supabase.",
+      "generic": "Something went wrong. Please try again."
+    }
+  },
+  "rooms": {
+    "title": "My rooms",
+    "subtitle": "Each course you join appears here as its own quiet space for notes and updates.",
+    "emptyTitle": "No rooms yet",
+    "emptyDescription": "You haven't joined any course rooms yet. Enter a course join code to join your first room.",
+    "joinWithCode": "Join with code",
+    "joinFormLabel": "Course join code",
+    "joinCodePlaceholder": "8-character code",
+    "joinSubmit": "Join",
+    "joining": "Joining...",
+    "joinedSuccess": "Joined {name}.",
+    "openRoom": "Open room",
+    "errors": {
+      "invalidCode": "That join code is not valid. Check the 8 characters and try again.",
+      "alreadyJoined": "You are already a member of this room.",
+      "rateLimited": "Too many failed attempts. Please wait an hour and try again.",
+      "generic": "Could not join the room. Please try again."
+    }
+  },
+  "room": {
+    "backToRooms": "Back to My rooms",
+    "memberCount": "{count, plural, one {# member} other {# members}}",
+    "emptyTitle": "Course notes are coming next",
+    "emptyDescription": "Posts, photos, PDFs, and class updates for this course will arrive in the next build step.",
+    "leaveRoom": "Leave room",
+    "leaving": "Leaving...",
+    "leaveConfirmMessage": "Leave {name}? You will need the join code to enter this room again.",
+    "leaveConfirmButton": "Confirm leave",
+    "leaveError": "Could not leave the room. Please try again."
+  },
+  "admin": {
+    "title": "Admin",
+    "subtitle": "Create courses, manage join codes, and oversee room members.",
+    "backToRooms": "Back to My rooms",
+    "createHeading": "Create a course",
+    "courseNameLabel": "Course name",
+    "courseNamePlaceholder": "e.g., Calculus I",
+    "createSubmit": "Create course",
+    "creating": "Creating...",
+    "createSuccess": "Course created with join code {code}.",
+    "coursesHeading": "Courses",
+    "emptyCourses": "No courses created yet. Create your first course above.",
+    "joinCodeLabel": "Join code",
+    "copyCode": "Copy code",
+    "copied": "Copied",
+    "resetCode": "Reset code",
+    "resetting": "Resetting...",
+    "resetConfirmMessage": "Generate a new code? The old code will stop working for new members.",
+    "resetConfirmButton": "Reset",
+    "rename": "Rename",
+    "renameLabel": "New course name",
+    "membersHeading": "Members ({count})",
+    "noMembers": "No members have joined this course yet.",
+    "removeMember": "Remove",
+    "removing": "Removing...",
+    "removeConfirmMessage": "Remove {name} from this room?",
+    "removeConfirmButton": "Remove",
+    "errors": {
+      "emptyName": "Please enter a course name.",
+      "nameTooLong": "Course name must be 120 characters or fewer.",
+      "createFailed": "Could not create course. Please try again.",
+      "renameFailed": "Could not rename course. Please try again.",
+      "resetFailed": "Could not reset join code. Please try again.",
+      "removeFailed": "Could not remove member. Please try again."
+    }
+  },
+  "profile": {
+    "pageTitle": "Account",
+    "backToRooms": "Back to My rooms",
+    "navAria": "Account sections",
+    "tabs": {
+      "profile": "Profile",
+      "preferences": "Preferences"
+    },
+    "details": {
+      "heading": "Profile",
+      "description": "How your name and study details appear in NoteRoom.",
+      "emailLabel": "Email",
+      "roleLabel": "Role",
+      "roles": {
+        "member": "Member",
+        "admin": "Admin"
+      },
+      "displayNameLabel": "Display name",
+      "displayNamePlaceholder": "Your name",
+      "departmentLabel": "Department (optional)",
+      "departmentPlaceholder": "e.g., Computer Engineering",
+      "yearLabel": "Year (optional)",
+      "years": {
+        "none": "Not specified",
+        "prep": "Prep year",
+        "1": "1st year",
+        "2": "2nd year",
+        "3": "3rd year",
+        "4": "4th year",
+        "5+": "5th year or above",
+        "graduate": "Graduate"
+      },
+      "savedMessage": "Profile saved.",
+      "errorMessage": "Could not save your profile. Please try again."
+    },
+    "preferences": {
+      "heading": "Preferences",
+      "description": "Customize how NoteRoom reads and feels. Your choices are saved to your profile.",
+      "languageLabel": "Language",
+      "languageDescription": "Choose the interface language.",
+      "languages": {
+        "tr": "Türkçe",
+        "en": "English"
+      },
+      "themeLabel": "Theme",
+      "themeDescription": "Match your device or choose light or dark mode.",
+      "themes": {
+        "system": "Device",
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "fontLabel": "Font",
+      "fontDescription": "Pick the typeface that feels most comfortable for reading.",
+      "defaultBadge": "Default",
+      "fonts": {
+        "georgia": "Georgia",
+        "lora": "Lora",
+        "inter": "Inter",
+        "open_sans": "Open Sans",
+        "arial": "Arial"
+      },
+      "fontSample": "Clean notes for every lecture.",
+      "saveError": "Could not save preference to your profile. Please try again."
+    }
+  }
+}

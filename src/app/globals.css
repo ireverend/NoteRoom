@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #F5F1E8;
+  --card: #FFFDF8;
+  --border: #E0D9C8;
+  --text: #2B2A24;
+  --muted: #6E6A5C;
+  --accent: #4F7A5A;
+  --soft-accent: #E3EBDD;
+  --text-on-accent: #FBFAF5;
+  --error: #B3412F;
+  --error-soft: color-mix(in srgb, var(--error) 10%, var(--card));
+  --accent-hover: color-mix(in srgb, var(--accent) 88%, var(--text));
+  --font-site: var(--font-lora), Georgia, serif;
+}
+
+.dark {
+  --bg: #1A1F1A;
+  --card: #232A23;
+  --border: #343D33;
+  --text: #ECE8DC;
+  --muted: #A39F90;
+  --accent: #8DB596;
+  --soft-accent: #2C3A2E;
+  --text-on-accent: #14201A;
+  --error: #E58A78;
+  --error-soft: color-mix(in srgb, var(--error) 12%, var(--card));
+  --accent-hover: color-mix(in srgb, var(--accent) 90%, var(--text));
+}
+
+html[data-font='georgia'] {
+  --font-site: Georgia, 'Times New Roman', serif;
+}
+
+html[data-font='lora'] {
+  --font-site: var(--font-lora), Georgia, serif;
+}
+
+html[data-font='inter'] {
+  --font-site: var(--font-inter), system-ui, sans-serif;
+}
+
+html[data-font='open_sans'] {
+  --font-site: var(--font-open-sans), system-ui, sans-serif;
+}
+
+html[data-font='arial'] {
+  --font-site: Arial, Helvetica, sans-serif;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-card: var(--card);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-soft-accent: var(--soft-accent);
+  --color-on-accent: var(--text-on-accent);
+  --color-error: var(--error);
+  --color-error-soft: var(--error-soft);
+  --color-accent-hover: var(--accent-hover);
+  --font-sans: var(--font-site);
+  --font-serif: var(--font-site);
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-site);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: var(--font-site);
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+}

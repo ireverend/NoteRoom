@@ -1,0 +1,231 @@
+{
+  "metadata": {
+    "title": "NoteRoom",
+    "description": "İstanbul Aydın Üniversitesi öğrencileri için ders notları, fotoğraflar, PDF'ler ve ders duyuruları."
+  },
+  "common": {
+    "appName": "NoteRoom",
+    "loading": "Yükleniyor...",
+    "save": "Değişiklikleri kaydet",
+    "saving": "Kaydediliyor...",
+    "saved": "Kaydedildi",
+    "cancel": "İptal",
+    "logOut": "Çıkış yap",
+    "loggingOut": "Çıkış yapılıyor...",
+    "showPassword": "Şifreyi göster",
+    "hidePassword": "Şifreyi gizle"
+  },
+  "header": {
+    "homeAria": "NoteRoom ana sayfasına git",
+    "profileAria": "Profil ve tercihleri aç",
+    "adminLink": "Yönetim",
+    "adminAria": "Yönetim dersler sayfasını aç",
+    "languageLabel": "Dil",
+    "switchToTurkish": "Dili Türkçe yap",
+    "switchToEnglish": "Dili İngilizce yap",
+    "languageShortTr": "TR",
+    "languageShortEn": "EN"
+  },
+  "notFound": {
+    "title": "Sayfa bulunamadı",
+    "description": "Aradığınız sayfa mevcut değil veya erişilemiyor.",
+    "backHome": "Odalarıma dön"
+  },
+  "setupBanner": {
+    "title": "Supabase bağlantısı henüz ayarlanmadı",
+    "description": "Kayıt ve giriş işlemlerini etkinleştirmek için NEXT_PUBLIC_SUPABASE_URL ve NEXT_PUBLIC_SUPABASE_ANON_KEY değerlerini .env.local dosyasına ekleyip geliştirme sunucusunu yeniden başlatın."
+  },
+  "auth": {
+    "emailLabel": "E-posta",
+    "emailPlaceholder": "ad@ornek.com",
+    "emailHint": "6 haneli doğrulama kodunu alabileceğiniz bir e-posta adresi kullanın.",
+    "passwordLabel": "Şifre",
+    "passwordPlaceholder": "En az 8 karakter",
+    "confirmPasswordLabel": "Şifreyi onayla",
+    "confirmPasswordPlaceholder": "Şifrenizi tekrar girin",
+    "displayNameLabel": "Görünen ad (isteğe bağlı)",
+    "displayNamePlaceholder": "Sınıf arkadaşlarınızın göreceği adınız",
+    "login": {
+      "title": "Giriş yap",
+      "subtitle": "NoteRoom e-postanız ve şifrenizle giriş yapın.",
+      "submit": "Giriş yap",
+      "submitting": "Giriş yapılıyor...",
+      "noAccount": "NoteRoom'da yeni misin?",
+      "createAccount": "Hesap oluştur",
+      "unconfirmedPrompt": "E-posta adresiniz henüz doğrulanmadı.",
+      "goToVerify": "6 haneli doğrulama kodunu gir"
+    },
+    "signup": {
+      "title": "Hesap oluştur",
+      "subtitle": "E-posta adresinize 6 haneli bir doğrulama kodu göndereceğiz.",
+      "submit": "6 haneli kod gönder",
+      "submitting": "Hesap oluşturuluyor...",
+      "hasAccount": "Zaten hesabın var mı?",
+      "logIn": "Giriş yap"
+    },
+    "verify": {
+      "title": "6 haneli kodu girin",
+      "subtitleWithEmail": "{email} adresine 6 haneli kod gönderdik. Kaydı tamamlamak için kodu aşağıya yazın.",
+      "subtitleNoEmail": "E-posta adresinizi ve gelen kutunuzdaki 6 haneli doğrulama kodunu girin.",
+      "codeLabel": "6 haneli doğrulama kodu",
+      "codePlaceholder": "000000",
+      "submit": "Doğrula ve devam et",
+      "verifying": "Doğrulanıyor...",
+      "didNotReceive": "E-posta gelmedi mi? Spam klasörünüzü kontrol edin veya yeni kod isteyin.",
+      "resend": "Kodu tekrar gönder",
+      "resending": "Gönderiliyor...",
+      "resendCountdown": "{seconds} sn sonra tekrar gönder",
+      "resendSuccess": "E-posta adresinize yeni bir 6 haneli kod gönderildi.",
+      "backToSignup": "Farklı e-posta kullan",
+      "backToLogin": "Giriş sayfasına dön"
+    },
+    "errors": {
+      "supabaseNotConfigured": "Supabase henüz yapılandırılmadı. Lütfen önce anahtarlarınızı .env.local dosyasına ekleyin.",
+      "invalidEmail": "Lütfen geçerli bir e-posta adresi girin.",
+      "domainNotAllowed": "Bu e-posta alan adıyla şu anda kayıt olunamıyor.",
+      "domainNotAllowedWithList": "Yalnızca {domains} uzantılı e-posta adreslerine izin verilir.",
+      "passwordTooShort": "Şifre en az 8 karakter olmalıdır.",
+      "passwordsDoNotMatch": "Şifreler eşleşmiyor.",
+      "invalidCredentials": "E-posta veya şifre hatalı.",
+      "emailNotConfirmed": "Lütfen önce e-postanızı 6 haneli kodla doğrulayın.",
+      "invalidOtp": "Kod geçersiz veya süresi dolmuş. 6 haneyi kontrol edin ya da yeni kod isteyin.",
+      "otpMustBeSixDigits": "Lütfen e-postanızdaki 6 haneli kodu girin.",
+      "userAlreadyExists": "Bu e-posta adresiyle zaten bir hesap var. Giriş yapmayı deneyin.",
+      "rateLimited": "Çok fazla deneme yapıldı. Lütfen bir dakika bekleyip tekrar deneyin.",
+      "emailSendFailed": "Doğrulama e-postası gönderilemedi. Lütfen biraz bekleyip tekrar deneyin (Supabase'in yerleşik e-posta göndericisinin saatlik limiti düşüktür).",
+      "databaseRejected": "Kayıt veritabanı kontrolü tarafından reddedildi. E-postanızın izinli olduğundan ve güncel SQL kurulum betiğinin Supabase'te çalıştırıldığından emin olun.",
+      "generic": "Bir hata oluştu. Lütfen tekrar deneyin."
+    }
+  },
+  "rooms": {
+    "title": "Odalarım",
+    "subtitle": "Katıldığınız her ders, notlar ve duyurular için sakin bir alan olarak burada görünür.",
+    "emptyTitle": "Henüz bir oda yok",
+    "emptyDescription": "Henüz hiçbir ders odasına katılmadınız. İlk odanıza katılmak için bir ders katılım kodu girin.",
+    "joinWithCode": "Kodla katıl",
+    "joinFormLabel": "Ders katılım kodu",
+    "joinCodePlaceholder": "8 karakterli kod",
+    "joinSubmit": "Katıl",
+    "joining": "Katılınıyor...",
+    "joinedSuccess": "{name} odasına katıldınız.",
+    "openRoom": "Odayı aç",
+    "errors": {
+      "invalidCode": "Bu katılım kodu geçersiz. 8 karakteri kontrol edip tekrar deneyin.",
+      "alreadyJoined": "Bu odanın zaten üyesisiniz.",
+      "rateLimited": "Çok fazla başarısız deneme yapıldı. Lütfen bir saat bekleyip tekrar deneyin.",
+      "generic": "Odaya katılınamadı. Lütfen tekrar deneyin."
+    }
+  },
+  "room": {
+    "backToRooms": "Odalarıma dön",
+    "memberCount": "{count} üye",
+    "emptyTitle": "Ders notları bir sonraki adımda",
+    "emptyDescription": "Bu dersin paylaşımları, fotoğrafları, PDF'leri ve duyuruları bir sonraki geliştirme adımında eklenecek.",
+    "leaveRoom": "Odadan ayrıl",
+    "leaving": "Ayrılınıyor...",
+    "leaveConfirmMessage": "{name} odasından ayrılmak istiyor musunuz? Tekrar girmek için katılım koduna ihtiyacınız olacak.",
+    "leaveConfirmButton": "Ayrılmayı onayla",
+    "leaveError": "Odadan ayrılınamadı. Lütfen tekrar deneyin."
+  },
+  "admin": {
+    "title": "Yönetim",
+    "subtitle": "Ders oluşturun, katılım kodlarını yönetin ve oda üyelerini düzenleyin.",
+    "backToRooms": "Odalarıma dön",
+    "createHeading": "Ders oluştur",
+    "courseNameLabel": "Ders adı",
+    "courseNamePlaceholder": "örn. Matematik I",
+    "createSubmit": "Ders oluştur",
+    "creating": "Oluşturuluyor...",
+    "createSuccess": "Ders {code} katılım koduyla oluşturuldu.",
+    "coursesHeading": "Dersler",
+    "emptyCourses": "Henüz hiç ders oluşturulmadı. Yukarıdan ilk dersinizi oluşturun.",
+    "joinCodeLabel": "Katılım kodu",
+    "copyCode": "Kodu kopyala",
+    "copied": "Kopyalandı",
+    "resetCode": "Kodu sıfırla",
+    "resetting": "Sıfırlanıyor...",
+    "resetConfirmMessage": "Yeni bir kod oluşturulsun mu? Eski kod yeni katılımlar için artık çalışmayacak.",
+    "resetConfirmButton": "Sıfırla",
+    "rename": "Yeniden adlandır",
+    "renameLabel": "Yeni ders adı",
+    "membersHeading": "Üyeler ({count})",
+    "noMembers": "Bu derse henüz kimse katılmadı.",
+    "removeMember": "Çıkar",
+    "removing": "Çıkarılıyor...",
+    "removeConfirmMessage": "{name} bu odadan çıkarılsın mı?",
+    "removeConfirmButton": "Çıkar",
+    "errors": {
+      "emptyName": "Lütfen bir ders adı girin.",
+      "nameTooLong": "Ders adı en fazla 120 karakter olabilir.",
+      "createFailed": "Ders oluşturulamadı. Lütfen tekrar deneyin.",
+      "renameFailed": "Ders yeniden adlandırılamadı. Lütfen tekrar deneyin.",
+      "resetFailed": "Katılım kodu sıfırlanamadı. Lütfen tekrar deneyin.",
+      "removeFailed": "Üye çıkarılamadı. Lütfen tekrar deneyin."
+    }
+  },
+  "profile": {
+    "pageTitle": "Hesap",
+    "backToRooms": "Odalarıma dön",
+    "navAria": "Hesap bölümleri",
+    "tabs": {
+      "profile": "Profil",
+      "preferences": "Tercihler"
+    },
+    "details": {
+      "heading": "Profil",
+      "description": "NoteRoom'da adınız ve bölüm bilgilerinizin nasıl görüneceği.",
+      "emailLabel": "E-posta",
+      "roleLabel": "Rol",
+      "roles": {
+        "member": "Üye",
+        "admin": "Yönetici"
+      },
+      "displayNameLabel": "Görünen ad",
+      "displayNamePlaceholder": "Adınız",
+      "departmentLabel": "Bölüm (isteğe bağlı)",
+      "departmentPlaceholder": "örn. Bilgisayar Mühendisliği",
+      "yearLabel": "Sınıf (isteğe bağlı)",
+      "years": {
+        "none": "Belirtilmedi",
+        "prep": "Hazırlık",
+        "1": "1. sınıf",
+        "2": "2. sınıf",
+        "3": "3. sınıf",
+        "4": "4. sınıf",
+        "5+": "5. sınıf ve üzeri",
+        "graduate": "Lisansüstü"
+      },
+      "savedMessage": "Profil kaydedildi.",
+      "errorMessage": "Profil kaydedilemedi. Lütfen tekrar deneyin."
+    },
+    "preferences": {
+      "heading": "Tercihler",
+      "description": "NoteRoom'un görünümünü ve okuma deneyimini kendinize göre ayarlayın. Seçimleriniz profilinize kaydedilir.",
+      "languageLabel": "Dil",
+      "languageDescription": "Arayüz dilini seçin.",
+      "languages": {
+        "tr": "Türkçe",
+        "en": "English"
+      },
+      "themeLabel": "Tema",
+      "themeDescription": "Cihaz ayarını takip edin veya açık ya da koyu temayı seçin.",
+      "themes": {
+        "system": "Cihaz",
+        "light": "Açık",
+        "dark": "Koyu"
+      },
+      "fontLabel": "Yazı tipi",
+      "fontDescription": "Okurken en rahat hissettiğiniz yazı tipini seçin.",
+      "defaultBadge": "Varsayılan",
+      "fonts": {
+        "georgia": "Georgia",
+        "lora": "Lora",
+        "inter": "Inter",
+        "open_sans": "Open Sans",
+        "arial": "Arial"
+      },
+      "fontSample": "Her ders için düzenli notlar.",
+      "saveError": "Tercih profilinize kaydedilemedi. Lütfen tekrar deneyin."
+    }
+  }
+}
