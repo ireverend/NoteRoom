@@ -4,18 +4,20 @@ import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import {
+  categorySupportsWeek,
   COURSE_FILES_BUCKET,
   isAllowedUploadMimeType,
+  isValidPostCategory,
   MAX_FILE_SIZE_BYTES,
   MAX_FILES_PER_POST,
   type AllowedUploadMimeType,
+  type PostCategory,
 } from '@/lib/types';
 import {
+  isValidOptionalWeek,
   isValidUuid,
-  isValidWeek,
   MAX_POST_BODY_LENGTH,
   MAX_POST_TITLE_LENGTH,
-  MAX_POST_TOPIC_LENGTH,
 } from '@/lib/validation';
 
 const IS_DEV = process.env.NODE_ENV === 'development';
@@ -34,9 +36,8 @@ export type PostErrorKey =
   | 'titleRequired'
   | 'titleTooLong'
   | 'bodyTooLong'
-  | 'weekRequired'
-  | 'topicRequired'
-  | 'topicTooLong'
+  | 'weekInvalid'
+  | 'categoryInvalid'
   | 'tooManyFiles'
   | 'invalidFileType'
   | 'fileTooLarge'
@@ -55,18 +56,16 @@ export interface UploadedFilePayload {
 function validatePostFields(input: {
   title: string;
   body: string;
-  week: number;
-  topic: string;
+  week: number | null;
+  category: string;
 }): PostErrorKey | null {
   const title = input.title.trim();
-  const topic = input.topic.trim();
 
   if (!title) return 'titleRequired';
   if (title.length > MAX_POST_TITLE_LENGTH) return 'titleTooLong';
   if (input.body.length > MAX_POST_BODY_LENGTH) return 'bodyTooLong';
-  if (!isValidWeek(input.week)) return 'weekRequired';
-  if (!topic) return 'topicRequired';
-  if (topic.length > MAX_POST_TOPIC_LENGTH) return 'topicTooLong';
+  if (!isValidPostCategory(input.category)) return 'categoryInvalid';
+  if (!isValidOptionalWeek(input.week)) return 'weekInvalid';
 
   return null;
 }
@@ -75,7 +74,11 @@ function validateFilePayloads(files: UploadedFilePayload[]): PostErrorKey | null
   if (files.length > MAX_FILES_PER_POST) return 'tooManyFiles';
   for (const file of files) {
     if (!isAllowedUploadMimeType(file.fileType)) return 'invalidFileType';
-    if (!Number.isFinite(file.size) || file.size <= 0 || file.size > MAX_FILE_SIZE_BYTES) {
+    if (
+      !Number.isFinite(file.size) ||
+      file.size <= 0 ||
+      file.size > MAX_FILE_SIZE_BYTES
+    ) {
       return 'fileTooLarge';
     }
     if (!file.storagePath || file.storagePath.includes('..')) {
@@ -89,8 +92,8 @@ export async function createPostAction(input: {
   courseId: string;
   title: string;
   body: string;
-  week: number;
-  topic: string;
+  week: number | null;
+  category: PostCategory;
 }): Promise<{
   ok: boolean;
   postId?: string;
@@ -102,7 +105,15 @@ export async function createPostAction(input: {
     return { ok: false, errorKey: 'createFailed' };
   }
 
-  const validationError = validatePostFields(input);
+  const normalizedWeek =
+    isValidPostCategory(input.category) && categorySupportsWeek(input.category)
+      ? input.week
+      : null;
+
+  const validationError = validatePostFields({
+    ...input,
+    week: normalizedWeek,
+  });
   if (validationError) {
     return { ok: false, errorKey: validationError };
   }
@@ -123,8 +134,8 @@ export async function createPostAction(input: {
       author_id: user.id,
       title: input.title.trim(),
       body: input.body,
-      week: input.week,
-      topic: input.topic.trim(),
+      week: normalizedWeek,
+      category: input.category,
     })
     .select('id')
     .single();
@@ -212,8 +223,8 @@ export async function updatePostAction(input: {
   postId: string;
   title: string;
   body: string;
-  week: number;
-  topic: string;
+  week: number | null;
+  category: PostCategory;
   removedFileIds: string[];
   addedFiles: UploadedFilePayload[];
 }): Promise<{
@@ -229,7 +240,15 @@ export async function updatePostAction(input: {
     return { ok: false, errorKey: 'updateFailed' };
   }
 
-  const validationError = validatePostFields(input);
+  const normalizedWeek =
+    isValidPostCategory(input.category) && categorySupportsWeek(input.category)
+      ? input.week
+      : null;
+
+  const validationError = validatePostFields({
+    ...input,
+    week: normalizedWeek,
+  });
   if (validationError) {
     return { ok: false, errorKey: validationError };
   }
@@ -253,8 +272,8 @@ export async function updatePostAction(input: {
     .update({
       title: input.title.trim(),
       body: input.body,
-      week: input.week,
-      topic: input.topic.trim(),
+      week: normalizedWeek,
+      category: input.category,
     })
     .eq('id', input.postId)
     .eq('course_id', input.courseId)

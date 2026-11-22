@@ -19,20 +19,22 @@ import type { Locale } from '@/i18n/config';
 import { prepareFileForUpload } from '@/lib/image-resize';
 import { createClient } from '@/lib/supabase/client';
 import {
+  categorySupportsWeek,
   COURSE_FILES_BUCKET,
   isImageMimeType,
   MAX_FILES_PER_POST,
+  POST_CATEGORIES,
   type AllowedUploadMimeType,
+  type PostCategory,
   type PostFile,
   type RoomPost,
 } from '@/lib/types';
 import {
   formatFileSize,
   getDisplayFileName,
-  isValidWeek,
+  isValidOptionalWeek,
   MAX_POST_BODY_LENGTH,
   MAX_POST_TITLE_LENGTH,
-  MAX_POST_TOPIC_LENGTH,
   MAX_WEEK,
   MIN_WEEK,
   sanitizeStorageFileName,
@@ -69,7 +71,6 @@ export function PostItem({
   currentUserId,
   isMember,
   isAdmin,
-  existingTopics,
   onOpenPhotos,
 }: {
   post: RoomPost;
@@ -77,7 +78,6 @@ export function PostItem({
   currentUserId: string;
   isMember: boolean;
   isAdmin: boolean;
-  existingTopics: string[];
   onOpenPhotos: (photos: PostFile[], startIndex: number) => void;
 }) {
   const tPosts = useTranslations('room.posts');
@@ -106,14 +106,17 @@ export function PostItem({
   const [isEditing, setIsEditing] = useState(false);
   const [editTitle, setEditTitle] = useState(post.title);
   const [editBody, setEditBody] = useState(post.body);
-  const [editWeek, setEditWeek] = useState(String(post.week));
-  const [editTopic, setEditTopic] = useState(post.topic);
+  const [editCategory, setEditCategory] = useState<PostCategory>(post.category);
+  const [editWeek, setEditWeek] = useState(
+    post.week !== null ? String(post.week) : ''
+  );
   const [removedFileIds, setRemovedFileIds] = useState<string[]>([]);
   const [newFiles, setNewFiles] = useState<StagedNewFile[]>([]);
   const [editErrorKey, setEditErrorKey] = useState<string | null>(null);
   const [editDebug, setEditDebug] = useState<string | null>(null);
   const [isSavingEdit, setIsSavingEdit] = useState(false);
 
+  const showEditWeekField = categorySupportsWeek(editCategory);
   const remainingExistingFiles = post.files.filter(
     (f) => !removedFileIds.includes(f.id)
   );
@@ -122,8 +125,8 @@ export function PostItem({
   function startEdit() {
     setEditTitle(post.title);
     setEditBody(post.body);
-    setEditWeek(String(post.week));
-    setEditTopic(post.topic);
+    setEditCategory(post.category);
+    setEditWeek(post.week !== null ? String(post.week) : '');
     setRemovedFileIds([]);
     setNewFiles([]);
     setEditErrorKey(null);
@@ -138,6 +141,13 @@ export function PostItem({
     setNewFiles([]);
     setEditErrorKey(null);
     setEditDebug(null);
+  }
+
+  function handleEditCategoryChange(nextCategory: PostCategory) {
+    setEditCategory(nextCategory);
+    if (!categorySupportsWeek(nextCategory)) {
+      setEditWeek('');
+    }
   }
 
   async function handleEditFileSelect(
@@ -180,8 +190,8 @@ export function PostItem({
     setEditDebug(null);
 
     const trimmedTitle = editTitle.trim();
-    const trimmedTopic = editTopic.trim();
-    const parsedWeek = Number(editWeek);
+    const parsedWeek =
+      showEditWeekField && editWeek !== '' ? Number(editWeek) : null;
 
     if (!trimmedTitle) {
       setEditErrorKey('titleRequired');
@@ -195,16 +205,8 @@ export function PostItem({
       setEditErrorKey('bodyTooLong');
       return;
     }
-    if (!isValidWeek(parsedWeek)) {
-      setEditErrorKey('weekRequired');
-      return;
-    }
-    if (!trimmedTopic) {
-      setEditErrorKey('topicRequired');
-      return;
-    }
-    if (trimmedTopic.length > MAX_POST_TOPIC_LENGTH) {
-      setEditErrorKey('topicTooLong');
+    if (!isValidOptionalWeek(parsedWeek)) {
+      setEditErrorKey('weekInvalid');
       return;
     }
     if (totalEditFileCount > MAX_FILES_PER_POST) {
@@ -233,7 +235,9 @@ export function PostItem({
 
         if (uploadError) {
           if (uploadedPaths.length > 0) {
-            await supabase.storage.from(COURSE_FILES_BUCKET).remove(uploadedPaths);
+            await supabase.storage
+              .from(COURSE_FILES_BUCKET)
+              .remove(uploadedPaths);
           }
           setIsSavingEdit(false);
           setEditErrorKey('uploadFailed');
@@ -258,7 +262,7 @@ export function PostItem({
       title: trimmedTitle,
       body: editBody,
       week: parsedWeek,
-      topic: trimmedTopic,
+      category: editCategory,
       removedFileIds,
       addedFiles: uploadedPayloads,
     });
@@ -307,6 +311,38 @@ export function PostItem({
           className="space-y-4 rounded-lg border border-border bg-card p-5"
           noValidate
         >
+          {/* Category chips */}
+          <div className="space-y-2">
+            <span className="block text-sm font-medium text-text">
+              {tPosts('categoryLabel')}
+            </span>
+            <div
+              role="group"
+              aria-label={tPosts('categoryLabel')}
+              className="flex flex-wrap gap-2"
+            >
+              {POST_CATEGORIES.map((option) => {
+                const active = editCategory === option;
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    disabled={isSavingEdit}
+                    onClick={() => handleEditCategoryChange(option)}
+                    aria-pressed={active}
+                    className={`min-h-9 rounded-md border px-3 py-1.5 text-xs transition-colors sm:text-sm ${
+                      active
+                        ? 'border-accent bg-soft-accent font-semibold text-accent'
+                        : 'border-border bg-bg text-muted hover:border-accent hover:text-text'
+                    }`}
+                  >
+                    {tPosts(`categories.${option}`)}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="space-y-1.5">
             <label
               htmlFor={`edit-title-${post.id}`}
@@ -325,21 +361,21 @@ export function PostItem({
             />
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="space-y-1.5">
+          {showEditWeekField && (
+            <div className="space-y-1.5 sm:max-w-xs">
               <label
                 htmlFor={`edit-week-${post.id}`}
                 className="block text-sm font-medium text-text"
               >
-                {tPosts('weekFieldLabel')}
+                {tPosts('weekOptionalLabel')}
               </label>
               <select
                 id={`edit-week-${post.id}`}
-                required
                 value={editWeek}
                 onChange={(e) => setEditWeek(e.target.value)}
                 className="block min-h-11 w-full rounded-md border border-border bg-bg px-3.5 py-2 text-base text-text focus:border-accent focus:outline-none sm:text-sm"
               >
+                <option value="">{tPosts('weekNoneOption')}</option>
                 {WEEK_NUMBERS.map((num) => (
                   <option key={num} value={num}>
                     {tPosts('weekLabel', { week: num })}
@@ -347,33 +383,7 @@ export function PostItem({
                 ))}
               </select>
             </div>
-
-            <div className="space-y-1.5">
-              <label
-                htmlFor={`edit-topic-${post.id}`}
-                className="block text-sm font-medium text-text"
-              >
-                {tPosts('topicLabel')}
-              </label>
-              <input
-                id={`edit-topic-${post.id}`}
-                type="text"
-                list={`edit-topics-${post.id}`}
-                maxLength={MAX_POST_TOPIC_LENGTH}
-                required
-                value={editTopic}
-                onChange={(e) => setEditTopic(e.target.value)}
-                className="block min-h-11 w-full rounded-md border border-border bg-bg px-3.5 py-2 text-base text-text focus:border-accent focus:outline-none sm:text-sm"
-              />
-              {existingTopics.length > 0 && (
-                <datalist id={`edit-topics-${post.id}`}>
-                  {existingTopics.map((item) => (
-                    <option key={item} value={item} />
-                  ))}
-                </datalist>
-              )}
-            </div>
-          </div>
+          )}
 
           <div className="space-y-1.5">
             <label
@@ -550,10 +560,13 @@ export function PostItem({
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-muted">
           <span className="rounded-sm bg-soft-accent px-2 py-0.5 font-semibold text-accent">
-            {tPosts('weekLabel', { week: post.week })}
+            {tPosts(`categories.${post.category}`)}
           </span>
-          <span className="font-medium text-text">{post.topic}</span>
-          <span aria-hidden="true">·</span>
+          {post.week !== null && (
+            <span className="rounded-sm border border-border bg-card px-2 py-0.5 font-medium text-text">
+              {tPosts('weekLabel', { week: post.week })}
+            </span>
+          )}
           <span>{post.author_display_name}</span>
           <span aria-hidden="true">·</span>
           <time dateTime={post.created_at} suppressHydrationWarning>

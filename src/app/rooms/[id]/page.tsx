@@ -2,7 +2,12 @@ import { notFound, redirect } from 'next/navigation';
 import { RoomFeedView } from '@/components/RoomFeedView';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/server';
-import type { PostFile, RoomPost } from '@/lib/types';
+import {
+  isValidPostCategory,
+  type PostCategory,
+  type PostFile,
+  type RoomPost,
+} from '@/lib/types';
 import { isValidUuid } from '@/lib/validation';
 
 export default async function RoomPage({
@@ -82,19 +87,29 @@ export default async function RoomPage({
     }
   }
 
-  const posts: RoomPost[] = rawPosts.map((row) => ({
-    id: row.id,
-    course_id: row.course_id,
-    author_id: row.author_id,
-    author_display_name: row.author_display_name ?? '',
-    title: row.title,
-    body: row.body ?? '',
-    week: Number(row.week),
-    topic: row.topic,
-    created_at: row.created_at,
-    updated_at: row.updated_at,
-    files: filesByPost.get(row.id) ?? [],
-  }));
+  const posts: RoomPost[] = rawPosts.map((row) => {
+    const weekValue =
+      row.week === null || row.week === undefined ? null : Number(row.week);
+    const categoryValue: PostCategory = isValidPostCategory(row.category)
+      ? row.category
+      : weekValue !== null
+        ? 'lecture_notes'
+        : 'other';
+
+    return {
+      id: row.id,
+      course_id: row.course_id,
+      author_id: row.author_id,
+      author_display_name: row.author_display_name ?? '',
+      title: row.title,
+      body: row.body ?? '',
+      week: weekValue,
+      category: categoryValue,
+      created_at: row.created_at,
+      updated_at: row.updated_at,
+      files: filesByPost.get(row.id) ?? [],
+    };
+  });
 
   const count = typeof memberCount === 'number' ? memberCount : 0;
 

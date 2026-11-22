@@ -23,7 +23,8 @@ export function normalizeJoinCode(code: string): string {
   return code.replace(/[\s-]+/g, '').toUpperCase();
 }
 
-export function isValidWeek(week: number): boolean {
+export function isValidOptionalWeek(week: number | null): boolean {
+  if (week === null) return true;
   return Number.isInteger(week) && week >= MIN_WEEK && week <= MAX_WEEK;
 }
 
@@ -72,4 +73,3 @@ export const MIN_WEEK = 1;
 export const MAX_WEEK = 20;
 export const MAX_POST_TITLE_LENGTH = 120;
 export const MAX_POST_BODY_LENGTH = 10000;
-export const MAX_POST_TOPIC_LENGTH = 60;

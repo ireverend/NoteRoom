@@ -13,17 +13,20 @@ import {
 import { prepareFileForUpload } from '@/lib/image-resize';
 import { createClient } from '@/lib/supabase/client';
 import {
+  categorySupportsWeek,
   COURSE_FILES_BUCKET,
+  DEFAULT_POST_CATEGORY,
   isImageMimeType,
   MAX_FILES_PER_POST,
+  POST_CATEGORIES,
   type AllowedUploadMimeType,
+  type PostCategory,
 } from '@/lib/types';
 import {
   formatFileSize,
-  isValidWeek,
+  isValidOptionalWeek,
   MAX_POST_BODY_LENGTH,
   MAX_POST_TITLE_LENGTH,
-  MAX_POST_TOPIC_LENGTH,
   MAX_WEEK,
   MIN_WEEK,
   sanitizeStorageFileName,
@@ -42,12 +45,10 @@ const WEEK_NUMBERS = Array.from(
 
 export function PostComposer({
   courseId,
-  existingTopics,
   onSuccess,
   onCancel,
 }: {
   courseId: string;
-  existingTopics: string[];
   onSuccess: () => void;
   onCancel: () => void;
 }) {
@@ -58,8 +59,8 @@ export function PostComposer({
 
   const [title, setTitle] = useState('');
   const [body, setBody] = useState('');
+  const [category, setCategory] = useState<PostCategory>(DEFAULT_POST_CATEGORY);
   const [week, setWeek] = useState<string>('');
-  const [topic, setTopic] = useState('');
   const [stagedFiles, setStagedFiles] = useState<StagedFile[]>([]);
 
   const [errorKey, setErrorKey] = useState<string | null>(null);
@@ -67,6 +68,14 @@ export function PostComposer({
   const [phase, setPhase] = useState<'idle' | 'creating' | 'uploading'>('idle');
 
   const isBusy = phase !== 'idle';
+  const showWeekField = categorySupportsWeek(category);
+
+  function handleCategoryChange(nextCategory: PostCategory) {
+    setCategory(nextCategory);
+    if (!categorySupportsWeek(nextCategory)) {
+      setWeek('');
+    }
+  }
 
   async function handleFileSelect(event: React.ChangeEvent<HTMLInputElement>) {
     const selected = Array.from(event.target.files ?? []);
@@ -113,8 +122,8 @@ export function PostComposer({
     setDebugMessage(null);
 
     const trimmedTitle = title.trim();
-    const trimmedTopic = topic.trim();
-    const parsedWeek = Number(week);
+    const parsedWeek =
+      showWeekField && week !== '' ? Number(week) : null;
 
     if (!trimmedTitle) {
       setErrorKey('titleRequired');
@@ -128,16 +137,8 @@ export function PostComposer({
       setErrorKey('bodyTooLong');
       return;
     }
-    if (!isValidWeek(parsedWeek)) {
-      setErrorKey('weekRequired');
-      return;
-    }
-    if (!trimmedTopic) {
-      setErrorKey('topicRequired');
-      return;
-    }
-    if (trimmedTopic.length > MAX_POST_TOPIC_LENGTH) {
-      setErrorKey('topicTooLong');
+    if (!isValidOptionalWeek(parsedWeek)) {
+      setErrorKey('weekInvalid');
       return;
     }
     if (stagedFiles.length > MAX_FILES_PER_POST) {
@@ -151,7 +152,7 @@ export function PostComposer({
       title: trimmedTitle,
       body,
       week: parsedWeek,
-      topic: trimmedTopic,
+      category,
     });
 
     if (!createResult.ok || !createResult.postId || !createResult.userId) {
@@ -182,14 +183,20 @@ export function PostComposer({
 
         if (uploadError) {
           if (uploadedPaths.length > 0) {
-            await supabase.storage.from(COURSE_FILES_BUCKET).remove(uploadedPaths);
+            await supabase.storage
+              .from(COURSE_FILES_BUCKET)
+              .remove(uploadedPaths);
           }
           await deletePostAction({ courseId, postId });
           setPhase('idle');
           const lower = uploadError.message.toLowerCase();
           if (lower.includes('mime') || lower.includes('type')) {
             setErrorKey('invalidFileType');
-          } else if (lower.includes('size') || lower.includes('large') || lower.includes('exceeded')) {
+          } else if (
+            lower.includes('size') ||
+            lower.includes('large') ||
+            lower.includes('exceeded')
+          ) {
             setErrorKey('fileTooLarge');
           } else {
             setErrorKey('uploadFailed');
@@ -227,8 +234,8 @@ export function PostComposer({
     setPhase('idle');
     setTitle('');
     setBody('');
+    setCategory(DEFAULT_POST_CATEGORY);
     setWeek('');
-    setTopic('');
     setStagedFiles([]);
     router.refresh();
     onSuccess();
@@ -240,6 +247,38 @@ export function PostComposer({
       className="mt-6 space-y-5 rounded-lg border border-border bg-card p-5 sm:p-6"
       noValidate
     >
+      {/* Category picker */}
+      <div className="space-y-2">
+        <span className="block text-sm font-medium text-text">
+          {tPosts('categoryLabel')}
+        </span>
+        <div
+          role="group"
+          aria-label={tPosts('categoryLabel')}
+          className="flex flex-wrap gap-2"
+        >
+          {POST_CATEGORIES.map((option) => {
+            const active = category === option;
+            return (
+              <button
+                key={option}
+                type="button"
+                disabled={isBusy}
+                onClick={() => handleCategoryChange(option)}
+                aria-pressed={active}
+                className={`min-h-9 rounded-md border px-3 py-1.5 text-xs transition-colors sm:text-sm ${
+                  active
+                    ? 'border-accent bg-soft-accent font-semibold text-accent'
+                    : 'border-border bg-bg text-muted hover:border-accent hover:text-text'
+                }`}
+              >
+                {tPosts(`categories.${option}`)}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       <div className="space-y-1.5">
         <label
           htmlFor="new-post-title"
@@ -259,77 +298,28 @@ export function PostComposer({
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="space-y-1.5">
+      {/* Optional week (only for lecture_notes, homework, lab) */}
+      {showWeekField && (
+        <div className="space-y-1.5 sm:max-w-xs">
           <label
             htmlFor="new-post-week"
             className="block text-sm font-medium text-text"
           >
-            {tPosts('weekFieldLabel')}
+            {tPosts('weekOptionalLabel')}
           </label>
           <select
             id="new-post-week"
-            required
             value={week}
             onChange={(e) => setWeek(e.target.value)}
             className="block min-h-11 w-full rounded-md border border-border bg-bg px-3.5 py-2.5 text-base text-text focus:border-accent focus:outline-none sm:text-sm"
           >
-            <option value="">{tPosts('weekSelectPlaceholder')}</option>
+            <option value="">{tPosts('weekNoneOption')}</option>
             {WEEK_NUMBERS.map((num) => (
               <option key={num} value={num}>
                 {tPosts('weekLabel', { week: num })}
               </option>
             ))}
           </select>
-        </div>
-
-        <div className="space-y-1.5">
-          <label
-            htmlFor="new-post-topic"
-            className="block text-sm font-medium text-text"
-          >
-            {tPosts('topicLabel')}
-          </label>
-          <input
-            id="new-post-topic"
-            type="text"
-            list={`room-topics-${courseId}`}
-            maxLength={MAX_POST_TOPIC_LENGTH}
-            required
-            value={topic}
-            onChange={(e) => setTopic(e.target.value)}
-            placeholder={tPosts('topicPlaceholder')}
-            className="block min-h-11 w-full rounded-md border border-border bg-bg px-3.5 py-2.5 text-base text-text placeholder:text-muted/70 focus:border-accent focus:outline-none sm:text-sm"
-          />
-          {existingTopics.length > 0 && (
-            <datalist id={`room-topics-${courseId}`}>
-              {existingTopics.map((item) => (
-                <option key={item} value={item} />
-              ))}
-            </datalist>
-          )}
-        </div>
-      </div>
-
-      {existingTopics.length > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-xs text-muted">
-            {tPosts('topicSuggestionsLabel')}
-          </span>
-          {existingTopics.map((suggested) => (
-            <button
-              key={suggested}
-              type="button"
-              onClick={() => setTopic(suggested)}
-              className={`rounded-md border px-2.5 py-1 text-xs transition-colors ${
-                topic.trim().toLowerCase() === suggested.toLowerCase()
-                  ? 'border-accent bg-soft-accent font-medium text-accent'
-                  : 'border-border bg-bg text-muted hover:border-accent hover:text-text'
-              }`}
-            >
-              {suggested}
-            </button>
-          ))}
         </div>
       )}
 
