@@ -21,8 +21,20 @@ language plpgsql
 security definer
 set search_path = public, auth
 as $$
+declare
+  normalized_email text;
 begin
-  if new.email is null or lower(trim(new.email)) !~ '^[^@\s]+@stu\.aydin\.edu\.tr$' then
+  normalized_email := lower(trim(coalesce(new.email, '')));
+
+  if normalized_email = '' or (
+    normalized_email !~ '^[^@\s]+@stu\.aydin\.edu\.tr$'
+    -- =========================================================================
+    -- TEMPORARY TEST ONLY: REMOVE BEFORE LAUNCH
+    -- Allows one exact personal test email so signup & 6-digit OTP can be tested
+    -- before launch. Does NOT allow other @gmail.com addresses.
+    -- =========================================================================
+    and normalized_email <> 'sadeqsadeq405@gmail.com'
+  ) then
     raise exception 'Only @stu.aydin.edu.tr email addresses are allowed.'
       using errcode = 'check_violation';
   end if;
