@@ -7,6 +7,7 @@ import { useTranslations } from 'next-intl';
 import { Eye, EyeOff } from 'lucide-react';
 import { logInAction, type AuthErrorKey } from '@/app/actions/auth';
 import { isAllowedStudentEmail } from '@/lib/validation';
+import { useFont } from '@/components/FontProvider';
 import { useTheme } from '@/components/ThemeProvider';
 
 export function LoginForm() {
@@ -16,6 +17,7 @@ export function LoginForm() {
   const tCommon = useTranslations('common');
   const router = useRouter();
   const { setTheme } = useTheme();
+  const { setFont } = useFont();
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -49,7 +51,10 @@ export function LoginForm() {
       }
 
       if (result.theme) {
-        setTheme(result.theme);
+        void setTheme(result.theme);
+      }
+      if (result.font) {
+        void setFont(result.font);
       }
 
       router.push('/');
@@ -58,12 +63,12 @@ export function LoginForm() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8">
-      <div className="mb-6 space-y-1.5">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
+    <div className="mx-auto my-auto w-full max-w-md py-4">
+      <div className="mb-8 space-y-2">
+        <h1 className="text-3xl font-normal tracking-tight text-text">
           {tLogin('title')}
         </h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400">
+        <p className="text-sm leading-relaxed text-muted">
           {tLogin('subtitle')}
         </p>
       </div>
@@ -71,17 +76,17 @@ export function LoginForm() {
       {errorKey && (
         <div
           role="alert"
-          className="mb-5 space-y-1 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900/70 dark:bg-red-950/50 dark:text-red-200"
+          className="mb-6 space-y-1 border-l-2 border-error bg-error-soft px-4 py-3 text-sm text-error"
         >
           <p>{tErrors(errorKey)}</p>
           {debugMessage && (
             <p className="font-mono text-xs opacity-80">{debugMessage}</p>
           )}
           {unconfirmedEmail && (
-            <div className="mt-2">
+            <div className="pt-1.5">
               <Link
                 href={`/verify?email=${encodeURIComponent(unconfirmedEmail)}`}
-                className="font-semibold underline underline-offset-2 hover:opacity-80"
+                className="font-semibold underline underline-offset-4 hover:opacity-80"
               >
                 {tLogin('goToVerify')}
               </Link>
@@ -90,11 +95,11 @@ export function LoginForm() {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+      <form onSubmit={handleSubmit} className="space-y-5" noValidate>
         <div className="space-y-1.5">
           <label
             htmlFor="login-email"
-            className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+            className="block text-sm font-medium text-text"
           >
             {tAuth('emailLabel')}
           </label>
@@ -107,17 +112,15 @@ export function LoginForm() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder={tAuth('emailPlaceholder')}
-            className="block w-full min-h-11 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 sm:text-sm"
+            className="block min-h-11 w-full rounded-md border border-border bg-card px-3.5 py-2.5 text-base text-text placeholder:text-muted/70 focus:border-accent focus:outline-none sm:text-sm"
           />
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            {tAuth('emailHint')}
-          </p>
+          <p className="text-xs text-muted">{tAuth('emailHint')}</p>
         </div>
 
         <div className="space-y-1.5">
           <label
             htmlFor="login-password"
-            className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+            className="block text-sm font-medium text-text"
           >
             {tAuth('passwordLabel')}
           </label>
@@ -131,7 +134,7 @@ export function LoginForm() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder={tAuth('passwordPlaceholder')}
-              className="block w-full min-h-11 rounded-xl border border-slate-300 bg-white py-2.5 pl-3.5 pr-11 text-base text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 sm:text-sm"
+              className="block min-h-11 w-full rounded-md border border-border bg-card py-2.5 pl-3.5 pr-11 text-base text-text placeholder:text-muted/70 focus:border-accent focus:outline-none sm:text-sm"
             />
             <button
               type="button"
@@ -141,7 +144,7 @@ export function LoginForm() {
                   ? tCommon('hidePassword')
                   : tCommon('showPassword')
               }
-              className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200"
+              className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted transition-colors hover:text-text"
             >
               {showPassword ? (
                 <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -155,17 +158,17 @@ export function LoginForm() {
         <button
           type="submit"
           disabled={isPending}
-          className="mt-2 flex w-full min-h-11 items-center justify-center rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-indigo-500 dark:hover:bg-indigo-400"
+          className="mt-2 flex min-h-11 w-full items-center justify-center rounded-md bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isPending ? tLogin('submitting') : tLogin('submit')}
         </button>
       </form>
 
-      <p className="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">
+      <p className="mt-8 border-t border-border pt-6 text-sm text-muted">
         {tLogin('noAccount')}{' '}
         <Link
           href="/signup"
-          className="font-semibold text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300"
+          className="font-semibold text-accent underline-offset-4 hover:underline"
         >
           {tLogin('createAccount')}
         </Link>

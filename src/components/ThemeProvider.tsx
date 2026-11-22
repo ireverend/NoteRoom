@@ -15,7 +15,9 @@ const STORAGE_KEY = 'noteroom-theme';
 
 interface ThemeContextValue {
   theme: ThemePreference;
-  setTheme: (nextTheme: ThemePreference) => void;
+  setTheme: (
+    nextTheme: ThemePreference
+  ) => Promise<{ ok: boolean; debugMessage?: string }>;
   isSaving: boolean;
 }
 
@@ -82,7 +84,7 @@ export function ThemeProvider({
     return () => mediaQuery.removeEventListener('change', handleMediaChange);
   }, [theme]);
 
-  const setTheme = useCallback((nextTheme: ThemePreference) => {
+  const setTheme = useCallback(async (nextTheme: ThemePreference) => {
     setThemeState(nextTheme);
     applyThemeToDocument(nextTheme);
 
@@ -92,8 +94,11 @@ export function ThemeProvider({
       // Ignore storage errors.
     }
 
-    startTransition(() => {
-      void setThemeAction(nextTheme);
+    return new Promise<{ ok: boolean; debugMessage?: string }>((resolve) => {
+      startTransition(async () => {
+        const result = await setThemeAction(nextTheme);
+        resolve(result);
+      });
     });
   }, []);
 

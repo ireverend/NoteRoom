@@ -6,7 +6,7 @@
   "common": {
     "appName": "NoteRoom",
     "loading": "Yükleniyor...",
-    "save": "Kaydet",
+    "save": "Değişiklikleri kaydet",
     "saving": "Kaydediliyor...",
     "saved": "Kaydedildi",
     "logOut": "Çıkış yap",
@@ -16,15 +16,12 @@
   },
   "header": {
     "homeAria": "NoteRoom ana sayfasına git",
+    "profileAria": "Profil ve tercihleri aç",
     "languageLabel": "Dil",
     "switchToTurkish": "Dili Türkçe yap",
     "switchToEnglish": "Dili İngilizce yap",
     "languageShortTr": "TR",
-    "languageShortEn": "EN",
-    "themeLabel": "Tema",
-    "themeSystem": "Cihaz",
-    "themeLight": "Açık",
-    "themeDark": "Koyu"
+    "languageShortEn": "EN"
   },
   "setupBanner": {
     "title": "Supabase bağlantısı henüz ayarlanmadı",
@@ -41,8 +38,8 @@
     "displayNameLabel": "Görünen ad (isteğe bağlı)",
     "displayNamePlaceholder": "Sınıf arkadaşlarınızın göreceği adınız",
     "login": {
-      "title": "NoteRoom'a giriş yap",
-      "subtitle": "İstanbul Aydın Üniversitesi öğrenci hesabınızla giriş yapın.",
+      "title": "Giriş yap",
+      "subtitle": "İstanbul Aydın Üniversitesi öğrenci e-postanızla giriş yapın.",
       "submit": "Giriş yap",
       "submitting": "Giriş yapılıyor...",
       "noAccount": "NoteRoom'da yeni misin?",
@@ -51,8 +48,8 @@
       "goToVerify": "6 haneli doğrulama kodunu gir"
     },
     "signup": {
-      "title": "NoteRoom hesabını oluştur",
-      "subtitle": "Doğrulama için öğrenci e-postanıza 6 haneli bir kod göndereceğiz.",
+      "title": "Hesap oluştur",
+      "subtitle": "Öğrenci e-postanıza 6 haneli bir doğrulama kodu göndereceğiz.",
       "submit": "6 haneli kod gönder",
       "submitting": "Hesap oluşturuluyor...",
       "hasAccount": "Zaten hesabın var mı?",
@@ -60,7 +57,7 @@
     },
     "verify": {
       "title": "6 haneli kodu girin",
-      "subtitleWithEmail": "{email} adresine 6 haneli doğrulama kodu gönderdik. Kaydı tamamlamak için kodu aşağıya yazın.",
+      "subtitleWithEmail": "{email} adresine 6 haneli kod gönderdik. Kaydı tamamlamak için kodu aşağıya yazın.",
       "subtitleNoEmail": "Öğrenci e-posta adresinizi ve gelen kutunuzdaki 6 haneli doğrulama kodunu girin.",
       "codeLabel": "6 haneli doğrulama kodu",
       "codePlaceholder": "000000",
@@ -90,33 +87,77 @@
       "generic": "Bir hata oluştu. Lütfen tekrar deneyin."
     }
   },
-  "home": {
-    "welcome": "Hoş geldin, {name}",
-    "subtitle": "NoteRoom hesabınla giriş yaptın.",
-    "accountCardTitle": "Profilin",
-    "emailLabel": "E-posta",
-    "roleLabel": "Rol",
-    "roles": {
-      "member": "Üye",
-      "admin": "Yönetici"
+  "rooms": {
+    "title": "Odalarım",
+    "subtitle": "Katıldığınız her ders, notlar ve duyurular için sakin bir alan olarak burada görünür.",
+    "emptyTitle": "Henüz bir oda yok",
+    "emptyDescription": "Henüz hiçbir ders odasına katılmadınız. Ders oluşturma ve katılım kodları bir sonraki adımda eklenecek.",
+    "joinWithCode": "Kodla katıl",
+    "joinComingSoon": "Ders koduyla katılma özelliği Adım 2'de açılacak."
+  },
+  "profile": {
+    "pageTitle": "Hesap",
+    "backToRooms": "Odalarıma dön",
+    "navAria": "Hesap bölümleri",
+    "tabs": {
+      "profile": "Profil",
+      "preferences": "Tercihler"
     },
-    "displayNameLabel": "Görünen ad",
-    "displayNamePlaceholder": "Görünen adınızı girin",
-    "displayNameSaved": "Görünen ad güncellendi.",
-    "displayNameError": "Görünen ad güncellenemedi. Lütfen tekrar deneyin.",
-    "preferencesCardTitle": "Kayıtlı tercihler",
-    "languagePrefLabel": "Arayüz dili",
-    "languageNames": {
-      "tr": "Türkçe",
-      "en": "English"
+    "details": {
+      "heading": "Profil",
+      "description": "NoteRoom'da adınız ve bölüm bilgilerinizin nasıl görüneceği.",
+      "emailLabel": "Üniversite e-postası",
+      "roleLabel": "Rol",
+      "roles": {
+        "member": "Üye",
+        "admin": "Yönetici"
+      },
+      "displayNameLabel": "Görünen ad",
+      "displayNamePlaceholder": "Adınız",
+      "departmentLabel": "Bölüm (isteğe bağlı)",
+      "departmentPlaceholder": "örn. Bilgisayar Mühendisliği",
+      "yearLabel": "Sınıf (isteğe bağlı)",
+      "years": {
+        "none": "Belirtilmedi",
+        "prep": "Hazırlık",
+        "1": "1. sınıf",
+        "2": "2. sınıf",
+        "3": "3. sınıf",
+        "4": "4. sınıf",
+        "5+": "5. sınıf ve üzeri",
+        "graduate": "Lisansüstü"
+      },
+      "savedMessage": "Profil kaydedildi.",
+      "errorMessage": "Profil kaydedilemedi. Lütfen tekrar deneyin."
     },
-    "themePrefLabel": "Tema",
-    "themeNames": {
-      "system": "Cihazı takip et",
-      "light": "Açık",
-      "dark": "Koyu"
-    },
-    "preferencesHint": "Dili veya temayı değiştirmek için üst çubuktaki düğmeleri kullanın. Seçiminiz profilinize kaydedilir.",
-    "stepStatus": "Adım 1 tamamlandı: kimlik doğrulama, profil güvenliği, dil değiştirme ve tema eşitleme etkin."
+    "preferences": {
+      "heading": "Tercihler",
+      "description": "NoteRoom'un görünümünü ve okuma deneyimini kendinize göre ayarlayın. Seçimleriniz profilinize kaydedilir.",
+      "languageLabel": "Dil",
+      "languageDescription": "Arayüz dilini seçin.",
+      "languages": {
+        "tr": "Türkçe",
+        "en": "English"
+      },
+      "themeLabel": "Tema",
+      "themeDescription": "Cihaz ayarını takip edin veya açık ya da koyu temayı seçin.",
+      "themes": {
+        "system": "Cihaz",
+        "light": "Açık",
+        "dark": "Koyu"
+      },
+      "fontLabel": "Yazı tipi",
+      "fontDescription": "Okurken en rahat hissettiğiniz yazı tipini seçin.",
+      "defaultBadge": "Varsayılan",
+      "fonts": {
+        "georgia": "Georgia",
+        "lora": "Lora",
+        "inter": "Inter",
+        "open_sans": "Open Sans",
+        "arial": "Arial"
+      },
+      "fontSample": "Her ders için düzenli notlar.",
+      "saveError": "Tercih profilinize kaydedilemedi. Lütfen tekrar deneyin."
+    }
   }
 }

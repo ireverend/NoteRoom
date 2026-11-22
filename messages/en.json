@@ -6,7 +6,7 @@
   "common": {
     "appName": "NoteRoom",
     "loading": "Loading...",
-    "save": "Save",
+    "save": "Save changes",
     "saving": "Saving...",
     "saved": "Saved",
     "logOut": "Log out",
@@ -16,15 +16,12 @@
   },
   "header": {
     "homeAria": "Go to NoteRoom home",
+    "profileAria": "Open profile and preferences",
     "languageLabel": "Language",
     "switchToTurkish": "Switch language to Turkish",
     "switchToEnglish": "Switch language to English",
     "languageShortTr": "TR",
-    "languageShortEn": "EN",
-    "themeLabel": "Theme",
-    "themeSystem": "Device",
-    "themeLight": "Light",
-    "themeDark": "Dark"
+    "languageShortEn": "EN"
   },
   "setupBanner": {
     "title": "Supabase connection not configured yet",
@@ -41,8 +38,8 @@
     "displayNameLabel": "Display name (optional)",
     "displayNamePlaceholder": "How classmates will see your name",
     "login": {
-      "title": "Log in to NoteRoom",
-      "subtitle": "Sign in with your Istanbul Aydın University student account.",
+      "title": "Log in",
+      "subtitle": "Sign in with your Istanbul Aydın University student email.",
       "submit": "Log in",
       "submitting": "Logging in...",
       "noAccount": "New to NoteRoom?",
@@ -51,8 +48,8 @@
       "goToVerify": "Enter 6-digit confirmation code"
     },
     "signup": {
-      "title": "Create your NoteRoom account",
-      "subtitle": "We will send a 6-digit code to your student email to confirm it.",
+      "title": "Create an account",
+      "subtitle": "We will send a 6-digit confirmation code to your student email.",
       "submit": "Send 6-digit code",
       "submitting": "Creating account...",
       "hasAccount": "Already have an account?",
@@ -60,7 +57,7 @@
     },
     "verify": {
       "title": "Enter your 6-digit code",
-      "subtitleWithEmail": "We sent a 6-digit confirmation code to {email}. Type it below to finish signing up.",
+      "subtitleWithEmail": "We sent a 6-digit code to {email}. Type it below to finish signing up.",
       "subtitleNoEmail": "Enter your student email and the 6-digit confirmation code from your inbox.",
       "codeLabel": "6-digit confirmation code",
       "codePlaceholder": "000000",
@@ -90,33 +87,77 @@
       "generic": "Something went wrong. Please try again."
     }
   },
-  "home": {
-    "welcome": "Welcome, {name}",
-    "subtitle": "You are signed in to NoteRoom.",
-    "accountCardTitle": "Your profile",
-    "emailLabel": "Email",
-    "roleLabel": "Role",
-    "roles": {
-      "member": "Member",
-      "admin": "Admin"
+  "rooms": {
+    "title": "My rooms",
+    "subtitle": "Each course you join will appear here as its own quiet space for notes and updates.",
+    "emptyTitle": "No rooms yet",
+    "emptyDescription": "You haven't joined any course rooms yet. Course creation and join codes are coming in the next step.",
+    "joinWithCode": "Join with code",
+    "joinComingSoon": "Joining with a course code unlocks in Step 2."
+  },
+  "profile": {
+    "pageTitle": "Account",
+    "backToRooms": "Back to My rooms",
+    "navAria": "Account sections",
+    "tabs": {
+      "profile": "Profile",
+      "preferences": "Preferences"
     },
-    "displayNameLabel": "Display name",
-    "displayNamePlaceholder": "Enter your display name",
-    "displayNameSaved": "Display name updated.",
-    "displayNameError": "Could not update display name. Please try again.",
-    "preferencesCardTitle": "Saved preferences",
-    "languagePrefLabel": "Interface language",
-    "languageNames": {
-      "tr": "Türkçe",
-      "en": "English"
+    "details": {
+      "heading": "Profile",
+      "description": "How your name and study details appear in NoteRoom.",
+      "emailLabel": "University email",
+      "roleLabel": "Role",
+      "roles": {
+        "member": "Member",
+        "admin": "Admin"
+      },
+      "displayNameLabel": "Display name",
+      "displayNamePlaceholder": "Your name",
+      "departmentLabel": "Department (optional)",
+      "departmentPlaceholder": "e.g., Computer Engineering",
+      "yearLabel": "Year (optional)",
+      "years": {
+        "none": "Not specified",
+        "prep": "Prep year",
+        "1": "1st year",
+        "2": "2nd year",
+        "3": "3rd year",
+        "4": "4th year",
+        "5+": "5th year or above",
+        "graduate": "Graduate"
+      },
+      "savedMessage": "Profile saved.",
+      "errorMessage": "Could not save your profile. Please try again."
     },
-    "themePrefLabel": "Theme",
-    "themeNames": {
-      "system": "Follow device",
-      "light": "Light",
-      "dark": "Dark"
-    },
-    "preferencesHint": "Use the buttons in the top bar to switch language or theme. Your choice is saved to your profile.",
-    "stepStatus": "Step 1 complete: authentication, profile security, language switch, and theme sync are active."
+    "preferences": {
+      "heading": "Preferences",
+      "description": "Customize how NoteRoom reads and feels. Your choices are saved to your profile.",
+      "languageLabel": "Language",
+      "languageDescription": "Choose the interface language.",
+      "languages": {
+        "tr": "Türkçe",
+        "en": "English"
+      },
+      "themeLabel": "Theme",
+      "themeDescription": "Match your device or choose light or dark mode.",
+      "themes": {
+        "system": "Device",
+        "light": "Light",
+        "dark": "Dark"
+      },
+      "fontLabel": "Font",
+      "fontDescription": "Pick the typeface that feels most comfortable for reading.",
+      "defaultBadge": "Default",
+      "fonts": {
+        "georgia": "Georgia",
+        "lora": "Lora",
+        "inter": "Inter",
+        "open_sans": "Open Sans",
+        "arial": "Arial"
+      },
+      "fontSample": "Clean notes for every lecture.",
+      "saveError": "Could not save preference to your profile. Please try again."
+    }
   }
 }

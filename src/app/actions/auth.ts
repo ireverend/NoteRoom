@@ -17,8 +17,12 @@ import {
   type Locale,
 } from '@/i18n/config';
 import {
+  DEFAULT_FONT,
+  FONT_COOKIE_NAME,
+  isValidFont,
   isValidTheme,
   THEME_COOKIE_NAME,
+  type FontPreference,
   type ThemePreference,
 } from '@/lib/types';
 
@@ -47,6 +51,7 @@ export interface SignUpResult {
 export interface VerifyResult {
   ok: boolean;
   theme?: ThemePreference;
+  font?: FontPreference;
   errorKey?: AuthErrorKey;
   debugMessage?: string;
 }
@@ -60,6 +65,7 @@ export interface ResendResult {
 export interface LogInResult {
   ok: boolean;
   theme?: ThemePreference;
+  font?: FontPreference;
   unconfirmedEmail?: string;
   errorKey?: AuthErrorKey;
   debugMessage?: string;
@@ -82,10 +88,7 @@ function formatDebugError(error: {
   return parts.join(' ');
 }
 
-function mapSupabaseAuthError(
-  message: string,
-  code?: string
-): AuthErrorKey {
+function mapSupabaseAuthError(message: string, code?: string): AuthErrorKey {
   const lower = message.toLowerCase();
   const lowerCode = (code ?? '').toLowerCase();
 
@@ -143,23 +146,28 @@ function mapSupabaseAuthError(
   return 'generic';
 }
 
-async function syncCookiesFromProfile(): Promise<ThemePreference | undefined> {
+async function syncCookiesFromProfile(): Promise<{
+  theme?: ThemePreference;
+  font?: FontPreference;
+}> {
   const supabase = await createClient();
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user) return undefined;
+  if (!user) return {};
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('preferred_language, theme')
+    .select('preferred_language, theme, font')
     .eq('id', user.id)
     .maybeSingle();
 
-  if (!profile) return undefined;
+  if (!profile) return {};
 
   const cookieStore = await cookies();
+  let theme: ThemePreference | undefined;
+  let font: FontPreference | undefined;
 
   if (isValidLocale(profile.preferred_language)) {
     cookieStore.set(LOCALE_COOKIE_NAME, profile.preferred_language, {
@@ -175,10 +183,19 @@ async function syncCookiesFromProfile(): Promise<ThemePreference | undefined> {
       maxAge: COOKIE_MAX_AGE,
       sameSite: 'lax',
     });
-    return profile.theme;
+    theme = profile.theme;
   }
 
-  return undefined;
+  if (isValidFont(profile.font)) {
+    cookieStore.set(FONT_COOKIE_NAME, profile.font, {
+      path: '/',
+      maxAge: COOKIE_MAX_AGE,
+      sameSite: 'lax',
+    });
+    font = profile.font;
+  }
+
+  return { theme, font };
 }
 
 export async function signUpAction(input: {
@@ -217,6 +234,11 @@ export async function signUpAction(input: {
     ? themeCookie
     : 'system';
 
+  const fontCookie = cookieStore.get(FONT_COOKIE_NAME)?.value;
+  const preferredFont: FontPreference = isValidFont(fontCookie)
+    ? fontCookie
+    : DEFAULT_FONT;
+
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
@@ -226,6 +248,7 @@ export async function signUpAction(input: {
         display_name: displayName,
         preferred_language: preferredLanguage,
         theme: preferredTheme,
+        font: preferredFont,
       },
     },
   });
@@ -293,8 +316,8 @@ export async function verifyCodeAction(input: {
     };
   }
 
-  const theme = await syncCookiesFromProfile();
-  return { ok: true, theme };
+  const { theme, font } = await syncCookiesFromProfile();
+  return { ok: true, theme, font };
 }
 
 export async function resendCodeAction(emailInput: string): Promise<ResendResult> {
@@ -376,8 +399,8 @@ export async function logInAction(input: {
     };
   }
 
-  const theme = await syncCookiesFromProfile();
-  return { ok: true, theme };
+  const { theme, font } = await syncCookiesFromProfile();
+  return { ok: true, theme, font };
 }
 
 export async function logOutAction() {

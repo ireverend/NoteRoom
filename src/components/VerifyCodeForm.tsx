@@ -4,13 +4,13 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState, useTransition } from 'react';
 import { useTranslations } from 'next-intl';
-import { KeyRound } from 'lucide-react';
 import {
   resendCodeAction,
   verifyCodeAction,
   type AuthErrorKey,
 } from '@/app/actions/auth';
 import { isAllowedStudentEmail, isValidOtpCode } from '@/lib/validation';
+import { useFont } from '@/components/FontProvider';
 import { useTheme } from '@/components/ThemeProvider';
 
 export function VerifyCodeForm({ initialEmail }: { initialEmail: string }) {
@@ -19,6 +19,7 @@ export function VerifyCodeForm({ initialEmail }: { initialEmail: string }) {
   const tErrors = useTranslations('auth.errors');
   const router = useRouter();
   const { setTheme } = useTheme();
+  const { setFont } = useFont();
 
   const [email, setEmail] = useState(initialEmail);
   const [code, setCode] = useState('');
@@ -68,7 +69,10 @@ export function VerifyCodeForm({ initialEmail }: { initialEmail: string }) {
       }
 
       if (result.theme) {
-        setTheme(result.theme);
+        void setTheme(result.theme);
+      }
+      if (result.font) {
+        void setFont(result.font);
       }
 
       router.push('/');
@@ -101,15 +105,12 @@ export function VerifyCodeForm({ initialEmail }: { initialEmail: string }) {
   const hasInitialEmail = initialEmail.trim().length > 0;
 
   return (
-    <div className="mx-auto w-full max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900 sm:p-8">
-      <div className="mb-6 space-y-2">
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600 dark:bg-indigo-950/60 dark:text-indigo-400">
-          <KeyRound className="h-5 w-5" aria-hidden="true" />
-        </div>
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-50">
+    <div className="mx-auto my-auto w-full max-w-md py-4">
+      <div className="mb-8 space-y-2">
+        <h1 className="text-3xl font-normal tracking-tight text-text">
           {tVerify('title')}
         </h1>
-        <p className="text-sm text-slate-600 dark:text-slate-400">
+        <p className="text-sm leading-relaxed text-muted">
           {hasInitialEmail
             ? tVerify('subtitleWithEmail', { email: initialEmail })
             : tVerify('subtitleNoEmail')}
@@ -119,7 +120,7 @@ export function VerifyCodeForm({ initialEmail }: { initialEmail: string }) {
       {errorKey && (
         <div
           role="alert"
-          className="mb-5 space-y-1 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800 dark:border-red-900/70 dark:bg-red-950/50 dark:text-red-200"
+          className="mb-6 space-y-1 border-l-2 border-error bg-error-soft px-4 py-3 text-sm text-error"
         >
           <p>{tErrors(errorKey)}</p>
           {debugMessage && (
@@ -131,18 +132,18 @@ export function VerifyCodeForm({ initialEmail }: { initialEmail: string }) {
       {resendSuccess && (
         <div
           role="status"
-          className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-900/70 dark:bg-emerald-950/50 dark:text-emerald-200"
+          className="mb-6 border-l-2 border-accent bg-soft-accent px-4 py-3 text-sm text-text"
         >
           {tVerify('resendSuccess')}
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+      <form onSubmit={handleSubmit} className="space-y-5" noValidate>
         {!hasInitialEmail && (
           <div className="space-y-1.5">
             <label
               htmlFor="verify-email"
-              className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+              className="block text-sm font-medium text-text"
             >
               {tAuth('emailLabel')}
             </label>
@@ -155,7 +156,7 @@ export function VerifyCodeForm({ initialEmail }: { initialEmail: string }) {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder={tAuth('emailPlaceholder')}
-              className="block w-full min-h-11 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-base text-slate-900 placeholder:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-500 sm:text-sm"
+              className="block min-h-11 w-full rounded-md border border-border bg-card px-3.5 py-2.5 text-base text-text placeholder:text-muted/70 focus:border-accent focus:outline-none sm:text-sm"
             />
           </div>
         )}
@@ -163,7 +164,7 @@ export function VerifyCodeForm({ initialEmail }: { initialEmail: string }) {
         <div className="space-y-1.5">
           <label
             htmlFor="verify-code"
-            className="block text-sm font-medium text-slate-800 dark:text-slate-200"
+            className="block text-sm font-medium text-text"
           >
             {tVerify('codeLabel')}
           </label>
@@ -180,21 +181,21 @@ export function VerifyCodeForm({ initialEmail }: { initialEmail: string }) {
             value={code}
             onChange={(e) => handleCodeChange(e.target.value)}
             placeholder={tVerify('codePlaceholder')}
-            className="block w-full min-h-12 rounded-xl border border-slate-300 bg-white px-4 py-3 text-center font-mono text-2xl font-semibold tracking-[0.45em] text-slate-900 placeholder:tracking-[0.45em] placeholder:text-slate-300 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-100 dark:placeholder:text-slate-700"
+            className="block min-h-12 w-full rounded-md border border-border bg-card px-4 py-3 text-center font-mono text-2xl font-semibold tracking-[0.45em] text-text placeholder:tracking-[0.45em] placeholder:text-muted/40 focus:border-accent focus:outline-none"
           />
         </div>
 
         <button
           type="submit"
           disabled={isVerifying || code.length !== 6}
-          className="mt-2 flex w-full min-h-11 items-center justify-center rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60 dark:bg-indigo-500 dark:hover:bg-indigo-400"
+          className="mt-2 flex min-h-11 w-full items-center justify-center rounded-md bg-accent px-4 py-2.5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isVerifying ? tVerify('verifying') : tVerify('submit')}
         </button>
       </form>
 
-      <div className="mt-6 space-y-3 border-t border-slate-200 pt-5 text-center dark:border-slate-800">
-        <p className="text-xs text-slate-600 dark:text-slate-400">
+      <div className="mt-8 space-y-4 border-t border-border pt-6">
+        <p className="text-xs leading-relaxed text-muted">
           {tVerify('didNotReceive')}
         </p>
 
@@ -202,7 +203,7 @@ export function VerifyCodeForm({ initialEmail }: { initialEmail: string }) {
           type="button"
           onClick={handleResend}
           disabled={isResending || cooldown > 0}
-          className="inline-flex min-h-10 items-center justify-center rounded-xl border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200 dark:hover:bg-slate-800"
+          className="inline-flex min-h-10 items-center justify-center rounded-md border border-border bg-card px-4 text-sm font-medium text-text transition-colors hover:border-accent/60 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {isResending
             ? tVerify('resending')
@@ -211,19 +212,19 @@ export function VerifyCodeForm({ initialEmail }: { initialEmail: string }) {
               : tVerify('resend')}
         </button>
 
-        <div className="flex items-center justify-center gap-4 pt-1 text-xs">
+        <div className="flex items-center gap-4 pt-1 text-xs">
           <Link
             href="/signup"
-            className="font-medium text-indigo-600 hover:text-indigo-500 dark:text-indigo-400"
+            className="font-medium text-accent underline-offset-4 hover:underline"
           >
             {tVerify('backToSignup')}
           </Link>
-          <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">
-            •
+          <span className="text-border" aria-hidden="true">
+            |
           </span>
           <Link
             href="/login"
-            className="font-medium text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-slate-200"
+            className="font-medium text-muted underline-offset-4 hover:text-text hover:underline"
           >
             {tVerify('backToLogin')}
           </Link>

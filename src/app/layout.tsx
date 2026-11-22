@@ -2,14 +2,20 @@ import type { Metadata } from 'next';
 import { cookies } from 'next/headers';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages, getTranslations } from 'next-intl/server';
+import { FontProvider } from '@/components/FontProvider';
 import { Header } from '@/components/Header';
 import { SetupBanner } from '@/components/SetupBanner';
 import { ThemeProvider } from '@/components/ThemeProvider';
+import { FONT_VARIABLE_CLASSES } from '@/lib/fonts';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/server';
 import {
+  DEFAULT_FONT,
+  FONT_COOKIE_NAME,
+  isValidFont,
   isValidTheme,
   THEME_COOKIE_NAME,
+  type FontPreference,
   type ThemePreference,
 } from '@/lib/types';
 import './globals.css';
@@ -36,8 +42,16 @@ export default async function RootLayout({
   let initialTheme: ThemePreference = isValidTheme(cookieTheme)
     ? cookieTheme
     : 'system';
+
+  const cookieFont = cookieStore.get(FONT_COOKIE_NAME)?.value;
+  let initialFont: FontPreference = isValidFont(cookieFont)
+    ? cookieFont
+    : DEFAULT_FONT;
+
   let isAuthenticated = false;
+  let userDisplayName: string | null = null;
   let syncThemeFromServer = false;
+  let syncFontFromServer = false;
 
   if (supabaseReady) {
     const supabase = await createClient();
@@ -47,56 +61,92 @@ export default async function RootLayout({
 
     if (user) {
       isAuthenticated = true;
-      const { data: profile } = await supabase
+      const emailFallback = user.email?.split('@')[0] ?? user.email ?? '';
+      userDisplayName = emailFallback;
+
+      const { data: profile, error: profileError } = await supabase
         .from('profiles')
-        .select('theme')
+        .select('display_name, theme, font')
         .eq('id', user.id)
         .maybeSingle();
 
-      if (profile && isValidTheme(profile.theme)) {
-        initialTheme = profile.theme;
-        syncThemeFromServer = true;
+      if (!profileError && profile) {
+        if (profile.display_name && profile.display_name.trim().length > 0) {
+          userDisplayName = profile.display_name.trim();
+        }
+        if (isValidTheme(profile.theme)) {
+          initialTheme = profile.theme;
+          syncThemeFromServer = true;
+        }
+        if (isValidFont(profile.font)) {
+          initialFont = profile.font;
+          syncFontFromServer = true;
+        }
       }
     }
   }
 
-  const themeInitScript = `
+  const initScript = `
     (function() {
       try {
         var serverTheme = ${JSON.stringify(initialTheme)};
-        var useServer = ${JSON.stringify(syncThemeFromServer)};
-        var stored = localStorage.getItem('noteroom-theme');
-        var valid = stored === 'light' || stored === 'dark' || stored === 'system';
-        var theme = useServer ? serverTheme : (valid ? stored : serverTheme);
-        if (useServer) {
+        var useServerTheme = ${JSON.stringify(syncThemeFromServer)};
+        var storedTheme = localStorage.getItem('noteroom-theme');
+        var validTheme = storedTheme === 'light' || storedTheme === 'dark' || storedTheme === 'system';
+        var theme = useServerTheme ? serverTheme : (validTheme ? storedTheme : serverTheme);
+        if (useServerTheme) {
           localStorage.setItem('noteroom-theme', theme);
         }
         var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
         var dark = theme === 'dark' || (theme === 'system' && prefersDark);
         document.documentElement.classList.toggle('dark', dark);
         document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+
+        var serverFont = ${JSON.stringify(initialFont)};
+        var useServerFont = ${JSON.stringify(syncFontFromServer)};
+        var storedFont = localStorage.getItem('noteroom-font');
+        var validFonts = ['georgia', 'lora', 'inter', 'open_sans', 'arial'];
+        var validFont = validFonts.indexOf(storedFont) !== -1;
+        var font = useServerFont ? serverFont : (validFont ? storedFont : serverFont);
+        if (useServerFont) {
+          localStorage.setItem('noteroom-font', font);
+        }
+        document.documentElement.dataset.font = font;
       } catch (e) {}
     })();
   `;
 
   return (
-    <html lang={locale} suppressHydrationWarning>
+    <html
+      lang={locale}
+      data-font={initialFont}
+      className={FONT_VARIABLE_CLASSES}
+      suppressHydrationWarning
+    >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: initScript }} />
       </head>
-      <body className="min-h-dvh font-sans">
+      <body className="min-h-dvh bg-bg text-text">
         <NextIntlClientProvider locale={locale} messages={messages}>
           <ThemeProvider
             initialTheme={initialTheme}
             syncFromServer={syncThemeFromServer}
           >
-            <div className="flex min-h-dvh flex-col">
-              <Header isAuthenticated={isAuthenticated} />
-              <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-4 py-8 sm:px-6 sm:py-12">
-                {!supabaseReady && <SetupBanner />}
-                {children}
-              </main>
-            </div>
+            <FontProvider
+              initialFont={initialFont}
+              syncFromServer={syncFontFromServer}
+            >
+              <div className="flex min-h-dvh flex-col">
+                <Header
+                  isAuthenticated={isAuthenticated}
+                  userDisplayName={userDisplayName}
+                />
+                <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-5 py-10 sm:px-8 sm:py-14">
+                  {!supabaseReady && <SetupBanner />}
+                  {children}
+                </main>
+              </div>
+            </FontProvider>
           </ThemeProvider>
         </NextIntlClientProvider>
       </body>
