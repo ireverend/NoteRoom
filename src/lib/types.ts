@@ -40,6 +40,31 @@ export interface Profile {
   updated_at: string;
 }
 
+export interface JoinedRoom {
+  id: string;
+  name: string;
+  joined_at: string;
+}
+
+export interface CourseMember {
+  course_id: string;
+  user_id: string;
+  display_name: string;
+  email: string;
+  department: string;
+  study_year: string;
+  role: UserRole;
+  joined_at: string;
+}
+
+export interface AdminCourse {
+  id: string;
+  name: string;
+  code: string;
+  created_at: string;
+  members: CourseMember[];
+}
+
 export const THEME_COOKIE_NAME = 'noteroom-theme';
 export const FONT_COOKIE_NAME = 'noteroom-font';
 

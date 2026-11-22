@@ -49,6 +49,7 @@ export default async function RootLayout({
     : DEFAULT_FONT;
 
   let isAuthenticated = false;
+  let isAdmin = false;
   let userDisplayName: string | null = null;
   let syncThemeFromServer = false;
   let syncFontFromServer = false;
@@ -66,13 +67,16 @@ export default async function RootLayout({
 
       const { data: profile, error: profileError } = await supabase
         .from('profiles')
-        .select('display_name, theme, font')
+        .select('display_name, theme, font, role')
         .eq('id', user.id)
         .maybeSingle();
 
       if (!profileError && profile) {
         if (profile.display_name && profile.display_name.trim().length > 0) {
           userDisplayName = profile.display_name.trim();
+        }
+        if (profile.role === 'admin') {
+          isAdmin = true;
         }
         if (isValidTheme(profile.theme)) {
           initialTheme = profile.theme;
@@ -139,6 +143,7 @@ export default async function RootLayout({
               <div className="flex min-h-dvh flex-col">
                 <Header
                   isAuthenticated={isAuthenticated}
+                  isAdmin={isAdmin}
                   userDisplayName={userDisplayName}
                 />
                 <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-5 py-10 sm:px-8 sm:py-14">

@@ -9,6 +9,7 @@
     "save": "Save changes",
     "saving": "Saving...",
     "saved": "Saved",
+    "cancel": "Cancel",
     "logOut": "Log out",
     "loggingOut": "Logging out...",
     "showPassword": "Show password",
@@ -17,11 +18,18 @@
   "header": {
     "homeAria": "Go to NoteRoom home",
     "profileAria": "Open profile and preferences",
+    "adminLink": "Admin",
+    "adminAria": "Open admin courses page",
     "languageLabel": "Language",
     "switchToTurkish": "Switch language to Turkish",
     "switchToEnglish": "Switch language to English",
     "languageShortTr": "TR",
     "languageShortEn": "EN"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "description": "The page you are looking for does not exist or is not available.",
+    "backHome": "Go to My rooms"
   },
   "setupBanner": {
     "title": "Supabase connection not configured yet",
@@ -89,11 +97,69 @@
   },
   "rooms": {
     "title": "My rooms",
-    "subtitle": "Each course you join will appear here as its own quiet space for notes and updates.",
+    "subtitle": "Each course you join appears here as its own quiet space for notes and updates.",
     "emptyTitle": "No rooms yet",
-    "emptyDescription": "You haven't joined any course rooms yet. Course creation and join codes are coming in the next step.",
+    "emptyDescription": "You haven't joined any course rooms yet. Enter a course join code to join your first room.",
     "joinWithCode": "Join with code",
-    "joinComingSoon": "Joining with a course code unlocks in Step 2."
+    "joinFormLabel": "Course join code",
+    "joinCodePlaceholder": "8-character code",
+    "joinSubmit": "Join",
+    "joining": "Joining...",
+    "joinedSuccess": "Joined {name}.",
+    "openRoom": "Open room",
+    "errors": {
+      "invalidCode": "That join code is not valid. Check the 8 characters and try again.",
+      "alreadyJoined": "You are already a member of this room.",
+      "rateLimited": "Too many failed attempts. Please wait an hour and try again.",
+      "generic": "Could not join the room. Please try again."
+    }
+  },
+  "room": {
+    "backToRooms": "Back to My rooms",
+    "memberCount": "{count, plural, one {# member} other {# members}}",
+    "emptyTitle": "Course notes are coming next",
+    "emptyDescription": "Posts, photos, PDFs, and class updates for this course will arrive in the next build step.",
+    "leaveRoom": "Leave room",
+    "leaving": "Leaving...",
+    "leaveConfirmMessage": "Leave {name}? You will need the join code to enter this room again.",
+    "leaveConfirmButton": "Confirm leave",
+    "leaveError": "Could not leave the room. Please try again."
+  },
+  "admin": {
+    "title": "Admin",
+    "subtitle": "Create courses, manage join codes, and oversee room members.",
+    "backToRooms": "Back to My rooms",
+    "createHeading": "Create a course",
+    "courseNameLabel": "Course name",
+    "courseNamePlaceholder": "e.g., Calculus I",
+    "createSubmit": "Create course",
+    "creating": "Creating...",
+    "createSuccess": "Course created with join code {code}.",
+    "coursesHeading": "Courses",
+    "emptyCourses": "No courses created yet. Create your first course above.",
+    "joinCodeLabel": "Join code",
+    "copyCode": "Copy code",
+    "copied": "Copied",
+    "resetCode": "Reset code",
+    "resetting": "Resetting...",
+    "resetConfirmMessage": "Generate a new code? The old code will stop working for new members.",
+    "resetConfirmButton": "Reset",
+    "rename": "Rename",
+    "renameLabel": "New course name",
+    "membersHeading": "Members ({count})",
+    "noMembers": "No members have joined this course yet.",
+    "removeMember": "Remove",
+    "removing": "Removing...",
+    "removeConfirmMessage": "Remove {name} from this room?",
+    "removeConfirmButton": "Remove",
+    "errors": {
+      "emptyName": "Please enter a course name.",
+      "nameTooLong": "Course name must be 120 characters or fewer.",
+      "createFailed": "Could not create course. Please try again.",
+      "renameFailed": "Could not rename course. Please try again.",
+      "resetFailed": "Could not reset join code. Please try again.",
+      "removeFailed": "Could not remove member. Please try again."
+    }
   },
   "profile": {
     "pageTitle": "Account",

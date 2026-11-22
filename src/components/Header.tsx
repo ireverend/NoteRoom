@@ -10,9 +10,11 @@ import type { Locale } from '@/i18n/config';
 
 export function Header({
   isAuthenticated,
+  isAdmin,
   userDisplayName,
 }: {
   isAuthenticated: boolean;
+  isAdmin: boolean;
   userDisplayName: string | null;
 }) {
   const tCommon = useTranslations('common');
@@ -39,6 +41,7 @@ export function Header({
 
   const isOnProfile =
     pathname === '/profile' || pathname.startsWith('/profile/');
+  const isOnAdmin = pathname === '/admin' || pathname.startsWith('/admin/');
 
   const languageSwitch = (
     <div
@@ -79,7 +82,7 @@ export function Header({
 
   return (
     <header className="sticky top-0 z-30 border-b border-border bg-bg/95 backdrop-blur-xs">
-      <div className="mx-auto flex h-16 max-w-4xl items-center justify-between gap-3 px-4 sm:gap-4 sm:px-8">
+      <div className="mx-auto flex min-h-16 max-w-4xl flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-2 sm:flex-nowrap sm:gap-4 sm:px-8 sm:py-0">
         <Link
           href="/"
           aria-label={tHeader('homeAria')}
@@ -90,6 +93,27 @@ export function Header({
 
         {isAuthenticated ? (
           <nav className="flex min-w-0 items-center gap-2.5 sm:gap-4">
+            {isAdmin && (
+              <>
+                <Link
+                  href="/admin"
+                  aria-label={tHeader('adminAria')}
+                  aria-current={isOnAdmin ? 'page' : undefined}
+                  className={`shrink-0 py-1 text-sm transition-colors ${
+                    isOnAdmin
+                      ? 'border-b-2 border-accent font-semibold text-accent'
+                      : 'text-muted hover:text-accent'
+                  }`}
+                >
+                  {tHeader('adminLink')}
+                </Link>
+                <span
+                  className="h-4 w-px shrink-0 bg-border"
+                  aria-hidden="true"
+                />
+              </>
+            )}
+
             {languageSwitch}
 
             <span
@@ -101,7 +125,7 @@ export function Header({
               href="/profile"
               aria-label={tHeader('profileAria')}
               aria-current={isOnProfile ? 'page' : undefined}
-              className={`max-w-[105px] truncate py-1 text-sm transition-colors sm:max-w-[200px] ${
+              className={`max-w-[96px] truncate py-1 text-sm transition-colors sm:max-w-[180px] ${
                 isOnProfile
                   ? 'border-b-2 border-accent font-semibold text-accent'
                   : 'text-text hover:text-accent'
