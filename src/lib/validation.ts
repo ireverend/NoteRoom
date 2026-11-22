@@ -11,33 +11,6 @@ export function isValidEmailFormat(email: string): boolean {
   return EMAIL_FORMAT_REGEX.test(normalizeEmail(email));
 }
 
-export function isEmailAllowedForDomains(
-  email: string,
-  allowedDomains: string[]
-): boolean {
-  const normalized = normalizeEmail(email);
-  if (!EMAIL_FORMAT_REGEX.test(normalized)) {
-    return false;
-  }
-
-  if (allowedDomains.length === 0) {
-    return true;
-  }
-
-  const emailDomain = normalized.split('@')[1] ?? '';
-  return allowedDomains.some(
-    (entry) => entry.trim().toLowerCase().replace(/^@+/, '') === emailDomain
-  );
-}
-
-export function formatAllowedDomains(allowedDomains: string[]): string {
-  return allowedDomains
-    .map((entry) => entry.trim().toLowerCase().replace(/^@+/, ''))
-    .filter(Boolean)
-    .map((domain) => `@${domain}`)
-    .join(', ');
-}
-
 export function isValidOtpCode(code: string): boolean {
   return OTP_CODE_REGEX.test(code.trim());
 }
@@ -50,5 +23,53 @@ export function normalizeJoinCode(code: string): string {
   return code.replace(/[\s-]+/g, '').toUpperCase();
 }
 
+export function isValidWeek(week: number): boolean {
+  return Number.isInteger(week) && week >= MIN_WEEK && week <= MAX_WEEK;
+}
+
+export function getDisplayFileName(storagePath: string): string {
+  const segment = storagePath.split('/').pop() ?? storagePath;
+  // Strip leading 36-char UUID + hyphen if present
+  const stripped = segment.replace(
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}-/i,
+    ''
+  );
+  return stripped || segment;
+}
+
+export function formatFileSize(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(0)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+}
+
+export function sanitizeStorageFileName(
+  originalName: string,
+  mimeType: string
+): string {
+  const extByMime: Record<string, string> = {
+    'image/jpeg': 'jpg',
+    'image/png': 'png',
+    'image/webp': 'webp',
+    'application/pdf': 'pdf',
+  };
+  const ext = extByMime[mimeType] ?? 'bin';
+  const withoutExt = originalName.replace(/\.[^.]+$/, '');
+  const safeBase = withoutExt
+    .normalize('NFKD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-zA-Z0-9_-]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 40);
+
+  return `${safeBase || 'file'}.${ext}`;
+}
+
 export const MIN_PASSWORD_LENGTH = 8;
 export const MAX_COURSE_NAME_LENGTH = 120;
+
+export const MIN_WEEK = 1;
+export const MAX_WEEK = 20;
+export const MAX_POST_TITLE_LENGTH = 120;
+export const MAX_POST_BODY_LENGTH = 10000;
+export const MAX_POST_TOPIC_LENGTH = 60;

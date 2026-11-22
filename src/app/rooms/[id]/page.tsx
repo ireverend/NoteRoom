@@ -1,9 +1,8 @@
-import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { getTranslations } from 'next-intl/server';
-import { LeaveRoomButton } from '@/components/LeaveRoomButton';
+import { RoomFeedView } from '@/components/RoomFeedView';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/server';
+import type { PostFile, RoomPost } from '@/lib/types';
 import { isValidUuid } from '@/lib/validation';
 
 export default async function RoomPage({
@@ -29,69 +28,85 @@ export default async function RoomPage({
     redirect('/login');
   }
 
-  // Only room members can open a room; non-members always receive 404 Not Found.
-  const { data: membership, error: membershipError } = await supabase
-    .from('memberships')
-    .select('course_id')
-    .eq('user_id', user.id)
-    .eq('course_id', id)
-    .maybeSingle();
+  const [{ data: membership }, { data: profile }] = await Promise.all([
+    supabase
+      .from('memberships')
+      .select('course_id')
+      .eq('user_id', user.id)
+      .eq('course_id', id)
+      .maybeSingle(),
+    supabase
+      .from('profiles')
+      .select('role')
+      .eq('id', user.id)
+      .maybeSingle(),
+  ]);
 
-  if (membershipError || !membership) {
+  const isMember = Boolean(membership);
+  const isAdmin = profile?.role === 'admin';
+
+  // Non-members (except admins) always receive 404 Not Found, never an access error.
+  if (!isMember && !isAdmin) {
     notFound();
   }
 
-  const [{ data: course, error: courseError }, { data: memberCount }] =
-    await Promise.all([
-      supabase
-        .from('courses')
-        .select('id, name')
-        .eq('id', id)
-        .maybeSingle(),
-      supabase.rpc('get_room_member_count', {
-        target_course_id: id,
-      }),
-    ]);
+  const [
+    { data: course, error: courseError },
+    { data: memberCount },
+    { data: postsData },
+  ] = await Promise.all([
+    supabase.from('courses').select('id, name').eq('id', id).maybeSingle(),
+    supabase.rpc('get_room_member_count', { target_course_id: id }),
+    supabase.rpc('get_course_posts', { target_course_id: id }),
+  ]);
 
   if (courseError || !course) {
     notFound();
   }
 
-  const t = await getTranslations('room');
-  const count = typeof memberCount === 'number' ? memberCount : 1;
+  const rawPosts = Array.isArray(postsData) ? postsData : [];
+  const postIds = rawPosts.map((p) => p.id as string);
+
+  const filesByPost = new Map<string, PostFile[]>();
+  if (postIds.length > 0) {
+    const { data: filesData } = await supabase
+      .from('post_files')
+      .select('id, post_id, storage_path, file_type, size, created_at')
+      .in('post_id', postIds)
+      .order('created_at', { ascending: true });
+
+    for (const file of filesData ?? []) {
+      const list = filesByPost.get(file.post_id) ?? [];
+      list.push(file as PostFile);
+      filesByPost.set(file.post_id, list);
+    }
+  }
+
+  const posts: RoomPost[] = rawPosts.map((row) => ({
+    id: row.id,
+    course_id: row.course_id,
+    author_id: row.author_id,
+    author_display_name: row.author_display_name ?? '',
+    title: row.title,
+    body: row.body ?? '',
+    week: Number(row.week),
+    topic: row.topic,
+    created_at: row.created_at,
+    updated_at: row.updated_at,
+    files: filesByPost.get(row.id) ?? [],
+  }));
+
+  const count = typeof memberCount === 'number' ? memberCount : 0;
 
   return (
-    <section className="mx-auto w-full max-w-2xl">
-      <div className="mb-6">
-        <Link
-          href="/"
-          className="text-sm text-muted underline-offset-4 transition-colors hover:text-accent hover:underline"
-        >
-          {t('backToRooms')}
-        </Link>
-      </div>
-
-      <div className="border-b border-border pb-6">
-        <h1 className="text-3xl font-normal tracking-tight text-text sm:text-4xl">
-          {course.name}
-        </h1>
-        <p className="mt-2 text-sm text-muted">
-          {t('memberCount', { count })}
-        </p>
-      </div>
-
-      <div className="mt-10 rounded-lg border border-border bg-card px-6 py-10 sm:px-10 sm:py-12">
-        <h2 className="text-lg font-semibold text-text">
-          {t('emptyTitle')}
-        </h2>
-        <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">
-          {t('emptyDescription')}
-        </p>
-      </div>
-
-      <div className="mt-10 border-t border-border pt-6">
-        <LeaveRoomButton courseId={course.id} courseName={course.name} />
-      </div>
-    </section>
+    <RoomFeedView
+      courseId={course.id}
+      courseName={course.name}
+      memberCount={count}
+      initialPosts={posts}
+      currentUserId={user.id}
+      isMember={isMember}
+      isAdmin={isAdmin}
+    />
   );
 }

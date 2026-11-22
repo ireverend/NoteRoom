@@ -5,7 +5,6 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import {
-  isEmailAllowedForDomains,
   isValidEmailFormat,
   isValidOtpCode,
   MIN_PASSWORD_LENGTH,
@@ -30,7 +29,7 @@ import {
 export type AuthErrorKey =
   | 'supabaseNotConfigured'
   | 'invalidEmail'
-  | 'domainNotAllowed'
+  | 'emailNotAllowed'
   | 'passwordTooShort'
   | 'passwordsDoNotMatch'
   | 'invalidCredentials'
@@ -40,14 +39,12 @@ export type AuthErrorKey =
   | 'userAlreadyExists'
   | 'rateLimited'
   | 'emailSendFailed'
-  | 'databaseRejected'
   | 'generic';
 
 export interface SignUpResult {
   ok: boolean;
   email?: string;
   errorKey?: AuthErrorKey;
-  allowedDomains?: string[];
   debugMessage?: string;
 }
 
@@ -56,14 +53,12 @@ export interface VerifyResult {
   theme?: ThemePreference;
   font?: FontPreference;
   errorKey?: AuthErrorKey;
-  allowedDomains?: string[];
   debugMessage?: string;
 }
 
 export interface ResendResult {
   ok: boolean;
   errorKey?: AuthErrorKey;
-  allowedDomains?: string[];
   debugMessage?: string;
 }
 
@@ -73,7 +68,6 @@ export interface LogInResult {
   font?: FontPreference;
   unconfirmedEmail?: string;
   errorKey?: AuthErrorKey;
-  allowedDomains?: string[];
   debugMessage?: string;
 }
 
@@ -99,14 +93,12 @@ function mapSupabaseAuthError(message: string, code?: string): AuthErrorKey {
   const lowerCode = (code ?? '').toLowerCase();
 
   if (
-    lower.includes('allowed domains') ||
+    lower.includes('database error saving new user') ||
     lower.includes('stu.aydin.edu.tr') ||
+    lower.includes('allowed signup emails') ||
     lower.includes('check_violation')
   ) {
-    return 'domainNotAllowed';
-  }
-  if (lower.includes('database error saving new user')) {
-    return 'databaseRejected';
+    return 'emailNotAllowed';
   }
   if (
     lower.includes('error sending confirmation') ||
@@ -157,19 +149,6 @@ function mapSupabaseAuthError(message: string, code?: string): AuthErrorKey {
   }
 
   return 'generic';
-}
-
-async function fetchAllowedEmailDomains(): Promise<string[]> {
-  try {
-    const supabase = await createClient();
-    const { data, error } = await supabase.rpc('get_allowed_email_domains');
-    if (error || !Array.isArray(data)) {
-      return [];
-    }
-    return data.filter((item): item is string => typeof item === 'string');
-  } catch {
-    return [];
-  }
 }
 
 async function syncCookiesFromProfile(): Promise<{
@@ -241,11 +220,6 @@ export async function signUpAction(input: {
     return { ok: false, errorKey: 'invalidEmail' };
   }
 
-  const allowedDomains = await fetchAllowedEmailDomains();
-  if (!isEmailAllowedForDomains(email, allowedDomains)) {
-    return { ok: false, errorKey: 'domainNotAllowed', allowedDomains };
-  }
-
   if (input.password.length < MIN_PASSWORD_LENGTH) {
     return { ok: false, errorKey: 'passwordTooShort' };
   }
@@ -270,6 +244,8 @@ export async function signUpAction(input: {
     ? fontCookie
     : DEFAULT_FONT;
 
+  // The database trigger on auth.users enforces @stu.aydin.edu.tr OR public.allowed_signup_emails.
+  // The app never reads allowed_signup_emails directly.
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
     email,
@@ -293,7 +269,6 @@ export async function signUpAction(input: {
     return {
       ok: false,
       errorKey: mapSupabaseAuthError(error.message, error.code),
-      allowedDomains: allowedDomains.length > 0 ? allowedDomains : undefined,
       debugMessage: formatDebugError(error),
     };
   }
