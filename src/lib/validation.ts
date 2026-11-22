@@ -1,26 +1,41 @@
-export const ALLOWED_EMAIL_DOMAIN = '@stu.aydin.edu.tr';
-const ALLOWED_EMAIL_REGEX = /^[^@\s]+@stu\.aydin\.edu\.tr$/i;
+const EMAIL_FORMAT_REGEX = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const OTP_CODE_REGEX = /^\d{6}$/;
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-
-// =============================================================================
-// TEMPORARY TEST ONLY: REMOVE BEFORE LAUNCH
-// Allows one exact test email so signup & 6-digit OTP can be tested end-to-end.
-// Does NOT allow any other @gmail.com email addresses.
-// =============================================================================
-const TEMPORARY_TEST_ONLY_ALLOWED_EMAIL = 'sadeqsadeq405@gmail.com';
 
 export function normalizeEmail(email: string): string {
   return email.trim().toLowerCase();
 }
 
-export function isAllowedStudentEmail(email: string): boolean {
+export function isValidEmailFormat(email: string): boolean {
+  return EMAIL_FORMAT_REGEX.test(normalizeEmail(email));
+}
+
+export function isEmailAllowedForDomains(
+  email: string,
+  allowedDomains: string[]
+): boolean {
   const normalized = normalizeEmail(email);
-  return (
-    ALLOWED_EMAIL_REGEX.test(normalized) ||
-    normalized === TEMPORARY_TEST_ONLY_ALLOWED_EMAIL
+  if (!EMAIL_FORMAT_REGEX.test(normalized)) {
+    return false;
+  }
+
+  if (allowedDomains.length === 0) {
+    return true;
+  }
+
+  const emailDomain = normalized.split('@')[1] ?? '';
+  return allowedDomains.some(
+    (entry) => entry.trim().toLowerCase().replace(/^@+/, '') === emailDomain
   );
+}
+
+export function formatAllowedDomains(allowedDomains: string[]): string {
+  return allowedDomains
+    .map((entry) => entry.trim().toLowerCase().replace(/^@+/, ''))
+    .filter(Boolean)
+    .map((domain) => `@${domain}`)
+    .join(', ');
 }
 
 export function isValidOtpCode(code: string): boolean {

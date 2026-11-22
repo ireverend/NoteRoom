@@ -6,7 +6,7 @@ import { useState, useTransition } from 'react';
 import { useTranslations } from 'next-intl';
 import { Eye, EyeOff } from 'lucide-react';
 import { logInAction, type AuthErrorKey } from '@/app/actions/auth';
-import { isAllowedStudentEmail } from '@/lib/validation';
+import { formatAllowedDomains, isValidEmailFormat } from '@/lib/validation';
 import { useFont } from '@/components/FontProvider';
 import { useTheme } from '@/components/ThemeProvider';
 
@@ -23,6 +23,7 @@ export function LoginForm() {
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [errorKey, setErrorKey] = useState<AuthErrorKey | null>(null);
+  const [allowedDomains, setAllowedDomains] = useState<string[]>([]);
   const [debugMessage, setDebugMessage] = useState<string | null>(null);
   const [unconfirmedEmail, setUnconfirmedEmail] = useState<string | null>(null);
   const [isPending, startTransition] = useTransition();
@@ -30,11 +31,12 @@ export function LoginForm() {
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setErrorKey(null);
+    setAllowedDomains([]);
     setDebugMessage(null);
     setUnconfirmedEmail(null);
 
-    if (!isAllowedStudentEmail(email)) {
-      setErrorKey('invalidEmailDomain');
+    if (!isValidEmailFormat(email)) {
+      setErrorKey('invalidEmail');
       return;
     }
 
@@ -43,6 +45,7 @@ export function LoginForm() {
 
       if (!result.ok) {
         setErrorKey(result.errorKey ?? 'generic');
+        setAllowedDomains(result.allowedDomains ?? []);
         setDebugMessage(result.debugMessage ?? null);
         if (result.unconfirmedEmail) {
           setUnconfirmedEmail(result.unconfirmedEmail);
@@ -62,6 +65,13 @@ export function LoginForm() {
     });
   }
 
+  const formattedDomains = formatAllowedDomains(allowedDomains);
+  const errorText = errorKey
+    ? errorKey === 'domainNotAllowed' && formattedDomains
+      ? tErrors('domainNotAllowedWithList', { domains: formattedDomains })
+      : tErrors(errorKey)
+    : null;
+
   return (
     <div className="mx-auto my-auto w-full max-w-md py-4">
       <div className="mb-8 space-y-2">
@@ -73,12 +83,12 @@ export function LoginForm() {
         </p>
       </div>
 
-      {errorKey && (
+      {errorText && (
         <div
           role="alert"
           className="mb-6 space-y-1 border-l-2 border-error bg-error-soft px-4 py-3 text-sm text-error"
         >
-          <p>{tErrors(errorKey)}</p>
+          <p>{errorText}</p>
           {debugMessage && (
             <p className="font-mono text-xs opacity-80">{debugMessage}</p>
           )}

@@ -9,7 +9,7 @@ import {
   verifyCodeAction,
   type AuthErrorKey,
 } from '@/app/actions/auth';
-import { isAllowedStudentEmail, isValidOtpCode } from '@/lib/validation';
+import { isValidEmailFormat, isValidOtpCode } from '@/lib/validation';
 import { useFont } from '@/components/FontProvider';
 import { useTheme } from '@/components/ThemeProvider';
 
@@ -49,8 +49,8 @@ export function VerifyCodeForm({ initialEmail }: { initialEmail: string }) {
     setDebugMessage(null);
     setResendSuccess(false);
 
-    if (!isAllowedStudentEmail(email)) {
-      setErrorKey('invalidEmailDomain');
+    if (!isValidEmailFormat(email)) {
+      setErrorKey('invalidEmail');
       return;
     }
 
@@ -85,8 +85,8 @@ export function VerifyCodeForm({ initialEmail }: { initialEmail: string }) {
     setDebugMessage(null);
     setResendSuccess(false);
 
-    if (!isAllowedStudentEmail(email)) {
-      setErrorKey('invalidEmailDomain');
+    if (!isValidEmailFormat(email)) {
+      setErrorKey('invalidEmail');
       return;
     }
 

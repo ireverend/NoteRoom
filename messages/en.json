@@ -36,9 +36,9 @@
     "description": "Add your NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local and restart the dev server to enable sign up and log in."
   },
   "auth": {
-    "emailLabel": "University email",
-    "emailPlaceholder": "name.surname@stu.aydin.edu.tr",
-    "emailHint": "Only @stu.aydin.edu.tr student email addresses can join.",
+    "emailLabel": "Email",
+    "emailPlaceholder": "you@example.com",
+    "emailHint": "Use an email address you can open to get your 6-digit code.",
     "passwordLabel": "Password",
     "passwordPlaceholder": "At least 8 characters",
     "confirmPasswordLabel": "Confirm password",
@@ -47,7 +47,7 @@
     "displayNamePlaceholder": "How classmates will see your name",
     "login": {
       "title": "Log in",
-      "subtitle": "Sign in with your Istanbul Aydın University student email.",
+      "subtitle": "Sign in with your NoteRoom email and password.",
       "submit": "Log in",
       "submitting": "Logging in...",
       "noAccount": "New to NoteRoom?",
@@ -57,7 +57,7 @@
     },
     "signup": {
       "title": "Create an account",
-      "subtitle": "We will send a 6-digit confirmation code to your student email.",
+      "subtitle": "We will send a 6-digit confirmation code to your email.",
       "submit": "Send 6-digit code",
       "submitting": "Creating account...",
       "hasAccount": "Already have an account?",
@@ -66,7 +66,7 @@
     "verify": {
       "title": "Enter your 6-digit code",
       "subtitleWithEmail": "We sent a 6-digit code to {email}. Type it below to finish signing up.",
-      "subtitleNoEmail": "Enter your student email and the 6-digit confirmation code from your inbox.",
+      "subtitleNoEmail": "Enter your email and the 6-digit confirmation code from your inbox.",
       "codeLabel": "6-digit confirmation code",
       "codePlaceholder": "000000",
       "submit": "Verify and continue",
@@ -81,7 +81,9 @@
     },
     "errors": {
       "supabaseNotConfigured": "Supabase is not configured yet. Please add your keys to .env.local first.",
-      "invalidEmailDomain": "Only @stu.aydin.edu.tr email addresses are allowed.",
+      "invalidEmail": "Please enter a valid email address.",
+      "domainNotAllowed": "This email domain is not allowed to sign up right now.",
+      "domainNotAllowedWithList": "Only email addresses ending in {domains} are allowed.",
       "passwordTooShort": "Password must be at least 8 characters long.",
       "passwordsDoNotMatch": "Passwords do not match.",
       "invalidCredentials": "Incorrect email or password.",
@@ -172,7 +174,7 @@
     "details": {
       "heading": "Profile",
       "description": "How your name and study details appear in NoteRoom.",
-      "emailLabel": "University email",
+      "emailLabel": "Email",
       "roleLabel": "Role",
       "roles": {
         "member": "Member",

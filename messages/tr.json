@@ -36,9 +36,9 @@
     "description": "Kayıt ve giriş işlemlerini etkinleştirmek için NEXT_PUBLIC_SUPABASE_URL ve NEXT_PUBLIC_SUPABASE_ANON_KEY değerlerini .env.local dosyasına ekleyip geliştirme sunucusunu yeniden başlatın."
   },
   "auth": {
-    "emailLabel": "Üniversite e-postası",
-    "emailPlaceholder": "ad.soyad@stu.aydin.edu.tr",
-    "emailHint": "Yalnızca @stu.aydin.edu.tr uzantılı öğrenci e-posta adresleri kayıt olabilir.",
+    "emailLabel": "E-posta",
+    "emailPlaceholder": "ad@ornek.com",
+    "emailHint": "6 haneli doğrulama kodunu alabileceğiniz bir e-posta adresi kullanın.",
     "passwordLabel": "Şifre",
     "passwordPlaceholder": "En az 8 karakter",
     "confirmPasswordLabel": "Şifreyi onayla",
@@ -47,7 +47,7 @@
     "displayNamePlaceholder": "Sınıf arkadaşlarınızın göreceği adınız",
     "login": {
       "title": "Giriş yap",
-      "subtitle": "İstanbul Aydın Üniversitesi öğrenci e-postanızla giriş yapın.",
+      "subtitle": "NoteRoom e-postanız ve şifrenizle giriş yapın.",
       "submit": "Giriş yap",
       "submitting": "Giriş yapılıyor...",
       "noAccount": "NoteRoom'da yeni misin?",
@@ -57,7 +57,7 @@
     },
     "signup": {
       "title": "Hesap oluştur",
-      "subtitle": "Öğrenci e-postanıza 6 haneli bir doğrulama kodu göndereceğiz.",
+      "subtitle": "E-posta adresinize 6 haneli bir doğrulama kodu göndereceğiz.",
       "submit": "6 haneli kod gönder",
       "submitting": "Hesap oluşturuluyor...",
       "hasAccount": "Zaten hesabın var mı?",
@@ -66,7 +66,7 @@
     "verify": {
       "title": "6 haneli kodu girin",
       "subtitleWithEmail": "{email} adresine 6 haneli kod gönderdik. Kaydı tamamlamak için kodu aşağıya yazın.",
-      "subtitleNoEmail": "Öğrenci e-posta adresinizi ve gelen kutunuzdaki 6 haneli doğrulama kodunu girin.",
+      "subtitleNoEmail": "E-posta adresinizi ve gelen kutunuzdaki 6 haneli doğrulama kodunu girin.",
       "codeLabel": "6 haneli doğrulama kodu",
       "codePlaceholder": "000000",
       "submit": "Doğrula ve devam et",
@@ -81,7 +81,9 @@
     },
     "errors": {
       "supabaseNotConfigured": "Supabase henüz yapılandırılmadı. Lütfen önce anahtarlarınızı .env.local dosyasına ekleyin.",
-      "invalidEmailDomain": "Yalnızca @stu.aydin.edu.tr uzantılı e-posta adreslerine izin verilir.",
+      "invalidEmail": "Lütfen geçerli bir e-posta adresi girin.",
+      "domainNotAllowed": "Bu e-posta alan adıyla şu anda kayıt olunamıyor.",
+      "domainNotAllowedWithList": "Yalnızca {domains} uzantılı e-posta adreslerine izin verilir.",
       "passwordTooShort": "Şifre en az 8 karakter olmalıdır.",
       "passwordsDoNotMatch": "Şifreler eşleşmiyor.",
       "invalidCredentials": "E-posta veya şifre hatalı.",
@@ -172,7 +174,7 @@
     "details": {
       "heading": "Profil",
       "description": "NoteRoom'da adınız ve bölüm bilgilerinizin nasıl görüneceği.",
-      "emailLabel": "Üniversite e-postası",
+      "emailLabel": "E-posta",
       "roleLabel": "Rol",
       "roles": {
         "member": "Üye",

@@ -5,7 +5,8 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import {
-  isAllowedStudentEmail,
+  isEmailAllowedForDomains,
+  isValidEmailFormat,
   isValidOtpCode,
   MIN_PASSWORD_LENGTH,
   normalizeEmail,
@@ -28,7 +29,8 @@ import {
 
 export type AuthErrorKey =
   | 'supabaseNotConfigured'
-  | 'invalidEmailDomain'
+  | 'invalidEmail'
+  | 'domainNotAllowed'
   | 'passwordTooShort'
   | 'passwordsDoNotMatch'
   | 'invalidCredentials'
@@ -45,6 +47,7 @@ export interface SignUpResult {
   ok: boolean;
   email?: string;
   errorKey?: AuthErrorKey;
+  allowedDomains?: string[];
   debugMessage?: string;
 }
 
@@ -53,12 +56,14 @@ export interface VerifyResult {
   theme?: ThemePreference;
   font?: FontPreference;
   errorKey?: AuthErrorKey;
+  allowedDomains?: string[];
   debugMessage?: string;
 }
 
 export interface ResendResult {
   ok: boolean;
   errorKey?: AuthErrorKey;
+  allowedDomains?: string[];
   debugMessage?: string;
 }
 
@@ -68,6 +73,7 @@ export interface LogInResult {
   font?: FontPreference;
   unconfirmedEmail?: string;
   errorKey?: AuthErrorKey;
+  allowedDomains?: string[];
   debugMessage?: string;
 }
 
@@ -92,8 +98,12 @@ function mapSupabaseAuthError(message: string, code?: string): AuthErrorKey {
   const lower = message.toLowerCase();
   const lowerCode = (code ?? '').toLowerCase();
 
-  if (lower.includes('stu.aydin.edu.tr') || lower.includes('check_violation')) {
-    return 'invalidEmailDomain';
+  if (
+    lower.includes('allowed domains') ||
+    lower.includes('stu.aydin.edu.tr') ||
+    lower.includes('check_violation')
+  ) {
+    return 'domainNotAllowed';
   }
   if (lower.includes('database error saving new user')) {
     return 'databaseRejected';
@@ -142,8 +152,24 @@ function mapSupabaseAuthError(message: string, code?: string): AuthErrorKey {
   ) {
     return 'rateLimited';
   }
+  if (lower.includes('valid email') || lower.includes('invalid email')) {
+    return 'invalidEmail';
+  }
 
   return 'generic';
+}
+
+async function fetchAllowedEmailDomains(): Promise<string[]> {
+  try {
+    const supabase = await createClient();
+    const { data, error } = await supabase.rpc('get_allowed_email_domains');
+    if (error || !Array.isArray(data)) {
+      return [];
+    }
+    return data.filter((item): item is string => typeof item === 'string');
+  } catch {
+    return [];
+  }
 }
 
 async function syncCookiesFromProfile(): Promise<{
@@ -211,8 +237,13 @@ export async function signUpAction(input: {
   const email = normalizeEmail(input.email);
   const displayName = input.displayName.trim();
 
-  if (!isAllowedStudentEmail(email)) {
-    return { ok: false, errorKey: 'invalidEmailDomain' };
+  if (!isValidEmailFormat(email)) {
+    return { ok: false, errorKey: 'invalidEmail' };
+  }
+
+  const allowedDomains = await fetchAllowedEmailDomains();
+  if (!isEmailAllowedForDomains(email, allowedDomains)) {
+    return { ok: false, errorKey: 'domainNotAllowed', allowedDomains };
   }
 
   if (input.password.length < MIN_PASSWORD_LENGTH) {
@@ -262,6 +293,7 @@ export async function signUpAction(input: {
     return {
       ok: false,
       errorKey: mapSupabaseAuthError(error.message, error.code),
+      allowedDomains: allowedDomains.length > 0 ? allowedDomains : undefined,
       debugMessage: formatDebugError(error),
     };
   }
@@ -288,8 +320,8 @@ export async function verifyCodeAction(input: {
   const email = normalizeEmail(input.email);
   const code = input.code.trim();
 
-  if (!isAllowedStudentEmail(email)) {
-    return { ok: false, errorKey: 'invalidEmailDomain' };
+  if (!isValidEmailFormat(email)) {
+    return { ok: false, errorKey: 'invalidEmail' };
   }
 
   if (!isValidOtpCode(code)) {
@@ -327,8 +359,8 @@ export async function resendCodeAction(emailInput: string): Promise<ResendResult
 
   const email = normalizeEmail(emailInput);
 
-  if (!isAllowedStudentEmail(email)) {
-    return { ok: false, errorKey: 'invalidEmailDomain' };
+  if (!isValidEmailFormat(email)) {
+    return { ok: false, errorKey: 'invalidEmail' };
   }
 
   const supabase = await createClient();
@@ -363,8 +395,8 @@ export async function logInAction(input: {
 
   const email = normalizeEmail(input.email);
 
-  if (!isAllowedStudentEmail(email)) {
-    return { ok: false, errorKey: 'invalidEmailDomain' };
+  if (!isValidEmailFormat(email)) {
+    return { ok: false, errorKey: 'invalidEmail' };
   }
 
   if (!input.password) {
