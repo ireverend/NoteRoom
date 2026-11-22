@@ -1,0 +1,120 @@
+{
+  "metadata": {
+    "title": "NoteRoom",
+    "description": "İstanbul Aydın Üniversitesi öğrencileri için ders notları, fotoğraflar, PDF'ler ve ders duyuruları."
+  },
+  "common": {
+    "appName": "NoteRoom",
+    "loading": "Yükleniyor...",
+    "save": "Kaydet",
+    "saving": "Kaydediliyor...",
+    "saved": "Kaydedildi",
+    "logOut": "Çıkış yap",
+    "loggingOut": "Çıkış yapılıyor...",
+    "showPassword": "Şifreyi göster",
+    "hidePassword": "Şifreyi gizle"
+  },
+  "header": {
+    "homeAria": "NoteRoom ana sayfasına git",
+    "languageLabel": "Dil",
+    "switchToTurkish": "Dili Türkçe yap",
+    "switchToEnglish": "Dili İngilizce yap",
+    "languageShortTr": "TR",
+    "languageShortEn": "EN",
+    "themeLabel": "Tema",
+    "themeSystem": "Cihaz",
+    "themeLight": "Açık",
+    "themeDark": "Koyu"
+  },
+  "setupBanner": {
+    "title": "Supabase bağlantısı henüz ayarlanmadı",
+    "description": "Kayıt ve giriş işlemlerini etkinleştirmek için NEXT_PUBLIC_SUPABASE_URL ve NEXT_PUBLIC_SUPABASE_ANON_KEY değerlerini .env.local dosyasına ekleyip geliştirme sunucusunu yeniden başlatın."
+  },
+  "auth": {
+    "emailLabel": "Üniversite e-postası",
+    "emailPlaceholder": "ad.soyad@stu.aydin.edu.tr",
+    "emailHint": "Yalnızca @stu.aydin.edu.tr uzantılı öğrenci e-posta adresleri kayıt olabilir.",
+    "passwordLabel": "Şifre",
+    "passwordPlaceholder": "En az 8 karakter",
+    "confirmPasswordLabel": "Şifreyi onayla",
+    "confirmPasswordPlaceholder": "Şifrenizi tekrar girin",
+    "displayNameLabel": "Görünen ad (isteğe bağlı)",
+    "displayNamePlaceholder": "Sınıf arkadaşlarınızın göreceği adınız",
+    "login": {
+      "title": "NoteRoom'a giriş yap",
+      "subtitle": "İstanbul Aydın Üniversitesi öğrenci hesabınızla giriş yapın.",
+      "submit": "Giriş yap",
+      "submitting": "Giriş yapılıyor...",
+      "noAccount": "NoteRoom'da yeni misin?",
+      "createAccount": "Hesap oluştur",
+      "unconfirmedPrompt": "E-posta adresiniz henüz doğrulanmadı.",
+      "goToVerify": "6 haneli doğrulama kodunu gir"
+    },
+    "signup": {
+      "title": "NoteRoom hesabını oluştur",
+      "subtitle": "Doğrulama için öğrenci e-postanıza 6 haneli bir kod göndereceğiz.",
+      "submit": "6 haneli kod gönder",
+      "submitting": "Hesap oluşturuluyor...",
+      "hasAccount": "Zaten hesabın var mı?",
+      "logIn": "Giriş yap"
+    },
+    "verify": {
+      "title": "6 haneli kodu girin",
+      "subtitleWithEmail": "{email} adresine 6 haneli doğrulama kodu gönderdik. Kaydı tamamlamak için kodu aşağıya yazın.",
+      "subtitleNoEmail": "Öğrenci e-posta adresinizi ve gelen kutunuzdaki 6 haneli doğrulama kodunu girin.",
+      "codeLabel": "6 haneli doğrulama kodu",
+      "codePlaceholder": "000000",
+      "submit": "Doğrula ve devam et",
+      "verifying": "Doğrulanıyor...",
+      "didNotReceive": "E-posta gelmedi mi? Spam klasörünüzü kontrol edin veya yeni kod isteyin.",
+      "resend": "Kodu tekrar gönder",
+      "resending": "Gönderiliyor...",
+      "resendCountdown": "{seconds} sn sonra tekrar gönder",
+      "resendSuccess": "E-posta adresinize yeni bir 6 haneli kod gönderildi.",
+      "backToSignup": "Farklı e-posta kullan",
+      "backToLogin": "Giriş sayfasına dön"
+    },
+    "errors": {
+      "supabaseNotConfigured": "Supabase henüz yapılandırılmadı. Lütfen önce anahtarlarınızı .env.local dosyasına ekleyin.",
+      "invalidEmailDomain": "Yalnızca @stu.aydin.edu.tr uzantılı e-posta adreslerine izin verilir.",
+      "passwordTooShort": "Şifre en az 8 karakter olmalıdır.",
+      "passwordsDoNotMatch": "Şifreler eşleşmiyor.",
+      "invalidCredentials": "E-posta veya şifre hatalı.",
+      "emailNotConfirmed": "Lütfen önce e-postanızı 6 haneli kodla doğrulayın.",
+      "invalidOtp": "Kod geçersiz veya süresi dolmuş. 6 haneyi kontrol edin ya da yeni kod isteyin.",
+      "otpMustBeSixDigits": "Lütfen e-postanızdaki 6 haneli kodu girin.",
+      "userAlreadyExists": "Bu e-posta adresiyle zaten bir hesap var. Giriş yapmayı deneyin.",
+      "rateLimited": "Çok fazla deneme yapıldı. Lütfen bir dakika bekleyip tekrar deneyin.",
+      "generic": "Bir hata oluştu. Lütfen tekrar deneyin."
+    }
+  },
+  "home": {
+    "welcome": "Hoş geldin, {name}",
+    "subtitle": "NoteRoom hesabınla giriş yaptın.",
+    "accountCardTitle": "Profilin",
+    "emailLabel": "E-posta",
+    "roleLabel": "Rol",
+    "roles": {
+      "member": "Üye",
+      "admin": "Yönetici"
+    },
+    "displayNameLabel": "Görünen ad",
+    "displayNamePlaceholder": "Görünen adınızı girin",
+    "displayNameSaved": "Görünen ad güncellendi.",
+    "displayNameError": "Görünen ad güncellenemedi. Lütfen tekrar deneyin.",
+    "preferencesCardTitle": "Kayıtlı tercihler",
+    "languagePrefLabel": "Arayüz dili",
+    "languageNames": {
+      "tr": "Türkçe",
+      "en": "English"
+    },
+    "themePrefLabel": "Tema",
+    "themeNames": {
+      "system": "Cihazı takip et",
+      "light": "Açık",
+      "dark": "Koyu"
+    },
+    "preferencesHint": "Dili veya temayı değiştirmek için üst çubuktaki düğmeleri kullanın. Seçiminiz profilinize kaydedilir.",
+    "stepStatus": "Adım 1 tamamlandı: kimlik doğrulama, profil güvenliği, dil değiştirme ve tema eşitleme etkin."
+  }
+}

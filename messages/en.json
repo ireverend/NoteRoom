@@ -1,0 +1,120 @@
+{
+  "metadata": {
+    "title": "NoteRoom",
+    "description": "Course notes, photos, PDFs, and class updates for Istanbul Aydın University students."
+  },
+  "common": {
+    "appName": "NoteRoom",
+    "loading": "Loading...",
+    "save": "Save",
+    "saving": "Saving...",
+    "saved": "Saved",
+    "logOut": "Log out",
+    "loggingOut": "Logging out...",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password"
+  },
+  "header": {
+    "homeAria": "Go to NoteRoom home",
+    "languageLabel": "Language",
+    "switchToTurkish": "Switch language to Turkish",
+    "switchToEnglish": "Switch language to English",
+    "languageShortTr": "TR",
+    "languageShortEn": "EN",
+    "themeLabel": "Theme",
+    "themeSystem": "Device",
+    "themeLight": "Light",
+    "themeDark": "Dark"
+  },
+  "setupBanner": {
+    "title": "Supabase connection not configured yet",
+    "description": "Add your NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local and restart the dev server to enable sign up and log in."
+  },
+  "auth": {
+    "emailLabel": "University email",
+    "emailPlaceholder": "name.surname@stu.aydin.edu.tr",
+    "emailHint": "Only @stu.aydin.edu.tr student email addresses can join.",
+    "passwordLabel": "Password",
+    "passwordPlaceholder": "At least 8 characters",
+    "confirmPasswordLabel": "Confirm password",
+    "confirmPasswordPlaceholder": "Re-enter your password",
+    "displayNameLabel": "Display name (optional)",
+    "displayNamePlaceholder": "How classmates will see your name",
+    "login": {
+      "title": "Log in to NoteRoom",
+      "subtitle": "Sign in with your Istanbul Aydın University student account.",
+      "submit": "Log in",
+      "submitting": "Logging in...",
+      "noAccount": "New to NoteRoom?",
+      "createAccount": "Create an account",
+      "unconfirmedPrompt": "Your email is not confirmed yet.",
+      "goToVerify": "Enter 6-digit confirmation code"
+    },
+    "signup": {
+      "title": "Create your NoteRoom account",
+      "subtitle": "We will send a 6-digit code to your student email to confirm it.",
+      "submit": "Send 6-digit code",
+      "submitting": "Creating account...",
+      "hasAccount": "Already have an account?",
+      "logIn": "Log in"
+    },
+    "verify": {
+      "title": "Enter your 6-digit code",
+      "subtitleWithEmail": "We sent a 6-digit confirmation code to {email}. Type it below to finish signing up.",
+      "subtitleNoEmail": "Enter your student email and the 6-digit confirmation code from your inbox.",
+      "codeLabel": "6-digit confirmation code",
+      "codePlaceholder": "000000",
+      "submit": "Verify and continue",
+      "verifying": "Verifying...",
+      "didNotReceive": "Did not get the email? Check your spam folder or request a new code.",
+      "resend": "Resend code",
+      "resending": "Sending...",
+      "resendCountdown": "Resend code in {seconds}s",
+      "resendSuccess": "A new 6-digit code has been sent to your email.",
+      "backToSignup": "Use a different email",
+      "backToLogin": "Back to log in"
+    },
+    "errors": {
+      "supabaseNotConfigured": "Supabase is not configured yet. Please add your keys to .env.local first.",
+      "invalidEmailDomain": "Only @stu.aydin.edu.tr email addresses are allowed.",
+      "passwordTooShort": "Password must be at least 8 characters long.",
+      "passwordsDoNotMatch": "Passwords do not match.",
+      "invalidCredentials": "Incorrect email or password.",
+      "emailNotConfirmed": "Please confirm your email with the 6-digit code first.",
+      "invalidOtp": "That code is invalid or has expired. Please check the 6 digits or request a new code.",
+      "otpMustBeSixDigits": "Please enter the 6-digit code from your email.",
+      "userAlreadyExists": "An account with this email already exists. Try logging in instead.",
+      "rateLimited": "Too many attempts. Please wait a minute and try again.",
+      "generic": "Something went wrong. Please try again."
+    }
+  },
+  "home": {
+    "welcome": "Welcome, {name}",
+    "subtitle": "You are signed in to NoteRoom.",
+    "accountCardTitle": "Your profile",
+    "emailLabel": "Email",
+    "roleLabel": "Role",
+    "roles": {
+      "member": "Member",
+      "admin": "Admin"
+    },
+    "displayNameLabel": "Display name",
+    "displayNamePlaceholder": "Enter your display name",
+    "displayNameSaved": "Display name updated.",
+    "displayNameError": "Could not update display name. Please try again.",
+    "preferencesCardTitle": "Saved preferences",
+    "languagePrefLabel": "Interface language",
+    "languageNames": {
+      "tr": "Türkçe",
+      "en": "English"
+    },
+    "themePrefLabel": "Theme",
+    "themeNames": {
+      "system": "Follow device",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "preferencesHint": "Use the buttons in the top bar to switch language or theme. Your choice is saved to your profile.",
+    "stepStatus": "Step 1 complete: authentication, profile security, language switch, and theme sync are active."
+  }
+}
