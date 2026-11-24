@@ -116,6 +116,16 @@ export interface PostFile {
   created_at: string;
 }
 
+export interface PostComment {
+  id: string;
+  post_id: string;
+  author_id: string;
+  author_display_name: string;
+  body: string;
+  created_at: string;
+  updated_at: string;
+}
+
 export interface RoomPost {
   id: string;
   course_id: string;
@@ -128,6 +138,7 @@ export interface RoomPost {
   created_at: string;
   updated_at: string;
   files: PostFile[];
+  comments: PostComment[];
 }
 
 export const THEME_COOKIE_NAME = 'noteroom-theme';

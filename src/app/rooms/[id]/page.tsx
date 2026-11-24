@@ -5,6 +5,7 @@ import { createClient } from '@/lib/supabase/server';
 import {
   isValidPostCategory,
   type PostCategory,
+  type PostComment,
   type PostFile,
   type RoomPost,
 } from '@/lib/types';
@@ -59,10 +60,12 @@ export default async function RoomPage({
     { data: course, error: courseError },
     { data: memberCount },
     { data: postsData },
+    { data: commentsData },
   ] = await Promise.all([
     supabase.from('courses').select('id, name').eq('id', id).maybeSingle(),
     supabase.rpc('get_room_member_count', { target_course_id: id }),
     supabase.rpc('get_course_posts', { target_course_id: id }),
+    supabase.rpc('get_course_comments', { target_course_id: id }),
   ]);
 
   if (courseError || !course) {
@@ -87,6 +90,24 @@ export default async function RoomPage({
     }
   }
 
+  const commentsByPost = new Map<string, PostComment[]>();
+  if (Array.isArray(commentsData)) {
+    for (const row of commentsData) {
+      const comment: PostComment = {
+        id: row.id,
+        post_id: row.post_id,
+        author_id: row.author_id,
+        author_display_name: row.author_display_name ?? '',
+        body: row.body ?? '',
+        created_at: row.created_at,
+        updated_at: row.updated_at,
+      };
+      const list = commentsByPost.get(comment.post_id) ?? [];
+      list.push(comment);
+      commentsByPost.set(comment.post_id, list);
+    }
+  }
+
   const posts: RoomPost[] = rawPosts.map((row) => {
     const weekValue =
       row.week === null || row.week === undefined ? null : Number(row.week);
@@ -108,6 +129,7 @@ export default async function RoomPage({
       created_at: row.created_at,
       updated_at: row.updated_at,
       files: filesByPost.get(row.id) ?? [],
+      comments: commentsByPost.get(row.id) ?? [],
     };
   });
 
