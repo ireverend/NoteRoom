@@ -1,4 +1,4 @@
-// DRAFT TO BE REVIEWED — Replace [YOUR FULL NAME] and [CONTACT EMAIL] in messages/en.json and messages/tr.json before public launch.
+// DRAFT TO BE REVIEWED — Review legal wording before public launch.
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';

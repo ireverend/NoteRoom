@@ -46,7 +46,7 @@
       "sections": {
         "operator": {
           "heading": "1. NoteRoom'u kim işletiyor",
-          "body": "NoteRoom, İstanbul Aydın Üniversitesi öğrencileri için [YOUR FULL NAME] tarafından yürütülen bağımsız bir öğrenci projesidir. Gizlilikle ilgili her türlü soru ve talebiniz için [CONTACT EMAIL] adresine yazabilirsiniz."
+          "body": "NoteRoom, İstanbul Aydın Üniversitesi öğrencileri için Sadik Alavadi tarafından yürütülen bağımsız bir öğrenci projesidir. Gizlilikle ilgili her türlü soru ve talebiniz için noteroomverified@gmail.com adresine yazabilirsiniz."
         },
         "data": {
           "heading": "2. Hangi verileri saklıyoruz",
@@ -78,7 +78,7 @@
         },
         "deletion": {
           "heading": "7. Hesabınızı ve verilerinizi nasıl silebilirsiniz",
-          "body": "Hesabınızı istediğiniz zaman Hesap → Gizlilik → Hesabımı sil bölümünden kalıcı olarak silebilirsiniz. Bu işlem giriş hesabınızı, profilinizi, ders üyeliklerinizi, anonim olanlar dahil tüm paylaşım ve yorumlarınızı, yüklediğiniz tüm dosyaları ve gönderdiğiniz bildirimleri kalıcı olarak siler. Dilerseniz [CONTACT EMAIL] adresine yazarak da silme talebinde bulunabilirsiniz."
+          "body": "Hesabınızı istediğiniz zaman Hesap → Gizlilik → Hesabımı sil bölümünden kalıcı olarak silebilirsiniz. Bu işlem giriş hesabınızı, profilinizi, ders üyeliklerinizi, anonim olanlar dahil tüm paylaşım ve yorumlarınızı, yüklediğiniz tüm dosyaları ve gönderdiğiniz bildirimleri kalıcı olarak siler. Dilerseniz noteroomverified@gmail.com adresine yazarak da silme talebinde bulunabilirsiniz."
         },
         "kvkk": {
           "heading": "8. KVKK (6698 sayılı Kanun) kapsamındaki haklarınız",
@@ -92,7 +92,7 @@
             "delete": "Kişisel verilerinizin silinmesini veya yok edilmesini isteme.",
             "object": "Otomatik sistemlerle analiz sonucu aleyhinize bir sonucun ortaya çıkmasına itiraz etme ve kanuna aykırı işleme sebebiyle zarara uğramanız hâlinde zararın giderilmesini talep etme."
           },
-          "howToUse": "Bu haklarınızdan herhangi birini kullanmak için kayıtlı e-posta adresinizden talebinizi belirterek [CONTACT EMAIL] adresine e-posta gönderebilirsiniz. Başvurunuz en kısa sürede ve en geç yasal 30 günlük süre içinde yanıtlanır."
+          "howToUse": "Bu haklarınızdan herhangi birini kullanmak için kayıtlı e-posta adresinizden talebinizi belirterek noteroomverified@gmail.com adresine e-posta gönderebilirsiniz. Başvurunuz en kısa sürede ve en geç yasal 30 günlük süre içinde yanıtlanır."
         }
       }
     },
@@ -122,7 +122,7 @@
         },
         "contact": {
           "heading": "6. İletişim",
-          "body": "NoteRoom, [YOUR FULL NAME] tarafından yürütülmektedir. Sorularınız, telif kaldırma talepleriniz veya moderasyon konularında [CONTACT EMAIL] adresine e-posta gönderebilirsiniz."
+          "body": "NoteRoom, Sadik Alavadi tarafından yürütülmektedir. Sorularınız, telif kaldırma talepleriniz veya moderasyon konularında noteroomverified@gmail.com adresine e-posta gönderebilirsiniz."
         }
       }
     }
