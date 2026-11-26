@@ -31,16 +31,6 @@ export default async function PrivacyPage() {
     t('sections.data.items.content'),
   ];
 
-  const kvkkRights = [
-    t('sections.kvkk.rights.learn'),
-    t('sections.kvkk.rights.info'),
-    t('sections.kvkk.rights.purpose'),
-    t('sections.kvkk.rights.thirdParties'),
-    t('sections.kvkk.rights.correct'),
-    t('sections.kvkk.rights.delete'),
-    t('sections.kvkk.rights.object'),
-  ];
-
   return (
     <article className="mx-auto w-full max-w-2xl space-y-8">
       <div className="space-y-3 border-b border-border pb-6">
@@ -66,13 +56,6 @@ export default async function PrivacyPage() {
       <div className="space-y-8 text-sm leading-relaxed text-text">
         <section className="space-y-2">
           <h2 className="text-lg font-semibold text-text">
-            {t('sections.operator.heading')}
-          </h2>
-          <p>{t('sections.operator.body')}</p>
-        </section>
-
-        <section className="space-y-2 border-t border-border pt-6">
-          <h2 className="text-lg font-semibold text-text">
             {t('sections.data.heading')}
           </h2>
           <p>{t('sections.data.intro')}</p>
@@ -88,13 +71,6 @@ export default async function PrivacyPage() {
             {t('sections.why.heading')}
           </h2>
           <p>{t('sections.why.body')}</p>
-        </section>
-
-        <section className="space-y-2 border-t border-border pt-6">
-          <h2 className="text-lg font-semibold text-text">
-            {t('sections.services.heading')}
-          </h2>
-          <p>{t('sections.services.body')}</p>
         </section>
 
         <section className="space-y-2 border-t border-border pt-6">
@@ -117,19 +93,6 @@ export default async function PrivacyPage() {
             {t('sections.deletion.heading')}
           </h2>
           <p>{t('sections.deletion.body')}</p>
-        </section>
-
-        <section className="space-y-2 border-t border-border pt-6">
-          <h2 className="text-lg font-semibold text-text">
-            {t('sections.kvkk.heading')}
-          </h2>
-          <p>{t('sections.kvkk.intro')}</p>
-          <ul className="list-disc space-y-1.5 pl-5 text-text">
-            {kvkkRights.map((right) => (
-              <li key={right}>{right}</li>
-            ))}
-          </ul>
-          <p className="pt-1">{t('sections.kvkk.howToUse')}</p>
         </section>
       </div>
 

@@ -4,9 +4,9 @@ export type ThemePreference = 'system' | 'light' | 'dark';
 export type UserRole = 'member' | 'admin';
 
 export const FONT_OPTIONS = [
+  'inter',
   'lora',
   'georgia',
-  'inter',
   'open_sans',
   'arial',
 ] as const;

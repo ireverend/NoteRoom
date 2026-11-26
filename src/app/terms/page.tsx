@@ -57,13 +57,6 @@ export default async function TermsPage() {
 
         <section className="space-y-2 border-t border-border pt-6">
           <h2 className="text-lg font-semibold text-text">
-            {t('sections.copyright.heading')}
-          </h2>
-          <p>{t('sections.copyright.body')}</p>
-        </section>
-
-        <section className="space-y-2 border-t border-border pt-6">
-          <h2 className="text-lg font-semibold text-text">
             {t('sections.conduct.heading')}
           </h2>
           <p>{t('sections.conduct.body')}</p>

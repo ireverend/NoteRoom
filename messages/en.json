@@ -41,6 +41,7 @@
   },
   "footer": {
     "navAria": "Legal pages",
+    "credit": "Made by an undergraduate AI engineer",
     "privacy": "Privacy Policy",
     "terms": "Terms of Use"
   },
@@ -53,14 +54,10 @@
     "termsLink": "Terms of Use",
     "privacy": {
       "title": "Privacy Policy",
-      "intro": "This page explains in plain language what information NoteRoom stores, why it is stored, where it is kept, and how you can remove it.",
+      "intro": "This page explains in plain language what information NoteRoom stores, why it is stored, and how you can remove it.",
       "sections": {
-        "operator": {
-          "heading": "1. Who runs NoteRoom",
-          "body": "NoteRoom is an independent student project run by Sadik Alavadi for Istanbul Aydın University students. If you have any privacy questions or requests, you can write to noteroomverified@gmail.com."
-        },
         "data": {
-          "heading": "2. What data we store",
+          "heading": "1. What data we store",
           "intro": "When you create an account and use NoteRoom, we store only the information needed to run the platform:",
           "items": {
             "email": "Your university email address (used to verify student status and log you in).",
@@ -69,39 +66,21 @@
           }
         },
         "why": {
-          "heading": "3. Why we store this data",
+          "heading": "2. Why we store this data",
           "body": "We use this data only to verify your student email, let you join course rooms, display shared notes and comments, remember your reading preferences, prevent spam, and handle moderation reports. We do not sell your data, run ads, or share your information for marketing."
         },
-        "services": {
-          "heading": "4. Where your data is kept",
-          "body": "Your account, database records, and uploaded files are stored in Supabase (hosted in Frankfurt, Germany, inside the EU). The website runs on Vercel, and 6-digit verification emails are sent through Resend."
-        },
         "visibility": {
-          "heading": "5. Who can see your email and anonymous posts",
+          "heading": "3. Who can see your email and anonymous posts",
           "emailPrivacy": "Other students can never see your email address anywhere on NoteRoom.",
-          "anonymousNote": "When you post or comment anonymously, other students only see \"Anonymous\". Only the Admin can see who posted anonymously so that abuse, copyright violations, or illegal content can be moderated."
+          "anonymousNote": "When you post or comment anonymously, other students only see \"Anonymous\". Only the Admin can see who posted anonymously so that abuse or illegal content can be moderated."
         },
         "retention": {
-          "heading": "6. How long your data is kept",
+          "heading": "4. How long your data is kept",
           "body": "Your data is kept for as long as your account stays active, or until you delete an individual post, comment, file, or your entire account."
         },
         "deletion": {
-          "heading": "7. How to delete your account and data",
+          "heading": "5. How to delete your account and data",
           "body": "You can permanently delete your account at any time from Account → Privacy → Delete my account. This removes your login, profile, course memberships, all posts and comments (including anonymous ones), all files you uploaded, and reports you submitted. You can also ask for deletion by emailing noteroomverified@gmail.com."
-        },
-        "kvkk": {
-          "heading": "8. Your rights under KVKK (Law No. 6698)",
-          "intro": "Under Turkey's Personal Data Protection Law (KVKK, Law No. 6698, Article 11), you have the right to:",
-          "rights": {
-            "learn": "Learn whether your personal data is being processed.",
-            "info": "Request information if your personal data has been processed.",
-            "purpose": "Learn the purpose of processing and whether your data is used accordingly.",
-            "thirdParties": "Know the third parties in Turkey or abroad to whom your data is transferred.",
-            "correct": "Request correction of incomplete or inaccurate personal data.",
-            "delete": "Request deletion or destruction of your personal data.",
-            "object": "Object to unfavorable results from automated processing and claim compensation if you suffer damage from unlawful processing."
-          },
-          "howToUse": "To exercise any of these rights, send an email from your registered address to noteroomverified@gmail.com stating your request. We will respond as soon as possible and within the legal period of 30 days."
         }
       }
     },
@@ -113,25 +92,21 @@
           "heading": "1. Who can use NoteRoom",
           "body": "NoteRoom is only for students of Istanbul Aydın University using an @stu.aydin.edu.tr email address (or an address explicitly approved by the administrator). Do not share your account or course join codes with people outside the university."
         },
-        "copyright": {
-          "heading": "2. Copyright and uploaded material",
-          "body": "Only upload notes, photos, and PDFs that you created yourself or have permission to share. Do not upload paid textbooks, copyrighted exam papers, or other copyrighted material you have no right to distribute."
-        },
         "conduct": {
-          "heading": "3. Respectful use",
+          "heading": "2. Respectful use",
           "body": "Do not post harassment, hate speech, personal attacks, impersonation, spam, or any illegal content. Anonymous posting is for honest academic questions and notes, not for abusing other students or staff."
         },
         "moderation": {
-          "heading": "4. Reports, moderation, and account removal",
+          "heading": "3. Reports, moderation, and account removal",
           "body": "Any course member can report posts or comments that break these rules. Admins can review reported items (including anonymous ones), delete content, remove members from a course, or remove accounts for abuse or repeated violations."
         },
         "disclaimer": {
-          "heading": "5. No guarantees",
+          "heading": "4. No guarantees",
           "body": "NoteRoom is a student-run tool provided as-is. There is no guarantee of uninterrupted uptime, data availability, or the accuracy and completeness of notes shared by classmates. Always keep copies of your own important study materials."
         },
         "contact": {
-          "heading": "6. Contact",
-          "body": "NoteRoom is run by Sadik Alavadi. For questions, copyright takedown requests, or moderation concerns, email noteroomverified@gmail.com."
+          "heading": "5. Contact",
+          "body": "For questions or moderation concerns, email noteroomverified@gmail.com."
         }
       }
     }

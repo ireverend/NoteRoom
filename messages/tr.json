@@ -41,6 +41,7 @@
   },
   "footer": {
     "navAria": "Yasal sayfalar",
+    "credit": "Bir lisans yapay zeka mühendisliği öğrencisi tarafından geliştirildi",
     "privacy": "Gizlilik Politikası",
     "terms": "Kullanım Koşulları"
   },
@@ -53,14 +54,10 @@
     "termsLink": "Kullanım Koşulları",
     "privacy": {
       "title": "Gizlilik Politikası",
-      "intro": "Bu sayfa NoteRoom'un hangi bilgileri sakladığını, neden sakladığını, nerede tuttuğunu ve verilerinizi nasıl silebileceğinizi sade bir dille açıklar.",
+      "intro": "Bu sayfa NoteRoom'un hangi bilgileri sakladığını, neden sakladığını ve verilerinizi nasıl silebileceğinizi sade bir dille açıklar.",
       "sections": {
-        "operator": {
-          "heading": "1. NoteRoom'u kim işletiyor",
-          "body": "NoteRoom, İstanbul Aydın Üniversitesi öğrencileri için Sadik Alavadi tarafından yürütülen bağımsız bir öğrenci projesidir. Gizlilikle ilgili her türlü soru ve talebiniz için noteroomverified@gmail.com adresine yazabilirsiniz."
-        },
         "data": {
-          "heading": "2. Hangi verileri saklıyoruz",
+          "heading": "1. Hangi verileri saklıyoruz",
           "intro": "Hesap oluşturduğunuzda ve NoteRoom'u kullandığınızda yalnızca platformun çalışması için gereken bilgileri saklarız:",
           "items": {
             "email": "Üniversite e-posta adresiniz (öğrenci olduğunuzu doğrulamak ve giriş yapmanız için).",
@@ -69,39 +66,21 @@
           }
         },
         "why": {
-          "heading": "3. Bu verileri neden saklıyoruz",
+          "heading": "2. Bu verileri neden saklıyoruz",
           "body": "Bu veriler yalnızca öğrenci e-postanızı doğrulamak, ders odalarına katılmanızı sağlamak, paylaşılan notları ve yorumları göstermek, okuma tercihlerinizi hatırlamak, spam'i önlemek ve moderasyon bildirimlerini incelemek için kullanılır. Verilerinizi satmayız, reklam göstermeyiz ve pazarlama amacıyla paylaşmayız."
         },
-        "services": {
-          "heading": "4. Verileriniz nerede tutuluyor",
-          "body": "Hesabınız, veritabanı kayıtlarınız ve yüklediğiniz dosyalar Supabase üzerinde (Frankfurt, Almanya — AB veri merkezinde) saklanır. Web sitesi Vercel üzerinde çalışır ve 6 haneli doğrulama e-postaları Resend aracılığıyla gönderilir."
-        },
         "visibility": {
-          "heading": "5. E-postanızı ve anonim paylaşımları kim görebilir",
+          "heading": "3. E-postanızı ve anonim paylaşımları kim görebilir",
           "emailPrivacy": "Diğer öğrenciler NoteRoom üzerinde e-posta adresinizi hiçbir yerde göremez.",
-          "anonymousNote": "Anonim paylaşım veya yorum yaptığınızda diğer öğrenciler yalnızca \"Anonim\" ifadesini görür. Kötüye kullanım, telif ihlali veya yasa dışı içeriklere müdahale edilebilmesi için anonim paylaşım yapanı yalnızca Yönetici görebilir."
+          "anonymousNote": "Anonim paylaşım veya yorum yaptığınızda diğer öğrenciler yalnızca \"Anonim\" ifadesini görür. Kötüye kullanım veya yasa dışı içeriklere müdahale edilebilmesi için anonim paylaşım yapanı yalnızca Yönetici görebilir."
         },
         "retention": {
-          "heading": "6. Verileriniz ne kadar süre saklanır",
+          "heading": "4. Verileriniz ne kadar süre saklanır",
           "body": "Verileriniz hesabınız açık kaldığı sürece veya siz ilgili paylaşımı, yorumu, dosyayı ya da hesabınızın tamamını silene kadar saklanır."
         },
         "deletion": {
-          "heading": "7. Hesabınızı ve verilerinizi nasıl silebilirsiniz",
+          "heading": "5. Hesabınızı ve verilerinizi nasıl silebilirsiniz",
           "body": "Hesabınızı istediğiniz zaman Hesap → Gizlilik → Hesabımı sil bölümünden kalıcı olarak silebilirsiniz. Bu işlem giriş hesabınızı, profilinizi, ders üyeliklerinizi, anonim olanlar dahil tüm paylaşım ve yorumlarınızı, yüklediğiniz tüm dosyaları ve gönderdiğiniz bildirimleri kalıcı olarak siler. Dilerseniz noteroomverified@gmail.com adresine yazarak da silme talebinde bulunabilirsiniz."
-        },
-        "kvkk": {
-          "heading": "8. KVKK (6698 sayılı Kanun) kapsamındaki haklarınız",
-          "intro": "6698 sayılı Kişisel Verilerin Korunması Kanunu'nun 11. maddesi uyarınca şu haklara sahipsiniz:",
-          "rights": {
-            "learn": "Kişisel verilerinizin işlenip işlenmediğini öğrenme.",
-            "info": "Kişisel verileriniz işlenmişse buna ilişkin bilgi talep etme.",
-            "purpose": "Kişisel verilerinizin işlenme amacını ve bunların amacına uygun kullanılıp kullanılmadığını öğrenme.",
-            "thirdParties": "Yurt içinde veya yurt dışında kişisel verilerinizin aktarıldığı üçüncü kişileri bilme.",
-            "correct": "Eksik veya yanlış işlenmiş kişisel verilerinizin düzeltilmesini isteme.",
-            "delete": "Kişisel verilerinizin silinmesini veya yok edilmesini isteme.",
-            "object": "Otomatik sistemlerle analiz sonucu aleyhinize bir sonucun ortaya çıkmasına itiraz etme ve kanuna aykırı işleme sebebiyle zarara uğramanız hâlinde zararın giderilmesini talep etme."
-          },
-          "howToUse": "Bu haklarınızdan herhangi birini kullanmak için kayıtlı e-posta adresinizden talebinizi belirterek noteroomverified@gmail.com adresine e-posta gönderebilirsiniz. Başvurunuz en kısa sürede ve en geç yasal 30 günlük süre içinde yanıtlanır."
         }
       }
     },
@@ -113,25 +92,21 @@
           "heading": "1. NoteRoom'u kimler kullanabilir",
           "body": "NoteRoom yalnızca @stu.aydin.edu.tr e-posta adresine (veya yönetici tarafından açıkça onaylanmış bir e-posta adresine) sahip İstanbul Aydın Üniversitesi öğrencileri içindir. Hesabınızı veya ders katılım kodlarını üniversite dışındaki kişilerle paylaşmayın."
         },
-        "copyright": {
-          "heading": "2. Telif hakkı ve dosya paylaşımı",
-          "body": "Yalnızca kendi hazırladığınız veya paylaşma izniniz olan notları, fotoğrafları ve PDF dosyalarını yükleyin. Paylaşma hakkınız olmayan ücretli ders kitaplarını, telifli sınav kitapçıklarını veya diğer telif hakkı korumalı materyalleri yüklemeyin."
-        },
         "conduct": {
-          "heading": "3. Saygılı kullanım",
+          "heading": "2. Saygılı kullanım",
           "body": "Taciz, nefret söylemi, kişisel saldırı, başkasının yerine geçme, spam veya yasa dışı herhangi bir içerik paylaşmayın. Anonim paylaşım, dürüst ders soruları ve notlar içindir; diğer öğrencileri veya öğretim görevlilerini hedef almak için kullanılamaz."
         },
         "moderation": {
-          "heading": "4. Bildirimler, moderasyon ve hesap kaldırma",
+          "heading": "3. Bildirimler, moderasyon ve hesap kaldırma",
           "body": "Her ders üyesi kurallara aykırı paylaşım veya yorumları bildirebilir. Yöneticiler bildirilen içerikleri (anonim olanlar dahil) inceleyebilir, içeriği silebilir, üyeyi dersten çıkarabilir veya kötüye kullanım ya da tekrarlanan ihlallerde hesabı kaldırabilir."
         },
         "disclaimer": {
-          "heading": "5. Garanti verilmemesi",
+          "heading": "4. Garanti verilmemesi",
           "body": "NoteRoom öğrenciler tarafından yürütülen bir araçtır ve \"olduğu gibi\" sunulur. Kesintisiz hizmet, veri erişilebilirliği veya sınıf arkadaşlarınızın paylaştığı notların doğruluğu konusunda garanti verilmez. Kendi önemli ders notlarınızın yedeğini daima saklayın."
         },
         "contact": {
-          "heading": "6. İletişim",
-          "body": "NoteRoom, Sadik Alavadi tarafından yürütülmektedir. Sorularınız, telif kaldırma talepleriniz veya moderasyon konularında noteroomverified@gmail.com adresine e-posta gönderebilirsiniz."
+          "heading": "5. İletişim",
+          "body": "Sorularınız veya moderasyon konularında noteroomverified@gmail.com adresine e-posta gönderebilirsiniz."
         }
       }
     }
