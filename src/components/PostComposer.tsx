@@ -61,6 +61,7 @@ export function PostComposer({
   const [body, setBody] = useState('');
   const [category, setCategory] = useState<PostCategory>(DEFAULT_POST_CATEGORY);
   const [week, setWeek] = useState<string>('');
+  const [isAnonymous, setIsAnonymous] = useState(false);
   const [stagedFiles, setStagedFiles] = useState<StagedFile[]>([]);
 
   const [errorKey, setErrorKey] = useState<string | null>(null);
@@ -153,16 +154,17 @@ export function PostComposer({
       body,
       week: parsedWeek,
       category,
+      isAnonymous,
     });
 
-    if (!createResult.ok || !createResult.postId || !createResult.userId) {
+    if (!createResult.ok || !createResult.postId) {
       setPhase('idle');
       setErrorKey(createResult.errorKey ?? 'createFailed');
       setDebugMessage(createResult.debugMessage ?? null);
       return;
     }
 
-    const { postId, userId } = createResult;
+    const { postId } = createResult;
 
     if (stagedFiles.length > 0) {
       setPhase('uploading');
@@ -171,8 +173,11 @@ export function PostComposer({
       const uploadedPayloads: UploadedFilePayload[] = [];
 
       for (const item of stagedFiles) {
-        const safeName = sanitizeStorageFileName(item.file.name, item.mimeType);
-        const storagePath = `${courseId}/${userId}/${postId}/${crypto.randomUUID()}-${safeName}`;
+        const safeName = sanitizeStorageFileName(
+          isAnonymous ? 'attachment' : item.file.name,
+          item.mimeType
+        );
+        const storagePath = `${courseId}/${postId}/${crypto.randomUUID()}-${safeName}`;
 
         const { error: uploadError } = await supabase.storage
           .from(COURSE_FILES_BUCKET)
@@ -236,6 +241,7 @@ export function PostComposer({
     setBody('');
     setCategory(DEFAULT_POST_CATEGORY);
     setWeek('');
+    setIsAnonymous(false);
     setStagedFiles([]);
     router.refresh();
     onSuccess();
@@ -410,6 +416,27 @@ export function PostComposer({
             ))}
           </ul>
         )}
+      </div>
+
+      {/* Anonymous switch */}
+      <div className="border-t border-border pt-4">
+        <label className="flex cursor-pointer items-start gap-3">
+          <input
+            type="checkbox"
+            checked={isAnonymous}
+            disabled={isBusy}
+            onChange={(e) => setIsAnonymous(e.target.checked)}
+            className="mt-0.5 h-4 w-4 shrink-0 accent-accent"
+          />
+          <span className="space-y-0.5">
+            <span className="block text-sm font-medium text-text">
+              {tPosts('postAnonymously')}
+            </span>
+            <span className="block text-xs text-muted">
+              {tPosts('anonymousAdminNote')}
+            </span>
+          </span>
+        </label>
       </div>
 
       {errorKey && (

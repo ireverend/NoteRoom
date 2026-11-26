@@ -21,7 +21,6 @@ export function RoomFeedView({
   initialPosts,
   reportedPostIds,
   reportedCommentIds,
-  currentUserId,
   isMember,
   isAdmin,
 }: {
@@ -31,7 +30,6 @@ export function RoomFeedView({
   initialPosts: RoomPost[];
   reportedPostIds: string[];
   reportedCommentIds: string[];
-  currentUserId: string;
   isMember: boolean;
   isAdmin: boolean;
 }) {
@@ -212,7 +210,6 @@ export function RoomFeedView({
               key={post.id}
               post={post}
               courseId={courseId}
-              currentUserId={currentUserId}
               isMember={isMember}
               isAdmin={isAdmin}
               initialReported={reportedPostIds.includes(post.id)}

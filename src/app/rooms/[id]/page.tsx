@@ -102,8 +102,10 @@ export default async function RoomPage({
       const comment: PostComment = {
         id: row.id,
         post_id: row.post_id,
-        author_id: row.author_id,
-        author_display_name: row.author_display_name ?? '',
+        author_id: row.author_id ?? null,
+        author_display_name: row.author_display_name ?? null,
+        is_anonymous: Boolean(row.is_anonymous),
+        is_own: Boolean(row.is_own),
         body: row.body ?? '',
         created_at: row.created_at,
         updated_at: row.updated_at,
@@ -126,8 +128,10 @@ export default async function RoomPage({
     return {
       id: row.id,
       course_id: row.course_id,
-      author_id: row.author_id,
-      author_display_name: row.author_display_name ?? '',
+      author_id: row.author_id ?? null,
+      author_display_name: row.author_display_name ?? null,
+      is_anonymous: Boolean(row.is_anonymous),
+      is_own: Boolean(row.is_own),
       title: row.title,
       body: row.body ?? '',
       week: weekValue,
@@ -159,7 +163,6 @@ export default async function RoomPage({
       initialPosts={posts}
       reportedPostIds={reportedPostIds}
       reportedCommentIds={reportedCommentIds}
-      currentUserId={user.id}
       isMember={isMember}
       isAdmin={isAdmin}
     />
