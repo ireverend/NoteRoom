@@ -78,6 +78,7 @@ export default async function AdminReportsPage({
         created_at: row.created_at,
         resolved_at: row.resolved_at ?? null,
         target_exists: Boolean(row.target_exists),
+        target_is_anonymous: Boolean(row.target_is_anonymous),
         target_title: row.target_title ?? '',
         target_body: row.target_body ?? '',
         target_post_id: row.target_post_id ?? null,

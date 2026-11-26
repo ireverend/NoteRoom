@@ -60,12 +60,12 @@ Deadlines and exam calendar, "Doctor said" section, auto-translate of notes, pas
 
 ## Build order
 
-1. Setup, login, language switch
-2. Courses, codes, rooms
-3. Posts with photos and PDFs, fixed categories and optional week
-4. Comments
-5. Reports and moderation
-6. Anonymous posting
+1. Setup, login, language switch (done)
+2. Courses, codes, rooms (done)
+3. Posts with photos and PDFs, fixed categories and optional week (done)
+4. Comments (done)
+5. Reports and moderation (done)
+6. Anonymous posting (current)
 7. Privacy and terms pages, account deletion, backups and launch
 
 ## Prompt for step 1
@@ -88,4 +88,4 @@ Paste this into Antigravity with SPEC.md in the project:
 ## Still open
 
 - Text for the terms and privacy pages (to be drafted)
-- Prompts for steps 6 and 7, written when you get there
+- Prompt for step 7, written when you get there

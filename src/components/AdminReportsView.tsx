@@ -172,6 +172,11 @@ function AdminReportRow({ report }: { report: AdminReportItem }) {
               </strong>{' '}
               {report.author_display_name}
               {report.author_email ? ` (${report.author_email})` : ''}
+              {report.target_is_anonymous && (
+                <span className="ml-1.5 rounded-sm bg-soft-accent px-1.5 py-0.5 text-xs font-medium text-accent">
+                  {tReports('postedAnonymously')}
+                </span>
+              )}
             </span>
           )}
           {report.reporter_display_name && (

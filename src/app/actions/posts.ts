@@ -94,10 +94,10 @@ export async function createPostAction(input: {
   body: string;
   week: number | null;
   category: PostCategory;
+  isAnonymous?: boolean;
 }): Promise<{
   ok: boolean;
   postId?: string;
-  userId?: string;
   errorKey?: PostErrorKey;
   debugMessage?: string;
 }> {
@@ -132,6 +132,7 @@ export async function createPostAction(input: {
     .insert({
       course_id: input.courseId,
       author_id: user.id,
+      is_anonymous: Boolean(input.isAnonymous),
       title: input.title.trim(),
       body: input.body,
       week: normalizedWeek,
@@ -154,7 +155,7 @@ export async function createPostAction(input: {
   }
 
   revalidatePath(`/rooms/${input.courseId}`);
-  return { ok: true, postId: data.id, userId: user.id };
+  return { ok: true, postId: data.id };
 }
 
 export async function attachPostFilesAction(input: {

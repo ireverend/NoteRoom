@@ -10,6 +10,7 @@ import {
   deletePostAction,
   type UploadedFilePayload,
 } from '@/app/actions/posts';
+import { AnonymousToggle } from '@/components/AnonymousToggle';
 import { prepareFileForUpload } from '@/lib/image-resize';
 import { createClient } from '@/lib/supabase/client';
 import {
@@ -61,6 +62,7 @@ export function PostComposer({
   const [body, setBody] = useState('');
   const [category, setCategory] = useState<PostCategory>(DEFAULT_POST_CATEGORY);
   const [week, setWeek] = useState<string>('');
+  const [isAnonymous, setIsAnonymous] = useState(false);
   const [stagedFiles, setStagedFiles] = useState<StagedFile[]>([]);
 
   const [errorKey, setErrorKey] = useState<string | null>(null);
@@ -153,16 +155,17 @@ export function PostComposer({
       body,
       week: parsedWeek,
       category,
+      isAnonymous,
     });
 
-    if (!createResult.ok || !createResult.postId || !createResult.userId) {
+    if (!createResult.ok || !createResult.postId) {
       setPhase('idle');
       setErrorKey(createResult.errorKey ?? 'createFailed');
       setDebugMessage(createResult.debugMessage ?? null);
       return;
     }
 
-    const { postId, userId } = createResult;
+    const { postId } = createResult;
 
     if (stagedFiles.length > 0) {
       setPhase('uploading');
@@ -171,8 +174,11 @@ export function PostComposer({
       const uploadedPayloads: UploadedFilePayload[] = [];
 
       for (const item of stagedFiles) {
-        const safeName = sanitizeStorageFileName(item.file.name, item.mimeType);
-        const storagePath = `${courseId}/${userId}/${postId}/${crypto.randomUUID()}-${safeName}`;
+        const safeName = sanitizeStorageFileName(
+          isAnonymous ? 'attachment' : item.file.name,
+          item.mimeType
+        );
+        const storagePath = `${courseId}/${postId}/${crypto.randomUUID()}-${safeName}`;
 
         const { error: uploadError } = await supabase.storage
           .from(COURSE_FILES_BUCKET)
@@ -236,6 +242,7 @@ export function PostComposer({
     setBody('');
     setCategory(DEFAULT_POST_CATEGORY);
     setWeek('');
+    setIsAnonymous(false);
     setStagedFiles([]);
     router.refresh();
     onSuccess();
@@ -410,6 +417,18 @@ export function PostComposer({
             ))}
           </ul>
         )}
+      </div>
+
+      {/* Anonymous switch */}
+      <div className="border-t border-border pt-4">
+        <AnonymousToggle
+          checked={isAnonymous}
+          disabled={isBusy}
+          onChange={setIsAnonymous}
+          label={tPosts('postAnonymously')}
+          infoMessage={tPosts('anonymousAdminNote')}
+          infoAriaLabel={tPosts('anonymousInfoAria')}
+        />
       </div>
 
       {errorKey && (

@@ -74,6 +74,7 @@ export interface AdminReportItem {
   created_at: string;
   resolved_at: string | null;
   target_exists: boolean;
+  target_is_anonymous: boolean;
   target_title: string;
   target_body: string;
   target_post_id: string | null;
@@ -158,8 +159,10 @@ export interface PostFile {
 export interface PostComment {
   id: string;
   post_id: string;
-  author_id: string;
-  author_display_name: string;
+  author_id: string | null;
+  author_display_name: string | null;
+  is_anonymous: boolean;
+  is_own: boolean;
   body: string;
   created_at: string;
   updated_at: string;
@@ -168,8 +171,10 @@ export interface PostComment {
 export interface RoomPost {
   id: string;
   course_id: string;
-  author_id: string;
-  author_display_name: string;
+  author_id: string | null;
+  author_display_name: string | null;
+  is_anonymous: boolean;
+  is_own: boolean;
   title: string;
   body: string;
   week: number | null;

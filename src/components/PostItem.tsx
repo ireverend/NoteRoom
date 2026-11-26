@@ -70,7 +70,6 @@ function formatPostDate(iso: string, locale: Locale): string {
 export function PostItem({
   post,
   courseId,
-  currentUserId,
   isMember,
   isAdmin,
   initialReported,
@@ -79,7 +78,6 @@ export function PostItem({
 }: {
   post: RoomPost;
   courseId: string;
-  currentUserId: string;
   isMember: boolean;
   isAdmin: boolean;
   initialReported: boolean;
@@ -93,10 +91,20 @@ export function PostItem({
   const router = useRouter();
   const editFileInputRef = useRef<HTMLInputElement>(null);
 
-  const isAuthor = post.author_id === currentUserId;
+  const isAuthor = post.is_own;
   const canEdit = isAuthor && isMember;
   const canDelete = isAuthor || isAdmin;
   const canReport = isMember && !isAuthor;
+
+  const authorLabel = post.is_anonymous
+    ? post.is_own
+      ? tPosts('authorYouAnonymous')
+      : isAdmin && post.author_display_name?.trim()
+        ? tPosts('authorNameAnonymous', {
+            name: post.author_display_name.trim(),
+          })
+        : tPosts('authorAnonymous')
+    : post.author_display_name?.trim() || tPosts('fallbackAuthor');
 
   const photos = post.files.filter((f) => isImageMimeType(f.file_type));
   const pdfs = post.files.filter((f) => f.file_type === 'application/pdf');
@@ -236,8 +244,11 @@ export function PostItem({
       const supabase = createClient();
 
       for (const item of newFiles) {
-        const safeName = sanitizeStorageFileName(item.file.name, item.mimeType);
-        const storagePath = `${courseId}/${currentUserId}/${post.id}/${crypto.randomUUID()}-${safeName}`;
+        const safeName = sanitizeStorageFileName(
+          post.is_anonymous ? 'attachment' : item.file.name,
+          item.mimeType
+        );
+        const storagePath = `${courseId}/${post.id}/${crypto.randomUUID()}-${safeName}`;
 
         const { error: uploadError } = await supabase.storage
           .from(COURSE_FILES_BUCKET)
@@ -580,7 +591,9 @@ export function PostItem({
               {tPosts('weekLabel', { week: post.week })}
             </span>
           )}
-          <span>{post.author_display_name}</span>
+          <span className={post.is_anonymous ? 'font-medium text-text' : undefined}>
+            {authorLabel}
+          </span>
           <span aria-hidden="true">·</span>
           <time dateTime={post.created_at} suppressHydrationWarning>
             {formatPostDate(post.created_at, locale)}
@@ -777,7 +790,6 @@ export function PostItem({
         postId={post.id}
         initialComments={post.comments}
         initialReportedCommentIds={reportedCommentIds}
-        currentUserId={currentUserId}
         isMember={isMember}
         isAdmin={isAdmin}
       />

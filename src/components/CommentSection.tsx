@@ -9,6 +9,7 @@ import {
   updateCommentAction,
   type CommentErrorKey,
 } from '@/app/actions/comments';
+import { AnonymousToggle } from '@/components/AnonymousToggle';
 import { ReportForm } from '@/components/ReportControl';
 import type { Locale } from '@/i18n/config';
 import type { PostComment } from '@/lib/types';
@@ -32,7 +33,6 @@ export function CommentSection({
   postId,
   initialComments,
   initialReportedCommentIds,
-  currentUserId,
   isMember,
   isAdmin,
 }: {
@@ -40,7 +40,6 @@ export function CommentSection({
   postId: string;
   initialComments: PostComment[];
   initialReportedCommentIds: string[];
-  currentUserId: string;
   isMember: boolean;
   isAdmin: boolean;
 }) {
@@ -65,6 +64,7 @@ export function CommentSection({
 
   // Composer state
   const [draft, setDraft] = useState('');
+  const [isAnonymous, setIsAnonymous] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitErrorKey, setSubmitErrorKey] = useState<CommentErrorKey | null>(
     null
@@ -113,6 +113,7 @@ export function CommentSection({
       courseId,
       postId,
       body: draft,
+      isAnonymous,
     });
     setIsSubmitting(false);
 
@@ -126,6 +127,7 @@ export function CommentSection({
       setComments(result.comments);
     }
     setDraft('');
+    setIsAnonymous(false);
   }
 
   function startEdit(comment: PostComment) {
@@ -231,7 +233,7 @@ export function CommentSection({
           ) : (
             <ul className="divide-y divide-border">
               {comments.map((comment) => {
-                const isAuthor = comment.author_id === currentUserId;
+                const isAuthor = comment.is_own;
                 const canEdit = isAuthor && isMember;
                 const canDelete = isAuthor || isAdmin;
                 const canReport = isMember && !isAuthor;
@@ -243,9 +245,16 @@ export function CommentSection({
                   new Date(comment.updated_at).getTime() -
                     new Date(comment.created_at).getTime() >
                   10_000;
-                const displayName =
-                  comment.author_display_name.trim() ||
-                  tComments('fallbackAuthor');
+                const displayName = comment.is_anonymous
+                  ? comment.is_own
+                    ? tComments('authorYouAnonymous')
+                    : isAdmin && comment.author_display_name?.trim()
+                      ? tComments('authorNameAnonymous', {
+                          name: comment.author_display_name.trim(),
+                        })
+                      : tComments('authorAnonymous')
+                  : comment.author_display_name?.trim() ||
+                    tComments('fallbackAuthor');
 
                 return (
                   <li key={comment.id} className="py-3.5 first:pt-1">
@@ -499,6 +508,16 @@ export function CommentSection({
                   {isSubmitting ? tComments('sending') : tComments('send')}
                 </button>
               </div>
+
+              <AnonymousToggle
+                checked={isAnonymous}
+                disabled={isSubmitting}
+                onChange={setIsAnonymous}
+                label={tComments('postAnonymously')}
+                infoMessage={tComments('anonymousAdminNote')}
+                infoAriaLabel={tComments('anonymousInfoAria')}
+                compact
+              />
 
               {draft.length >= 1600 && (
                 <p
