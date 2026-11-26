@@ -11,10 +11,12 @@ import type { Locale } from '@/i18n/config';
 export function Header({
   isAuthenticated,
   isAdmin,
+  openReportCount,
   userDisplayName,
 }: {
   isAuthenticated: boolean;
   isAdmin: boolean;
+  openReportCount: number;
   userDisplayName: string | null;
 }) {
   const tCommon = useTranslations('common');
@@ -99,13 +101,23 @@ export function Header({
                   href="/admin"
                   aria-label={tHeader('adminAria')}
                   aria-current={isOnAdmin ? 'page' : undefined}
-                  className={`shrink-0 py-1 text-sm transition-colors ${
+                  className={`inline-flex shrink-0 items-center gap-1.5 py-1 text-sm transition-colors ${
                     isOnAdmin
                       ? 'border-b-2 border-accent font-semibold text-accent'
                       : 'text-muted hover:text-accent'
                   }`}
                 >
-                  {tHeader('adminLink')}
+                  <span>{tHeader('adminLink')}</span>
+                  {openReportCount > 0 && (
+                    <span
+                      aria-label={tHeader('openReportsAria', {
+                        count: openReportCount,
+                      })}
+                      className="rounded-sm bg-error-soft px-1.5 py-0.5 text-xs font-semibold leading-none text-error"
+                    >
+                      {openReportCount}
+                    </span>
+                  )}
                 </Link>
                 <span
                   className="h-4 w-px shrink-0 bg-border"

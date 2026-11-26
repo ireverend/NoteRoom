@@ -48,6 +48,45 @@ export const WEEK_ELIGIBLE_CATEGORIES: readonly PostCategory[] = [
   'lab',
 ];
 
+export const REPORT_TARGET_TYPES = ['post', 'comment'] as const;
+export type ReportTargetType = (typeof REPORT_TARGET_TYPES)[number];
+
+export const REPORT_REASONS = [
+  'spam',
+  'inappropriate',
+  'copyright',
+  'wrong_info',
+  'harassment',
+  'other',
+] as const;
+export type ReportReason = (typeof REPORT_REASONS)[number];
+
+export const REPORT_STATUSES = ['open', 'resolved', 'dismissed'] as const;
+export type ReportStatus = (typeof REPORT_STATUSES)[number];
+
+export interface AdminReportItem {
+  id: string;
+  target_type: ReportTargetType;
+  target_id: string;
+  reason: ReportReason;
+  note: string;
+  status: ReportStatus;
+  created_at: string;
+  resolved_at: string | null;
+  target_exists: boolean;
+  target_title: string;
+  target_body: string;
+  target_post_id: string | null;
+  course_id: string | null;
+  course_name: string;
+  author_id: string | null;
+  author_display_name: string;
+  author_email: string;
+  author_is_member: boolean;
+  reporter_display_name: string;
+  distinct_reporter_count: number;
+}
+
 export const COURSE_FILES_BUCKET = 'course-files';
 
 export const ALLOWED_UPLOAD_MIME_TYPES = [
@@ -184,6 +223,32 @@ export function isValidPostCategory(
 
 export function categorySupportsWeek(category: PostCategory): boolean {
   return WEEK_ELIGIBLE_CATEGORIES.includes(category);
+}
+
+export function isValidReportTargetType(
+  value: string | undefined | null
+): value is ReportTargetType {
+  return value === 'post' || value === 'comment';
+}
+
+export function isValidReportReason(
+  value: string | undefined | null
+): value is ReportReason {
+  return (
+    value !== undefined &&
+    value !== null &&
+    (REPORT_REASONS as readonly string[]).includes(value)
+  );
+}
+
+export function isValidReportStatus(
+  value: string | undefined | null
+): value is ReportStatus {
+  return (
+    value !== undefined &&
+    value !== null &&
+    (REPORT_STATUSES as readonly string[]).includes(value)
+  );
 }
 
 export function isAllowedUploadMimeType(

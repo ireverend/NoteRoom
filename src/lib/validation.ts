@@ -74,3 +74,4 @@ export const MAX_WEEK = 20;
 export const MAX_POST_TITLE_LENGTH = 120;
 export const MAX_POST_BODY_LENGTH = 10000;
 export const MAX_COMMENT_BODY_LENGTH = 2000;
+export const MAX_REPORT_NOTE_LENGTH = 500;

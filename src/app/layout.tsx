@@ -50,6 +50,7 @@ export default async function RootLayout({
 
   let isAuthenticated = false;
   let isAdmin = false;
+  let openReportCount = 0;
   let userDisplayName: string | null = null;
   let syncThemeFromServer = false;
   let syncFontFromServer = false;
@@ -77,6 +78,11 @@ export default async function RootLayout({
         }
         if (profile.role === 'admin') {
           isAdmin = true;
+          const { count } = await supabase
+            .from('reports')
+            .select('id', { count: 'exact', head: true })
+            .eq('status', 'open');
+          openReportCount = count ?? 0;
         }
         if (isValidTheme(profile.theme)) {
           initialTheme = profile.theme;
@@ -144,6 +150,7 @@ export default async function RootLayout({
                 <Header
                   isAuthenticated={isAuthenticated}
                   isAdmin={isAdmin}
+                  openReportCount={openReportCount}
                   userDisplayName={userDisplayName}
                 />
                 <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-5 py-10 sm:px-8 sm:py-14">

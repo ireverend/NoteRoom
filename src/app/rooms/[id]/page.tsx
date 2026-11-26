@@ -61,11 +61,17 @@ export default async function RoomPage({
     { data: memberCount },
     { data: postsData },
     { data: commentsData },
+    { data: ownReportsData },
   ] = await Promise.all([
     supabase.from('courses').select('id, name').eq('id', id).maybeSingle(),
     supabase.rpc('get_room_member_count', { target_course_id: id }),
     supabase.rpc('get_course_posts', { target_course_id: id }),
     supabase.rpc('get_course_comments', { target_course_id: id }),
+    // RLS ensures a user can ONLY read their own reports — authors never see who reported them.
+    supabase
+      .from('reports')
+      .select('target_type, target_id')
+      .eq('reporter_id', user.id),
   ]);
 
   if (courseError || !course) {
@@ -135,12 +141,24 @@ export default async function RoomPage({
 
   const count = typeof memberCount === 'number' ? memberCount : 0;
 
+  const reportedPostIds: string[] = [];
+  const reportedCommentIds: string[] = [];
+  for (const report of ownReportsData ?? []) {
+    if (report.target_type === 'post') {
+      reportedPostIds.push(report.target_id);
+    } else if (report.target_type === 'comment') {
+      reportedCommentIds.push(report.target_id);
+    }
+  }
+
   return (
     <RoomFeedView
       courseId={course.id}
       courseName={course.name}
       memberCount={count}
       initialPosts={posts}
+      reportedPostIds={reportedPostIds}
+      reportedCommentIds={reportedCommentIds}
       currentUserId={user.id}
       isMember={isMember}
       isAdmin={isAdmin}

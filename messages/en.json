@@ -21,6 +21,7 @@
     "profileAria": "Open profile and preferences",
     "adminLink": "Admin",
     "adminAria": "Open admin courses page",
+    "openReportsAria": "{count, plural, one {# open report} other {# open reports}}",
     "languageLabel": "Language",
     "switchToTurkish": "Switch language to Turkish",
     "switchToEnglish": "Switch language to English",
@@ -217,10 +218,82 @@
       }
     }
   },
+  "report": {
+    "button": "Report",
+    "reported": "Reported",
+    "formTitle": "Report this item",
+    "formHint": "Only admins can see reports. Your name is never shown to the author.",
+    "reasonLabel": "Reason",
+    "reasons": {
+      "spam": "Spam",
+      "inappropriate": "Inappropriate",
+      "copyright": "Copyright",
+      "wrong_info": "Wrong info",
+      "harassment": "Harassment",
+      "other": "Other"
+    },
+    "noteLabel": "Note (optional)",
+    "notePlaceholder": "Add any helpful context (up to 500 characters)...",
+    "submit": "Submit report",
+    "submitting": "Submitting...",
+    "submittedConfirmation": "Report submitted. Thank you for letting the admin know.",
+    "errors": {
+      "reasonRequired": "Please pick a reason.",
+      "noteTooLong": "Note must be 500 characters or fewer.",
+      "alreadyReported": "You have already reported this item.",
+      "rateLimited": "You have reached the limit of 20 reports per hour. Please try again later.",
+      "notAllowed": "You cannot report this item.",
+      "submitFailed": "Could not submit report. Please try again."
+    }
+  },
   "admin": {
     "title": "Admin",
     "subtitle": "Create courses, manage join codes, and oversee room members.",
     "backToRooms": "Back to My rooms",
+    "navAria": "Admin sections",
+    "tabs": {
+      "courses": "Courses",
+      "reports": "Reports"
+    },
+    "reports": {
+      "subtitle": "Review member reports, remove violating content, or dismiss.",
+      "filterAria": "Filter reports by status",
+      "statuses": {
+        "open": "Open",
+        "resolved": "Resolved",
+        "dismissed": "Dismissed"
+      },
+      "empty": {
+        "open": "No open reports right now.",
+        "resolved": "No resolved reports yet.",
+        "dismissed": "No dismissed reports yet."
+      },
+      "targetTypes": {
+        "post": "Post",
+        "comment": "Comment"
+      },
+      "reporterCount": "{count, plural, one {# person reported} other {# people reported}}",
+      "onPostTitle": "Comment on: {title}",
+      "contentDeleted": "This content has been deleted.",
+      "authorLabel": "Author",
+      "reportedByLabel": "Reported by",
+      "noteLabel": "Reporter note",
+      "deleteContent": "Delete content",
+      "deletingContent": "Deleting...",
+      "confirmDeleteContent": "Confirm delete",
+      "deletePostConfirm": "Delete this post along with all of its files and comments? All open reports on it will be marked resolved.",
+      "deleteCommentConfirm": "Delete this comment? All open reports on it will be marked resolved.",
+      "markResolved": "Mark resolved",
+      "dismiss": "Dismiss",
+      "updating": "Updating...",
+      "removeAuthor": "Remove author from course",
+      "removeAuthorConfirm": "Remove {name} from {course}?",
+      "confirmRemoveAuthor": "Remove from course",
+      "errors": {
+        "updateFailed": "Could not update report status. Please try again.",
+        "deleteFailed": "Could not delete reported content. Please try again."
+      }
+    },
     "createHeading": "Create a course",
     "courseNameLabel": "Course name",
     "courseNamePlaceholder": "e.g., Calculus I",

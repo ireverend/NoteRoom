@@ -4,7 +4,7 @@ Planning doc for building NoteRoom with Antigravity. Save it in the project as S
 
 ## What NoteRoom is
 
-A site where students keep each course's notes, photos, PDFs, and "what the doctor said" in one place instead of burying them in WhatsApp groups. One room per course. First launch: one course or friend group. Signup is allowed only for @stu.aydin.edu.tr emails plus a database allowlist table of exact emails edited by hand.
+A site where students keep each course's notes, photos, and PDFs in one place instead of burying them in WhatsApp groups. One room per course. First launch: one course or friend group. Signup is allowed only for @stu.aydin.edu.tr emails plus a database allowlist table of exact emails edited by hand.
 
 ## Stack
 
@@ -22,13 +22,12 @@ A site where students keep each course's notes, photos, PDFs, and "what the doct
 4. A post has a title, text, optional photos and PDFs, a required category from a fixed list (lecture\_notes, quiz, midterm, final, homework, lab, question, review, other), and an optional week number (1 to 20). Posts can be filtered by category and week.
 5. Optional anonymous posting.
 6. Comments on posts.
-7. Pinned "Doctor said" section per course. Any member can add an item (text plus the date it applies to). Members upvote, items sort by upvotes, and each shows who posted it and when. The admin can remove items or mark them confirmed.
-8. Report button on posts, comments, and doctor-said items. The admin sees reports and can delete content or remove users.
-9. Turkish and English with a language switch, plus a theme choice (dark, light, or follow the device) saved to the user's profile. Works on phone and laptop.
+7. Report button on posts and comments. The admin sees reports and can delete content or remove users.
+8. Turkish and English with a language switch, plus a theme choice (dark, light, or follow the device) saved to the user's profile. Works on phone and laptop.
 
 ## Not in version 1
 
-Deadlines and exam calendar, auto-translate of notes, past exam collection, global search, study groups, the marketplace, AI features.
+Deadlines and exam calendar, "Doctor said" section, auto-translate of notes, past exam collection, global search, study groups, the marketplace, AI features.
 
 ## Safety rules (build these in from the start)
 
@@ -36,11 +35,10 @@ Deadlines and exam calendar, auto-translate of notes, past exam collection, glob
 2. Row Level Security is on for every table, with tests proving a user cannot read other courses' content or edit other people's data.
 3. Anonymous posts: the real author ID is never sent to normal users' browsers. Only the admin can read it. Verify by checking the network response.
 4. Files go in a private storage bucket. Only members of that course can open them. Limit 10 MB per file. Allow only JPG, PNG, WebP, and PDF.
-5. One upvote per user per item, enforced by a unique database constraint.
-6. No secret keys in code or on GitHub. Keys live in .env.local and in Vercel settings. .env files are git-ignored. Only the public Supabase anon key appears in browser code. The service role key is server-only.
-7. A terms page (no copyright-infringing uploads, how reporting works) and a privacy page (what data is stored, why, how to delete it). Users can delete their own account and data.
-8. Automatic database backups are turned on before real users join.
-9. The admin role is stored in the database and checked server-side.
+5. No secret keys in code or on GitHub. Keys live in .env.local and in Vercel settings. .env files are git-ignored. Only the public Supabase anon key appears in browser code. The service role key is server-only.
+6. A terms page (no copyright-infringing uploads, how reporting works) and a privacy page (what data is stored, why, how to delete it). Users can delete their own account and data.
+7. Automatic database backups are turned on before real users join.
+8. The admin role is stored in the database and checked server-side.
 
 ## Data (simple version)
 
@@ -50,9 +48,7 @@ Deadlines and exam calendar, auto-translate of notes, past exam collection, glob
 - posts: id, course id, author id (private when anonymous), is\_anonymous, title, body, category (fixed list), week (optional), created at
 - post\_files: id, post id, storage path, file type
 - comments: id, post id, author id, is\_anonymous, body, created at
-- doctor\_said\_items: id, course id, author id, body, applies\_on date, confirmed flag, created at
-- doctor\_said\_votes: item id, user id (unique together)
-- reports: id, reporter id, target type, target id, reason, status
+- reports: id, reporter id, target type, target id, reason, note, status
 
 ## Working rules for the agent
 
@@ -68,9 +64,9 @@ Deadlines and exam calendar, auto-translate of notes, past exam collection, glob
 2. Courses, codes, rooms
 3. Posts with photos and PDFs, fixed categories and optional week
 4. Comments
-5. Doctor said with upvotes
-6. Anonymous option, reports, admin tools
-7. Friend test, privacy and terms pages, backups, deploy
+5. Reports and moderation
+6. Anonymous posting
+7. Privacy and terms pages, account deletion, backups and launch
 
 ## Prompt for step 1
 
@@ -92,4 +88,4 @@ Paste this into Antigravity with SPEC.md in the project:
 ## Still open
 
 - Text for the terms and privacy pages (to be drafted)
-- Prompts for steps 5 to 7, written when you get there
+- Prompts for steps 6 and 7, written when you get there

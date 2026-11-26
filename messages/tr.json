@@ -21,6 +21,7 @@
     "profileAria": "Profil ve tercihleri aç",
     "adminLink": "Yönetim",
     "adminAria": "Yönetim dersler sayfasını aç",
+    "openReportsAria": "{count} açık bildirim",
     "languageLabel": "Dil",
     "switchToTurkish": "Dili Türkçe yap",
     "switchToEnglish": "Dili İngilizce yap",
@@ -217,10 +218,82 @@
       }
     }
   },
+  "report": {
+    "button": "Bildir",
+    "reported": "Bildirildi",
+    "formTitle": "Bu içeriği bildir",
+    "formHint": "Bildirimleri yalnızca yöneticiler görür. Adınız içerik sahibine asla gösterilmez.",
+    "reasonLabel": "Sebep",
+    "reasons": {
+      "spam": "Spam",
+      "inappropriate": "Uygunsuz",
+      "copyright": "Telif hakkı",
+      "wrong_info": "Yanlış bilgi",
+      "harassment": "Taciz",
+      "other": "Diğer"
+    },
+    "noteLabel": "Not (isteğe bağlı)",
+    "notePlaceholder": "Yardımcı olabilecek kısa bir açıklama ekleyin (en fazla 500 karakter)...",
+    "submit": "Bildirimi gönder",
+    "submitting": "Gönderiliyor...",
+    "submittedConfirmation": "Bildiriminiz iletildi. Yöneticiye haber verdiğiniz için teşekkürler.",
+    "errors": {
+      "reasonRequired": "Lütfen bir sebep seçin.",
+      "noteTooLong": "Not en fazla 500 karakter olabilir.",
+      "alreadyReported": "Bu içeriği zaten bildirdiniz.",
+      "rateLimited": "Saatlik 20 bildirim sınırına ulaştınız. Lütfen daha sonra tekrar deneyin.",
+      "notAllowed": "Bu içeriği bildiremezsiniz.",
+      "submitFailed": "Bildirim gönderilemedi. Lütfen tekrar deneyin."
+    }
+  },
   "admin": {
     "title": "Yönetim",
     "subtitle": "Ders oluşturun, katılım kodlarını yönetin ve oda üyelerini düzenleyin.",
     "backToRooms": "Odalarıma dön",
+    "navAria": "Yönetim bölümleri",
+    "tabs": {
+      "courses": "Dersler",
+      "reports": "Bildirimler"
+    },
+    "reports": {
+      "subtitle": "Üye bildirimlerini inceleyin, uygunsuz içeriği silin veya reddedin.",
+      "filterAria": "Bildirimleri duruma göre filtrele",
+      "statuses": {
+        "open": "Açık",
+        "resolved": "Çözüldü",
+        "dismissed": "Reddedildi"
+      },
+      "empty": {
+        "open": "Şu anda açık bildirim yok.",
+        "resolved": "Henüz çözülmüş bildirim yok.",
+        "dismissed": "Henüz reddedilmiş bildirim yok."
+      },
+      "targetTypes": {
+        "post": "Paylaşım",
+        "comment": "Yorum"
+      },
+      "reporterCount": "{count} kişi bildirdi",
+      "onPostTitle": "Yorum yapılan paylaşım: {title}",
+      "contentDeleted": "Bu içerik silindi.",
+      "authorLabel": "Yazar",
+      "reportedByLabel": "Bildiren",
+      "noteLabel": "Bildiren notu",
+      "deleteContent": "İçeriği sil",
+      "deletingContent": "Siliniyor...",
+      "confirmDeleteContent": "Silmeyi onayla",
+      "deletePostConfirm": "Bu paylaşım tüm dosyaları ve yorumlarıyla birlikte silinsin mi? İlgili tüm açık bildirimler çözüldü olarak işaretlenecektir.",
+      "deleteCommentConfirm": "Bu yorum silinsin mi? İlgili tüm açık bildirimler çözüldü olarak işaretlenecektir.",
+      "markResolved": "Çözüldü işaretle",
+      "dismiss": "Reddet",
+      "updating": "Güncelleniyor...",
+      "removeAuthor": "Yazarı dersten çıkar",
+      "removeAuthorConfirm": "{name} adlı üye {course} dersinden çıkarılsın mı?",
+      "confirmRemoveAuthor": "Dersten çıkar",
+      "errors": {
+        "updateFailed": "Bildirim durumu güncellenemedi. Lütfen tekrar deneyin.",
+        "deleteFailed": "Bildirilen içerik silinemedi. Lütfen tekrar deneyin."
+      }
+    },
     "createHeading": "Ders oluştur",
     "courseNameLabel": "Ders adı",
     "courseNamePlaceholder": "örn. Matematik I",

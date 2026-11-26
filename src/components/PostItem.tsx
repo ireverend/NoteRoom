@@ -16,6 +16,7 @@ import {
   type UploadedFilePayload,
 } from '@/app/actions/posts';
 import { CommentSection } from '@/components/CommentSection';
+import { ReportForm } from '@/components/ReportControl';
 import type { Locale } from '@/i18n/config';
 import { prepareFileForUpload } from '@/lib/image-resize';
 import { createClient } from '@/lib/supabase/client';
@@ -72,6 +73,8 @@ export function PostItem({
   currentUserId,
   isMember,
   isAdmin,
+  initialReported,
+  reportedCommentIds,
   onOpenPhotos,
 }: {
   post: RoomPost;
@@ -79,9 +82,12 @@ export function PostItem({
   currentUserId: string;
   isMember: boolean;
   isAdmin: boolean;
+  initialReported: boolean;
+  reportedCommentIds: string[];
   onOpenPhotos: (photos: PostFile[], startIndex: number) => void;
 }) {
   const tPosts = useTranslations('room.posts');
+  const tReport = useTranslations('report');
   const tCommon = useTranslations('common');
   const locale = useLocale() as Locale;
   const router = useRouter();
@@ -90,6 +96,7 @@ export function PostItem({
   const isAuthor = post.author_id === currentUserId;
   const canEdit = isAuthor && isMember;
   const canDelete = isAuthor || isAdmin;
+  const canReport = isMember && !isAuthor;
 
   const photos = post.files.filter((f) => isImageMimeType(f.file_type));
   const pdfs = post.files.filter((f) => f.file_type === 'application/pdf');
@@ -97,6 +104,11 @@ export function PostItem({
   const isEdited =
     new Date(post.updated_at).getTime() - new Date(post.created_at).getTime() >
     10_000;
+
+  // Report state
+  const [hasReported, setHasReported] = useState(initialReported);
+  const [isReporting, setIsReporting] = useState(false);
+  const [justReported, setJustReported] = useState(false);
 
   // Delete state
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -581,7 +593,7 @@ export function PostItem({
           )}
         </div>
 
-        {(canEdit || canDelete) && !confirmingDelete && (
+        {(canEdit || canDelete || canReport) && !confirmingDelete && (
           <div className="flex shrink-0 items-center gap-3 text-xs">
             {canEdit && (
               <button
@@ -592,11 +604,27 @@ export function PostItem({
                 {tPosts('edit')}
               </button>
             )}
+            {canReport &&
+              (hasReported ? (
+                <span className="text-muted">{tReport('reported')}</span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setJustReported(false);
+                    setIsReporting((prev) => !prev);
+                  }}
+                  className="text-muted underline-offset-4 transition-colors hover:text-error hover:underline"
+                >
+                  {tReport('button')}
+                </button>
+              ))}
             {canDelete && (
               <button
                 type="button"
                 onClick={() => {
                   setDeleteError(null);
+                  setIsReporting(false);
                   setConfirmingDelete(true);
                 }}
                 className="text-muted underline-offset-4 transition-colors hover:text-error hover:underline"
@@ -607,6 +635,30 @@ export function PostItem({
           </div>
         )}
       </div>
+
+      {/* Report form & confirmation */}
+      {canReport && isReporting && !hasReported && (
+        <ReportForm
+          courseId={courseId}
+          targetType="post"
+          targetId={post.id}
+          onSubmitted={() => {
+            setHasReported(true);
+            setIsReporting(false);
+            setJustReported(true);
+          }}
+          onCancel={() => setIsReporting(false)}
+        />
+      )}
+
+      {justReported && (
+        <div
+          role="status"
+          className="mt-3 border-l-2 border-accent bg-soft-accent px-3.5 py-2 text-xs text-text"
+        >
+          {tReport('submittedConfirmation')}
+        </div>
+      )}
 
       {/* Delete confirmation */}
       {confirmingDelete && (
@@ -724,6 +776,7 @@ export function PostItem({
         courseId={courseId}
         postId={post.id}
         initialComments={post.comments}
+        initialReportedCommentIds={reportedCommentIds}
         currentUserId={currentUserId}
         isMember={isMember}
         isAdmin={isAdmin}

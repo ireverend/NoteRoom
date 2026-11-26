@@ -29,13 +29,18 @@ export default async function AdminPage() {
     notFound();
   }
 
-  const [{ data: coursesData }, { data: membersData }] = await Promise.all([
-    supabase
-      .from('courses')
-      .select('id, name, code, created_at')
-      .order('created_at', { ascending: false }),
-    supabase.rpc('admin_list_course_members'),
-  ]);
+  const [{ data: coursesData }, { data: membersData }, { count: openReportCount }] =
+    await Promise.all([
+      supabase
+        .from('courses')
+        .select('id, name, code, created_at')
+        .order('created_at', { ascending: false }),
+      supabase.rpc('admin_list_course_members'),
+      supabase
+        .from('reports')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'open'),
+    ]);
 
   const membersByCourse = new Map<string, CourseMember[]>();
   if (Array.isArray(membersData)) {
@@ -64,5 +69,10 @@ export default async function AdminPage() {
     members: membersByCourse.get(course.id) ?? [],
   }));
 
-  return <AdminCoursesView initialCourses={initialCourses} />;
+  return (
+    <AdminCoursesView
+      initialCourses={initialCourses}
+      openReportCount={openReportCount ?? 0}
+    />
+  );
 }
