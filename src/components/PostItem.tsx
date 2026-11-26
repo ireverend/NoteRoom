@@ -4,6 +4,7 @@ import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import {
+  Bookmark,
   ExternalLink,
   FileText,
   Image as ImageIcon,
@@ -17,6 +18,7 @@ import {
 } from '@/app/actions/posts';
 import { CommentSection } from '@/components/CommentSection';
 import { ReportForm } from '@/components/ReportControl';
+import { VoteControl } from '@/components/VoteControl';
 import type { Locale } from '@/i18n/config';
 import { prepareFileForUpload } from '@/lib/image-resize';
 import { createClient } from '@/lib/supabase/client';
@@ -30,6 +32,7 @@ import {
   type PostCategory,
   type PostFile,
   type RoomPost,
+  type VoteValue,
 } from '@/lib/types';
 import {
   formatFileSize,
@@ -74,6 +77,10 @@ export function PostItem({
   isAdmin,
   initialReported,
   reportedCommentIds,
+  isBookmarked,
+  bookmarkPending = false,
+  onToggleBookmark,
+  onVoteChange,
   onOpenPhotos,
 }: {
   post: RoomPost;
@@ -82,10 +89,15 @@ export function PostItem({
   isAdmin: boolean;
   initialReported: boolean;
   reportedCommentIds: string[];
+  isBookmarked: boolean;
+  bookmarkPending?: boolean;
+  onToggleBookmark: (postId: string) => void;
+  onVoteChange: (postId: string, netScore: number, userVote: VoteValue) => void;
   onOpenPhotos: (photos: PostFile[], startIndex: number) => void;
 }) {
   const tPosts = useTranslations('room.posts');
   const tReport = useTranslations('report');
+  const tBookmarks = useTranslations('bookmarks');
   const tCommon = useTranslations('common');
   const locale = useLocale() as Locale;
   const router = useRouter();
@@ -116,7 +128,6 @@ export function PostItem({
   // Report state
   const [hasReported, setHasReported] = useState(initialReported);
   const [isReporting, setIsReporting] = useState(false);
-  const [justReported, setJustReported] = useState(false);
 
   // Delete state
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -579,7 +590,7 @@ export function PostItem({
   }
 
   return (
-    <article className="py-7">
+    <article id={`post-${post.id}`} className="scroll-mt-20 py-7">
       {/* Meta + actions */}
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-muted">
@@ -606,7 +617,7 @@ export function PostItem({
           )}
         </div>
 
-        {(canEdit || canDelete || canReport) && !confirmingDelete && (
+        {(canEdit || canDelete || canReport || isMember) && !confirmingDelete && (
           <div className="flex shrink-0 items-center gap-3 text-xs">
             {canEdit && (
               <button
@@ -623,10 +634,7 @@ export function PostItem({
               ) : (
                 <button
                   type="button"
-                  onClick={() => {
-                    setJustReported(false);
-                    setIsReporting((prev) => !prev);
-                  }}
+                  onClick={() => setIsReporting((prev) => !prev)}
                   className="text-muted underline-offset-4 transition-colors hover:text-error hover:underline"
                 >
                   {tReport('button')}
@@ -645,11 +653,39 @@ export function PostItem({
                 {tPosts('delete')}
               </button>
             )}
+            {isMember && (
+              <button
+                type="button"
+                onClick={() => onToggleBookmark(post.id)}
+                disabled={bookmarkPending}
+                aria-label={
+                  isBookmarked
+                    ? tBookmarks('removeAria')
+                    : tBookmarks('addAria')
+                }
+                aria-pressed={isBookmarked}
+                title={
+                  isBookmarked
+                    ? tBookmarks('removeAria')
+                    : tBookmarks('addAria')
+                }
+                className={`inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors ${
+                  isBookmarked
+                    ? 'text-error hover:bg-error-soft'
+                    : 'text-muted hover:bg-card hover:text-text'
+                } disabled:opacity-60`}
+              >
+                <Bookmark
+                  className={`h-4 w-4 ${isBookmarked ? 'fill-current' : ''}`}
+                  aria-hidden="true"
+                />
+              </button>
+            )}
           </div>
         )}
       </div>
 
-      {/* Report form & confirmation */}
+      {/* Report form */}
       {canReport && isReporting && !hasReported && (
         <ReportForm
           courseId={courseId}
@@ -658,19 +694,9 @@ export function PostItem({
           onSubmitted={() => {
             setHasReported(true);
             setIsReporting(false);
-            setJustReported(true);
           }}
           onCancel={() => setIsReporting(false)}
         />
-      )}
-
-      {justReported && (
-        <div
-          role="status"
-          className="mt-3 border-l-2 border-accent bg-soft-accent px-3.5 py-2 text-xs text-text"
-        >
-          {tReport('submittedConfirmation')}
-        </div>
       )}
 
       {/* Delete confirmation */}
@@ -784,6 +810,22 @@ export function PostItem({
           })}
         </ul>
       )}
+      {/* Post votes */}
+      <div className="mt-4">
+        <VoteControl
+          courseId={courseId}
+          targetType="post"
+          targetId={post.id}
+          initialScore={post.net_score}
+          initialUserVote={post.user_vote}
+          canVote={isMember && !isAuthor}
+          isOwn={isAuthor}
+          onVoteChange={(netScore, userVote) =>
+            onVoteChange(post.id, netScore, userVote)
+          }
+        />
+      </div>
+
       {/* Comments thread */}
       <CommentSection
         courseId={courseId}

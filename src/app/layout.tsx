@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import { FontProvider } from '@/components/FontProvider';
+import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
 import { SetupBanner } from '@/components/SetupBanner';
 import { ThemeProvider } from '@/components/ThemeProvider';
@@ -51,6 +52,7 @@ export default async function RootLayout({
   let isAuthenticated = false;
   let isAdmin = false;
   let openReportCount = 0;
+  let initialUnreadNotifications = 0;
   let userDisplayName: string | null = null;
   let syncThemeFromServer = false;
   let syncFontFromServer = false;
@@ -66,11 +68,21 @@ export default async function RootLayout({
       const emailFallback = user.email?.split('@')[0] ?? user.email ?? '';
       userDisplayName = emailFallback;
 
-      const { data: profile, error: profileError } = await supabase
-        .from('profiles')
-        .select('display_name, theme, font, role')
-        .eq('id', user.id)
-        .maybeSingle();
+      const [{ data: profile, error: profileError }, { count: unreadCount }] =
+        await Promise.all([
+          supabase
+            .from('profiles')
+            .select('display_name, theme, font, role')
+            .eq('id', user.id)
+            .maybeSingle(),
+          supabase
+            .from('notifications')
+            .select('id', { count: 'exact', head: true })
+            .eq('user_id', user.id)
+            .eq('is_read', false),
+        ]);
+
+      initialUnreadNotifications = unreadCount ?? 0;
 
       if (!profileError && profile) {
         if (profile.display_name && profile.display_name.trim().length > 0) {
@@ -151,12 +163,14 @@ export default async function RootLayout({
                   isAuthenticated={isAuthenticated}
                   isAdmin={isAdmin}
                   openReportCount={openReportCount}
+                  initialUnreadNotifications={initialUnreadNotifications}
                   userDisplayName={userDisplayName}
                 />
                 <main className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-5 py-10 sm:px-8 sm:py-14">
                   {!supabaseReady && <SetupBanner />}
                   {children}
                 </main>
+                <Footer />
               </div>
             </FontProvider>
           </ThemeProvider>

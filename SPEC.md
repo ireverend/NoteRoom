@@ -65,8 +65,8 @@ Deadlines and exam calendar, "Doctor said" section, auto-translate of notes, pas
 3. Posts with photos and PDFs, fixed categories and optional week (done)
 4. Comments (done)
 5. Reports and moderation (done)
-6. Anonymous posting (current)
-7. Privacy and terms pages, account deletion, backups and launch
+6. Anonymous posting (done)
+7. Privacy and terms pages, account deletion, backups and launch (current)
 
 ## Prompt for step 1
 
@@ -87,5 +87,5 @@ Paste this into Antigravity with SPEC.md in the project:
 
 ## Still open
 
-- Text for the terms and privacy pages (to be drafted)
-- Prompt for step 7, written when you get there
+- Review drafted text on /privacy and /terms (replace placeholder name and contact email before launch)
+- Turn on automatic database backups before real users join

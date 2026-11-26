@@ -3,7 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/supabase/server';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
-import type { PostComment } from '@/lib/types';
+import { normalizeVoteValue, type PostComment } from '@/lib/types';
 import { isValidUuid, MAX_COMMENT_BODY_LENGTH } from '@/lib/validation';
 
 const IS_DEV = process.env.NODE_ENV === 'development';
@@ -55,6 +55,8 @@ async function fetchPostComments(
     body: row.body ?? '',
     created_at: row.created_at,
     updated_at: row.updated_at,
+    net_score: typeof row.net_score === 'number' ? row.net_score : 0,
+    user_vote: normalizeVoteValue(row.user_vote),
   }));
 }
 

@@ -11,6 +11,7 @@ import {
 } from '@/app/actions/comments';
 import { AnonymousToggle } from '@/components/AnonymousToggle';
 import { ReportForm } from '@/components/ReportControl';
+import { VoteControl } from '@/components/VoteControl';
 import type { Locale } from '@/i18n/config';
 import type { PostComment } from '@/lib/types';
 import { MAX_COMMENT_BODY_LENGTH } from '@/lib/validation';
@@ -58,9 +59,6 @@ export function CommentSection({
   const [reportingCommentId, setReportingCommentId] = useState<string | null>(
     null
   );
-  const [justReportedCommentId, setJustReportedCommentId] = useState<
-    string | null
-  >(null);
 
   // Composer state
   const [draft, setDraft] = useState('');
@@ -370,7 +368,6 @@ export function CommentSection({
                                     <button
                                       type="button"
                                       onClick={() => {
-                                        setJustReportedCommentId(null);
                                         setReportingCommentId((prev) =>
                                           prev === comment.id
                                             ? null
@@ -412,19 +409,9 @@ export function CommentSection({
                                   : [...prev, comment.id]
                               );
                               setReportingCommentId(null);
-                              setJustReportedCommentId(comment.id);
                             }}
                             onCancel={() => setReportingCommentId(null)}
                           />
-                        )}
-
-                        {justReportedCommentId === comment.id && (
-                          <div
-                            role="status"
-                            className="mt-2.5 border-l-2 border-accent bg-soft-accent px-3 py-2 text-xs text-text"
-                          >
-                            {tReport('submittedConfirmation')}
-                          </div>
                         )}
 
                         {isDeletingThis && (
@@ -468,6 +455,32 @@ export function CommentSection({
                         <p className="mt-1.5 whitespace-pre-wrap break-words text-sm leading-relaxed text-text/90">
                           {comment.body}
                         </p>
+
+                        <div className="mt-2">
+                          <VoteControl
+                            courseId={courseId}
+                            targetType="comment"
+                            targetId={comment.id}
+                            initialScore={comment.net_score}
+                            initialUserVote={comment.user_vote}
+                            canVote={isMember && !isAuthor}
+                            isOwn={isAuthor}
+                            compact
+                            onVoteChange={(netScore, userVote) => {
+                              setComments((prev) =>
+                                prev.map((item) =>
+                                  item.id === comment.id
+                                    ? {
+                                        ...item,
+                                        net_score: netScore,
+                                        user_vote: userVote,
+                                      }
+                                    : item
+                                )
+                              );
+                            }}
+                          />
+                        </div>
                       </>
                     )}
                   </li>

@@ -10,7 +10,13 @@ import { isValidEmailFormat } from '@/lib/validation';
 import { useFont } from '@/components/FontProvider';
 import { useTheme } from '@/components/ThemeProvider';
 
-export function LoginForm() {
+export function LoginForm({
+  accountDeleted = false,
+  passwordReset = false,
+}: {
+  accountDeleted?: boolean;
+  passwordReset?: boolean;
+}) {
   const tAuth = useTranslations('auth');
   const tLogin = useTranslations('auth.login');
   const tErrors = useTranslations('auth.errors');
@@ -57,7 +63,7 @@ export function LoginForm() {
         void setFont(result.font);
       }
 
-      router.push('/');
+      router.push(result.onboardingDone === false ? '/onboarding' : '/');
       router.refresh();
     });
   }
@@ -72,6 +78,24 @@ export function LoginForm() {
           {tLogin('subtitle')}
         </p>
       </div>
+
+      {accountDeleted && !errorKey && (
+        <div
+          role="status"
+          className="mb-6 border-l-2 border-accent bg-soft-accent px-4 py-3 text-sm text-text"
+        >
+          {tLogin('accountDeleted')}
+        </div>
+      )}
+
+      {passwordReset && !accountDeleted && !errorKey && (
+        <div
+          role="status"
+          className="mb-6 border-l-2 border-accent bg-soft-accent px-4 py-3 text-sm text-text"
+        >
+          {tLogin('passwordReset')}
+        </div>
+      )}
 
       {errorKey && (
         <div
@@ -117,12 +141,20 @@ export function LoginForm() {
         </div>
 
         <div className="space-y-1.5">
-          <label
-            htmlFor="login-password"
-            className="block text-sm font-medium text-text"
-          >
-            {tAuth('passwordLabel')}
-          </label>
+          <div className="flex items-center justify-between gap-2">
+            <label
+              htmlFor="login-password"
+              className="block text-sm font-medium text-text"
+            >
+              {tAuth('passwordLabel')}
+            </label>
+            <Link
+              href="/forgot-password"
+              className="text-xs font-medium text-accent underline-offset-4 hover:underline"
+            >
+              {tLogin('forgotPassword')}
+            </Link>
+          </div>
           <div className="relative">
             <input
               id="login-password"

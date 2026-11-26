@@ -4,6 +4,7 @@ import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/server';
 import {
   isValidPostCategory,
+  normalizeVoteValue,
   type PostCategory,
   type PostComment,
   type PostFile,
@@ -62,6 +63,7 @@ export default async function RoomPage({
     { data: postsData },
     { data: commentsData },
     { data: ownReportsData },
+    { data: ownBookmarksData },
   ] = await Promise.all([
     supabase.from('courses').select('id, name').eq('id', id).maybeSingle(),
     supabase.rpc('get_room_member_count', { target_course_id: id }),
@@ -72,6 +74,11 @@ export default async function RoomPage({
       .from('reports')
       .select('target_type, target_id')
       .eq('reporter_id', user.id),
+    // RLS ensures a user can ONLY read their own private bookmarks.
+    supabase
+      .from('bookmarks')
+      .select('post_id')
+      .eq('user_id', user.id),
   ]);
 
   if (courseError || !course) {
@@ -109,6 +116,8 @@ export default async function RoomPage({
         body: row.body ?? '',
         created_at: row.created_at,
         updated_at: row.updated_at,
+        net_score: typeof row.net_score === 'number' ? row.net_score : 0,
+        user_vote: normalizeVoteValue(row.user_vote),
       };
       const list = commentsByPost.get(comment.post_id) ?? [];
       list.push(comment);
@@ -138,6 +147,8 @@ export default async function RoomPage({
       category: categoryValue,
       created_at: row.created_at,
       updated_at: row.updated_at,
+      net_score: typeof row.net_score === 'number' ? row.net_score : 0,
+      user_vote: normalizeVoteValue(row.user_vote),
       files: filesByPost.get(row.id) ?? [],
       comments: commentsByPost.get(row.id) ?? [],
     };
@@ -155,6 +166,14 @@ export default async function RoomPage({
     }
   }
 
+  const postIdSet = new Set(postIds);
+  const bookmarkedPostIds: string[] = [];
+  for (const bookmark of ownBookmarksData ?? []) {
+    if (postIdSet.has(bookmark.post_id)) {
+      bookmarkedPostIds.push(bookmark.post_id);
+    }
+  }
+
   return (
     <RoomFeedView
       courseId={course.id}
@@ -163,6 +182,7 @@ export default async function RoomPage({
       initialPosts={posts}
       reportedPostIds={reportedPostIds}
       reportedCommentIds={reportedCommentIds}
+      initialBookmarkedPostIds={bookmarkedPostIds}
       isMember={isMember}
       isAdmin={isAdmin}
     />

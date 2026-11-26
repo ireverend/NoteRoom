@@ -4,9 +4,9 @@ export type ThemePreference = 'system' | 'light' | 'dark';
 export type UserRole = 'member' | 'admin';
 
 export const FONT_OPTIONS = [
+  'inter',
   'lora',
   'georgia',
-  'inter',
   'open_sans',
   'arial',
 ] as const;
@@ -47,6 +47,102 @@ export const WEEK_ELIGIBLE_CATEGORIES: readonly PostCategory[] = [
   'homework',
   'lab',
 ];
+
+export const VOTE_TARGET_TYPES = ['post', 'comment'] as const;
+export type VoteTargetType = (typeof VOTE_TARGET_TYPES)[number];
+export type VoteValue = -1 | 0 | 1;
+
+export const FEED_SORT_OPTIONS = ['newest', 'top', 'bookmarked'] as const;
+export type FeedSortOption = (typeof FEED_SORT_OPTIONS)[number];
+
+export const NOTIFICATION_TYPES = [
+  'new_post',
+  'new_comment',
+  'report_resolved',
+  'report_dismissed',
+  'content_removed',
+  'course_removed',
+] as const;
+export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
+
+export interface NotificationItem {
+  id: string;
+  type: NotificationType;
+  course_id: string | null;
+  post_id: string | null;
+  comment_id: string | null;
+  is_anonymous_actor: boolean;
+  actor_display_name: string | null;
+  course_name: string;
+  post_title: string;
+  target_type: 'post' | 'comment' | null;
+  is_read: boolean;
+  created_at: string;
+  target_exists: boolean;
+}
+
+export interface NotificationPreferences {
+  notify_new_posts: boolean;
+  notify_comments: boolean;
+  notify_reports: boolean;
+}
+
+export interface ActivityPostItem {
+  id: string;
+  course_id: string;
+  course_name: string;
+  title: string;
+  category: PostCategory;
+  week: number | null;
+  is_anonymous: boolean;
+  net_score: number;
+  created_at: string;
+  can_open: boolean;
+}
+
+export interface ActivityCommentItem {
+  id: string;
+  post_id: string;
+  post_title: string;
+  course_id: string;
+  course_name: string;
+  body: string;
+  is_anonymous: boolean;
+  net_score: number;
+  created_at: string;
+  can_open: boolean;
+}
+
+export interface ActivityVoteItem {
+  id: string;
+  target_type: VoteTargetType;
+  target_id: string;
+  vote_value: -1 | 1;
+  course_id: string | null;
+  course_name: string;
+  post_id: string | null;
+  post_title: string;
+  preview_text: string;
+  voted_at: string;
+  can_open: boolean;
+}
+
+export interface ActivityBookmarkItem {
+  post_id: string;
+  course_id: string;
+  course_name: string;
+  title: string;
+  body: string;
+  category: PostCategory;
+  week: number | null;
+  is_anonymous: boolean;
+  is_own: boolean;
+  author_display_name: string | null;
+  net_score: number;
+  post_created_at: string;
+  bookmarked_at: string;
+  can_open: boolean;
+}
 
 export const REPORT_TARGET_TYPES = ['post', 'comment'] as const;
 export type ReportTargetType = (typeof REPORT_TARGET_TYPES)[number];
@@ -166,6 +262,8 @@ export interface PostComment {
   body: string;
   created_at: string;
   updated_at: string;
+  net_score: number;
+  user_vote: VoteValue;
 }
 
 export interface RoomPost {
@@ -181,6 +279,8 @@ export interface RoomPost {
   category: PostCategory;
   created_at: string;
   updated_at: string;
+  net_score: number;
+  user_vote: VoteValue;
   files: PostFile[];
   comments: PostComment[];
 }
@@ -228,6 +328,19 @@ export function isValidPostCategory(
 
 export function categorySupportsWeek(category: PostCategory): boolean {
   return WEEK_ELIGIBLE_CATEGORIES.includes(category);
+}
+
+export function isValidVoteTargetType(
+  value: string | undefined | null
+): value is VoteTargetType {
+  return value === 'post' || value === 'comment';
+}
+
+export function normalizeVoteValue(value: unknown): VoteValue {
+  const num = Number(value);
+  if (num === 1) return 1;
+  if (num === -1) return -1;
+  return 0;
 }
 
 export function isValidReportTargetType(

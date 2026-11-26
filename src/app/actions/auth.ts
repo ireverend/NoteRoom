@@ -11,13 +11,10 @@ import {
   normalizeEmail,
 } from '@/lib/validation';
 import {
-  DEFAULT_LOCALE,
   isValidLocale,
   LOCALE_COOKIE_NAME,
-  type Locale,
 } from '@/i18n/config';
 import {
-  DEFAULT_FONT,
   FONT_COOKIE_NAME,
   isValidFont,
   isValidTheme,
@@ -32,6 +29,7 @@ export type AuthErrorKey =
   | 'emailNotAllowed'
   | 'passwordTooShort'
   | 'passwordsDoNotMatch'
+  | 'termsRequired'
   | 'invalidCredentials'
   | 'emailNotConfirmed'
   | 'invalidOtp'
@@ -52,6 +50,7 @@ export interface VerifyResult {
   ok: boolean;
   theme?: ThemePreference;
   font?: FontPreference;
+  onboardingDone?: boolean;
   errorKey?: AuthErrorKey;
   debugMessage?: string;
 }
@@ -66,7 +65,20 @@ export interface LogInResult {
   ok: boolean;
   theme?: ThemePreference;
   font?: FontPreference;
+  onboardingDone?: boolean;
   unconfirmedEmail?: string;
+  errorKey?: AuthErrorKey;
+  debugMessage?: string;
+}
+
+export interface PasswordResetRequestResult {
+  ok: boolean;
+  email?: string;
+  errorKey?: AuthErrorKey;
+}
+
+export interface PasswordResetCompleteResult {
+  ok: boolean;
   errorKey?: AuthErrorKey;
   debugMessage?: string;
 }
@@ -154,6 +166,7 @@ function mapSupabaseAuthError(message: string, code?: string): AuthErrorKey {
 async function syncCookiesFromProfile(): Promise<{
   theme?: ThemePreference;
   font?: FontPreference;
+  onboardingDone?: boolean;
 }> {
   const supabase = await createClient();
   const {
@@ -164,7 +177,7 @@ async function syncCookiesFromProfile(): Promise<{
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('preferred_language, theme, font')
+    .select('preferred_language, theme, font, onboarding_done')
     .eq('id', user.id)
     .maybeSingle();
 
@@ -200,7 +213,12 @@ async function syncCookiesFromProfile(): Promise<{
     font = profile.font;
   }
 
-  return { theme, font };
+  const onboardingDone =
+    typeof profile.onboarding_done === 'boolean'
+      ? profile.onboarding_done
+      : true;
+
+  return { theme, font, onboardingDone };
 }
 
 export async function signUpAction(input: {
@@ -208,6 +226,7 @@ export async function signUpAction(input: {
   password: string;
   confirmPassword: string;
   displayName: string;
+  acceptedTerms: boolean;
 }): Promise<SignUpResult> {
   if (!isSupabaseConfigured()) {
     return { ok: false, errorKey: 'supabaseNotConfigured' };
@@ -228,23 +247,14 @@ export async function signUpAction(input: {
     return { ok: false, errorKey: 'passwordsDoNotMatch' };
   }
 
-  const cookieStore = await cookies();
-  const localeCookie = cookieStore.get(LOCALE_COOKIE_NAME)?.value;
-  const preferredLanguage: Locale = isValidLocale(localeCookie)
-    ? localeCookie
-    : DEFAULT_LOCALE;
+  if (!input.acceptedTerms) {
+    return { ok: false, errorKey: 'termsRequired' };
+  }
 
-  const themeCookie = cookieStore.get(THEME_COOKIE_NAME)?.value;
-  const preferredTheme: ThemePreference = isValidTheme(themeCookie)
-    ? themeCookie
-    : 'system';
+  const acceptedTermsAt = new Date().toISOString();
 
-  const fontCookie = cookieStore.get(FONT_COOKIE_NAME)?.value;
-  const preferredFont: FontPreference = isValidFont(fontCookie)
-    ? fontCookie
-    : DEFAULT_FONT;
-
-  // The database trigger on auth.users enforces @stu.aydin.edu.tr OR public.allowed_signup_emails.
+  // The database trigger on auth.users enforces @stu.aydin.edu.tr OR public.allowed_signup_emails
+  // and applies the DB defaults for new profiles ('en', 'inter', 'system', onboarding_done = false).
   // The app never reads allowed_signup_emails directly.
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
@@ -253,9 +263,7 @@ export async function signUpAction(input: {
     options: {
       data: {
         display_name: displayName,
-        preferred_language: preferredLanguage,
-        theme: preferredTheme,
-        font: preferredFont,
+        accepted_terms_at: acceptedTermsAt,
       },
     },
   });
@@ -323,8 +331,8 @@ export async function verifyCodeAction(input: {
     };
   }
 
-  const { theme, font } = await syncCookiesFromProfile();
-  return { ok: true, theme, font };
+  const { theme, font, onboardingDone } = await syncCookiesFromProfile();
+  return { ok: true, theme, font, onboardingDone };
 }
 
 export async function resendCodeAction(emailInput: string): Promise<ResendResult> {
@@ -406,8 +414,143 @@ export async function logInAction(input: {
     };
   }
 
-  const { theme, font } = await syncCookiesFromProfile();
-  return { ok: true, theme, font };
+  const { theme, font, onboardingDone } = await syncCookiesFromProfile();
+  return { ok: true, theme, font, onboardingDone };
+}
+
+export async function requestPasswordResetAction(
+  emailInput: string
+): Promise<PasswordResetRequestResult> {
+  if (!isSupabaseConfigured()) {
+    return { ok: false, errorKey: 'supabaseNotConfigured' };
+  }
+
+  const email = normalizeEmail(emailInput);
+  if (!isValidEmailFormat(email)) {
+    return { ok: false, errorKey: 'invalidEmail' };
+  }
+
+  const supabase = await createClient();
+
+  // Rate-limit reset requests per email regardless of whether an account exists
+  const { data: allowed, error: rateError } = await supabase.rpc(
+    'check_password_reset_rate_limit',
+    {
+      target_email: email,
+      target_event_type: 'request',
+    }
+  );
+
+  if (rateError) {
+    console.error('[NoteRoom auth:resetRateLimit]', rateError);
+  } else if (allowed === false) {
+    return { ok: false, errorKey: 'rateLimited' };
+  }
+
+  const { error } = await supabase.auth.resetPasswordForEmail(email);
+  if (error) {
+    console.error('[NoteRoom auth:resetRequest]', {
+      status: error.status,
+      code: error.code,
+      message: error.message,
+    });
+    const mapped = mapSupabaseAuthError(error.message, error.code);
+    if (mapped === 'rateLimited') {
+      return { ok: false, errorKey: 'rateLimited' };
+    }
+    // Never reveal whether an email has an account — return the same neutral success.
+  }
+
+  return { ok: true, email };
+}
+
+export async function completePasswordResetAction(input: {
+  email: string;
+  code: string;
+  newPassword: string;
+  confirmPassword: string;
+}): Promise<PasswordResetCompleteResult> {
+  if (!isSupabaseConfigured()) {
+    return { ok: false, errorKey: 'supabaseNotConfigured' };
+  }
+
+  const email = normalizeEmail(input.email);
+  const code = input.code.trim();
+
+  if (!isValidEmailFormat(email)) {
+    return { ok: false, errorKey: 'invalidEmail' };
+  }
+
+  if (!isValidOtpCode(code)) {
+    return { ok: false, errorKey: 'otpMustBeSixDigits' };
+  }
+
+  if (input.newPassword.length < MIN_PASSWORD_LENGTH) {
+    return { ok: false, errorKey: 'passwordTooShort' };
+  }
+
+  if (input.newPassword !== input.confirmPassword) {
+    return { ok: false, errorKey: 'passwordsDoNotMatch' };
+  }
+
+  const supabase = await createClient();
+
+  // Rate-limit OTP verification attempts per email regardless of account existence
+  const { data: allowed, error: rateError } = await supabase.rpc(
+    'check_password_reset_rate_limit',
+    {
+      target_email: email,
+      target_event_type: 'verify',
+    }
+  );
+
+  if (rateError) {
+    console.error('[NoteRoom auth:resetVerifyRateLimit]', rateError);
+  } else if (allowed === false) {
+    return { ok: false, errorKey: 'rateLimited' };
+  }
+
+  const { error: verifyError } = await supabase.auth.verifyOtp({
+    email,
+    token: code,
+    type: 'recovery',
+  });
+
+  if (verifyError) {
+    console.error('[NoteRoom auth:resetVerifyOtp]', {
+      status: verifyError.status,
+      code: verifyError.code,
+      message: verifyError.message,
+    });
+    const mapped = mapSupabaseAuthError(verifyError.message, verifyError.code);
+    return {
+      ok: false,
+      errorKey: mapped === 'rateLimited' ? 'rateLimited' : 'invalidOtp',
+      debugMessage: formatDebugError(verifyError),
+    };
+  }
+
+  const { error: updateError } = await supabase.auth.updateUser({
+    password: input.newPassword,
+  });
+
+  if (updateError) {
+    console.error('[NoteRoom auth:resetUpdatePassword]', {
+      status: updateError.status,
+      code: updateError.code,
+      message: updateError.message,
+    });
+    await supabase.auth.signOut();
+    return {
+      ok: false,
+      errorKey: 'generic',
+      debugMessage: formatDebugError(updateError),
+    };
+  }
+
+  // Clear the temporary recovery session so the user logs in cleanly with their new password
+  await supabase.auth.signOut();
+  return { ok: true };
 }
 
 export async function logOutAction() {

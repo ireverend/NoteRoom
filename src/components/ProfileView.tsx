@@ -2,8 +2,16 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, useTransition } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { Eye, EyeOff } from 'lucide-react';
+import {
+  changePasswordAction,
+  deleteAccountAction,
+  type ChangePasswordErrorKey,
+  type DeleteAccountErrorKey,
+} from '@/app/actions/account';
+import { updateNotificationPreferencesAction } from '@/app/actions/notifications';
 import {
   setLanguageAction,
   updateProfileAction,
@@ -12,15 +20,17 @@ import { useFont } from '@/components/FontProvider';
 import { useTheme } from '@/components/ThemeProvider';
 import type { Locale } from '@/i18n/config';
 import { FONT_STACKS } from '@/lib/fonts';
+import { MIN_PASSWORD_LENGTH } from '@/lib/validation';
 import {
   FONT_OPTIONS,
   STUDY_YEAR_OPTIONS,
   type FontPreference,
+  type NotificationPreferences,
   type ThemePreference,
   type UserRole,
 } from '@/lib/types';
 
-type ProfileSection = 'profile' | 'preferences';
+export type ProfileSection = 'profile' | 'preferences' | 'password' | 'privacy';
 
 export function ProfileView({
   email,
@@ -28,23 +38,38 @@ export function ProfileView({
   initialDisplayName,
   initialDepartment,
   initialStudyYear,
+  initialSection = 'profile',
+  initialNotificationPrefs = {
+    notify_new_posts: true,
+    notify_comments: true,
+    notify_reports: true,
+  },
 }: {
   email: string;
   role: UserRole;
   initialDisplayName: string;
   initialDepartment: string;
   initialStudyYear: string;
+  initialSection?: ProfileSection;
+  initialNotificationPrefs?: NotificationPreferences;
 }) {
   const tProfile = useTranslations('profile');
   const tDetails = useTranslations('profile.details');
   const tPrefs = useTranslations('profile.preferences');
+  const tPassword = useTranslations('profile.password');
+  const tPrivacy = useTranslations('profile.privacy');
   const tCommon = useTranslations('common');
   const locale = useLocale() as Locale;
   const router = useRouter();
   const { theme, setTheme } = useTheme();
   const { font, setFont } = useFont();
 
-  const [activeSection, setActiveSection] = useState<ProfileSection>('profile');
+  const [activeSection, setActiveSection] =
+    useState<ProfileSection>(initialSection);
+
+  useEffect(() => {
+    setActiveSection(initialSection);
+  }, [initialSection]);
 
   const [displayName, setDisplayName] = useState(initialDisplayName);
   const [department, setDepartment] = useState(initialDepartment);
@@ -60,9 +85,35 @@ export function ProfileView({
   );
   const [profileDebugError, setProfileDebugError] = useState<string | null>(null);
   const [prefError, setPrefError] = useState<string | null>(null);
+  const [notifPrefs, setNotifPrefs] = useState<NotificationPreferences>(
+    initialNotificationPrefs
+  );
+  const [isSavingNotifPrefs, setIsSavingNotifPrefs] = useState(false);
+
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const [showChangePasswords, setShowChangePasswords] = useState(false);
+  const [passwordStatus, setPasswordStatus] = useState<'idle' | 'saved'>('idle');
+  const [passwordErrorKey, setPasswordErrorKey] =
+    useState<ChangePasswordErrorKey | null>(null);
+  const [passwordDebugError, setPasswordDebugError] = useState<string | null>(
+    null
+  );
+
+  const [showDeleteForm, setShowDeleteForm] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [deletePassword, setDeletePassword] = useState('');
+  const [showDeletePassword, setShowDeletePassword] = useState(false);
+  const [adminAcknowledged, setAdminAcknowledged] = useState(false);
+  const [deleteErrorKey, setDeleteErrorKey] =
+    useState<DeleteAccountErrorKey | null>(null);
+  const [deleteDebugError, setDeleteDebugError] = useState<string | null>(null);
 
   const [isSavingProfile, startProfileTransition] = useTransition();
   const [isChangingLang, startLangTransition] = useTransition();
+  const [isChangingPassword, startPasswordTransition] = useTransition();
+  const [isDeletingAccount, startDeleteTransition] = useTransition();
 
   const hasProfileChanges =
     displayName.trim() !== savedValues.displayName ||
@@ -128,9 +179,120 @@ export function ProfileView({
     }
   }
 
+  async function handleNotificationPrefToggle(
+    key: keyof NotificationPreferences
+  ) {
+    if (isSavingNotifPrefs) return;
+    setPrefError(null);
+    const prev = notifPrefs;
+    const next: NotificationPreferences = {
+      ...prev,
+      [key]: !prev[key],
+    };
+    setNotifPrefs(next);
+    setIsSavingNotifPrefs(true);
+    const result = await updateNotificationPreferencesAction(next);
+    setIsSavingNotifPrefs(false);
+    if (!result.ok) {
+      setNotifPrefs(prev);
+      setPrefError(tPrefs('saveError'));
+    }
+  }
+
+  function handleChangePassword(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setPasswordStatus('idle');
+    setPasswordErrorKey(null);
+    setPasswordDebugError(null);
+
+    if (!currentPassword) {
+      setPasswordErrorKey('currentPasswordRequired');
+      return;
+    }
+
+    if (newPassword.length < MIN_PASSWORD_LENGTH) {
+      setPasswordErrorKey('passwordTooShort');
+      return;
+    }
+
+    if (newPassword !== confirmNewPassword) {
+      setPasswordErrorKey('passwordsDoNotMatch');
+      return;
+    }
+
+    if (newPassword === currentPassword) {
+      setPasswordErrorKey('samePassword');
+      return;
+    }
+
+    startPasswordTransition(async () => {
+      const result = await changePasswordAction({
+        currentPassword,
+        newPassword,
+        confirmPassword: confirmNewPassword,
+      });
+
+      if (!result.ok) {
+        setPasswordErrorKey(result.errorKey ?? 'updateFailed');
+        setPasswordDebugError(result.debugMessage ?? null);
+        return;
+      }
+
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmNewPassword('');
+      setPasswordStatus('saved');
+    });
+  }
+
+  function handleDeleteAccount(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setDeleteErrorKey(null);
+    setDeleteDebugError(null);
+
+    if (role === 'admin' && !adminAcknowledged) {
+      setDeleteErrorKey('adminAckRequired');
+      return;
+    }
+
+    if (deleteConfirmText.trim() !== 'DELETE') {
+      setDeleteErrorKey('confirmRequired');
+      return;
+    }
+
+    if (!deletePassword) {
+      setDeleteErrorKey('passwordRequired');
+      return;
+    }
+
+    startDeleteTransition(async () => {
+      const result = await deleteAccountAction({
+        confirmText: deleteConfirmText,
+        password: deletePassword,
+        adminAcknowledged,
+      });
+
+      if (result && !result.ok) {
+        setDeleteErrorKey(result.errorKey ?? 'deleteFailed');
+        setDeleteDebugError(result.debugMessage ?? null);
+      }
+    });
+  }
+
   const sections: { id: ProfileSection; label: string }[] = [
     { id: 'profile', label: tProfile('tabs.profile') },
     { id: 'preferences', label: tProfile('tabs.preferences') },
+    { id: 'password', label: tProfile('tabs.password') },
+    { id: 'privacy', label: tProfile('tabs.privacy') },
+  ];
+
+  const deleteItems = [
+    tPrivacy('deleteItems.account'),
+    tPrivacy('deleteItems.profile'),
+    tPrivacy('deleteItems.memberships'),
+    tPrivacy('deleteItems.postsAndComments'),
+    tPrivacy('deleteItems.files'),
+    tPrivacy('deleteItems.reports'),
   ];
 
   const themeChoices: { value: ThemePreference; label: string }[] = [
@@ -161,7 +323,7 @@ export function ProfileView({
       {/* Mobile horizontal tabs */}
       <nav
         aria-label={tProfile('navAria')}
-        className="mb-8 flex gap-6 border-b border-border md:hidden"
+        className="mb-8 flex gap-5 overflow-x-auto border-b border-border md:hidden"
       >
         {sections.map((section) => {
           const active = activeSection === section.id;
@@ -171,7 +333,7 @@ export function ProfileView({
               type="button"
               onClick={() => setActiveSection(section.id)}
               aria-current={active ? 'page' : undefined}
-              className={`-mb-px min-h-11 border-b-2 pb-2 text-sm transition-colors ${
+              className={`-mb-px min-h-11 shrink-0 whitespace-nowrap border-b-2 pb-2 text-sm transition-colors ${
                 active
                   ? 'border-accent font-semibold text-accent'
                   : 'border-transparent text-muted hover:text-text'
@@ -335,7 +497,7 @@ export function ProfileView({
                 </div>
               </form>
             </section>
-          ) : (
+          ) : activeSection === 'preferences' ? (
             <section className="space-y-8">
               <div>
                 <h2 className="text-xl font-semibold text-text">
@@ -461,7 +623,7 @@ export function ProfileView({
                             >
                               {tPrefs(`fonts.${option}`)}
                             </span>
-                            {option === 'lora' && (
+                            {option === 'inter' && (
                               <span className="text-xs text-muted">
                                 ({tPrefs('defaultBadge')})
                               </span>
@@ -484,6 +646,438 @@ export function ProfileView({
                     );
                   })}
                 </div>
+              </div>
+
+              {/* Notifications */}
+              <div className="border-t border-border pt-6">
+                <h3 className="text-sm font-semibold text-text">
+                  {tPrefs('notifications.heading')}
+                </h3>
+                <p className="mt-1 text-xs text-muted">
+                  {tPrefs('notifications.description')}
+                </p>
+
+                <div className="mt-4 divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
+                  {(
+                    [
+                      {
+                        key: 'notify_new_posts',
+                        label: tPrefs('notifications.newPostsLabel'),
+                        hint: tPrefs('notifications.newPostsHint'),
+                      },
+                      {
+                        key: 'notify_comments',
+                        label: tPrefs('notifications.commentsLabel'),
+                        hint: tPrefs('notifications.commentsHint'),
+                      },
+                      {
+                        key: 'notify_reports',
+                        label: tPrefs('notifications.reportsLabel'),
+                        hint: tPrefs('notifications.reportsHint'),
+                      },
+                    ] as const
+                  ).map((item) => {
+                    const checked = notifPrefs[item.key];
+                    return (
+                      <div
+                        key={item.key}
+                        className="flex items-center justify-between gap-4 px-4 py-3.5"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-text">
+                            {item.label}
+                          </p>
+                          <p className="mt-0.5 text-xs text-muted">
+                            {item.hint}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={checked}
+                          aria-label={item.label}
+                          disabled={isSavingNotifPrefs}
+                          onClick={() =>
+                            void handleNotificationPrefToggle(item.key)
+                          }
+                          className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors ${
+                            checked
+                              ? 'border-accent bg-accent'
+                              : 'border-border bg-bg'
+                          } disabled:opacity-60`}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={`inline-block h-4 w-4 rounded-full transition-transform ${
+                              checked
+                                ? 'translate-x-5 bg-on-accent'
+                                : 'translate-x-1 bg-muted'
+                            }`}
+                          />
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <p className="mt-2.5 text-xs text-muted">
+                  {tPrefs('notifications.alwaysOnNote')}
+                </p>
+              </div>
+            </section>
+          ) : activeSection === 'password' ? (
+            <section className="space-y-8">
+              <div>
+                <h2 className="text-xl font-semibold text-text">
+                  {tPassword('heading')}
+                </h2>
+                <p className="mt-1 text-sm text-muted">
+                  {tPassword('description')}
+                </p>
+              </div>
+
+              {passwordErrorKey && (
+                <div
+                  role="alert"
+                  className="space-y-1 border-l-2 border-error bg-error-soft px-4 py-3 text-sm text-error"
+                >
+                  <p>{tPassword(`errors.${passwordErrorKey}`)}</p>
+                  {passwordDebugError && (
+                    <p className="font-mono text-xs opacity-80">
+                      {passwordDebugError}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {passwordStatus === 'saved' && (
+                <div
+                  role="status"
+                  className="border-l-2 border-accent bg-soft-accent px-4 py-3 text-sm text-text"
+                >
+                  {tPassword('savedMessage')}
+                </div>
+              )}
+
+              <form
+                onSubmit={handleChangePassword}
+                className="space-y-5 border-t border-border pt-6"
+                noValidate
+              >
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="profile-current-password"
+                    className="block text-sm font-medium text-text"
+                  >
+                    {tPassword('currentLabel')}
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="profile-current-password"
+                      type={showChangePasswords ? 'text' : 'password'}
+                      autoComplete="current-password"
+                      required
+                      value={currentPassword}
+                      onChange={(e) => {
+                        setCurrentPassword(e.target.value);
+                        if (passwordStatus !== 'idle') setPasswordStatus('idle');
+                      }}
+                      placeholder={tPassword('currentPlaceholder')}
+                      className="block min-h-11 w-full rounded-md border border-border bg-card py-2.5 pl-3.5 pr-11 text-base text-text placeholder:text-muted/70 focus:border-accent focus:outline-none sm:text-sm"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowChangePasswords((prev) => !prev)}
+                      aria-label={
+                        showChangePasswords
+                          ? tCommon('hidePassword')
+                          : tCommon('showPassword')
+                      }
+                      className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted transition-colors hover:text-text"
+                    >
+                      {showChangePasswords ? (
+                        <EyeOff className="h-4 w-4" aria-hidden="true" />
+                      ) : (
+                        <Eye className="h-4 w-4" aria-hidden="true" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="profile-new-password"
+                    className="block text-sm font-medium text-text"
+                  >
+                    {tPassword('newLabel')}
+                  </label>
+                  <input
+                    id="profile-new-password"
+                    type={showChangePasswords ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    required
+                    minLength={MIN_PASSWORD_LENGTH}
+                    value={newPassword}
+                    onChange={(e) => {
+                      setNewPassword(e.target.value);
+                      if (passwordStatus !== 'idle') setPasswordStatus('idle');
+                    }}
+                    placeholder={tPassword('newPlaceholder')}
+                    className="block min-h-11 w-full rounded-md border border-border bg-card px-3.5 py-2.5 text-base text-text placeholder:text-muted/70 focus:border-accent focus:outline-none sm:text-sm"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="profile-confirm-new-password"
+                    className="block text-sm font-medium text-text"
+                  >
+                    {tPassword('confirmLabel')}
+                  </label>
+                  <input
+                    id="profile-confirm-new-password"
+                    type={showChangePasswords ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    required
+                    minLength={MIN_PASSWORD_LENGTH}
+                    value={confirmNewPassword}
+                    onChange={(e) => {
+                      setConfirmNewPassword(e.target.value);
+                      if (passwordStatus !== 'idle') setPasswordStatus('idle');
+                    }}
+                    placeholder={tPassword('confirmPlaceholder')}
+                    className="block min-h-11 w-full rounded-md border border-border bg-card px-3.5 py-2.5 text-base text-text placeholder:text-muted/70 focus:border-accent focus:outline-none sm:text-sm"
+                  />
+                </div>
+
+                <div className="pt-2">
+                  <button
+                    type="submit"
+                    disabled={
+                      isChangingPassword ||
+                      !currentPassword ||
+                      !newPassword ||
+                      !confirmNewPassword
+                    }
+                    className="min-h-11 rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {isChangingPassword
+                      ? tPassword('submitting')
+                      : tPassword('submit')}
+                  </button>
+                </div>
+              </form>
+            </section>
+          ) : (
+            <section className="space-y-8">
+              <div>
+                <h2 className="text-xl font-semibold text-text">
+                  {tPrivacy('heading')}
+                </h2>
+                <p className="mt-1 text-sm text-muted">
+                  {tPrivacy('description')}
+                </p>
+              </div>
+
+              <div className="border-t border-border pt-6 text-sm text-muted">
+                <p>{tPrivacy('legalLinksIntro')}</p>
+                <div className="mt-3 flex flex-wrap gap-5">
+                  <Link
+                    href="/privacy"
+                    className="font-semibold text-accent underline-offset-4 hover:underline"
+                  >
+                    {tPrivacy('privacyPolicy')}
+                  </Link>
+                  <Link
+                    href="/terms"
+                    className="font-semibold text-accent underline-offset-4 hover:underline"
+                  >
+                    {tPrivacy('termsOfUse')}
+                  </Link>
+                </div>
+              </div>
+
+              <div className="space-y-5 border-t border-border pt-6">
+                <div>
+                  <h3 className="text-base font-semibold text-error">
+                    {tPrivacy('deleteHeading')}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted">
+                    {tPrivacy('deleteIntro')}
+                  </p>
+                </div>
+
+                <div className="rounded-lg border border-border bg-card p-4 text-sm">
+                  <p className="font-medium text-text">
+                    {tPrivacy('deleteListHeading')}
+                  </p>
+                  <ul className="mt-2 list-disc space-y-1 pl-5 text-muted">
+                    {deleteItems.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                {role === 'admin' && (
+                  <div
+                    role="alert"
+                    className="space-y-1.5 border-l-2 border-error bg-error-soft px-4 py-3 text-sm text-error"
+                  >
+                    <p className="font-semibold">
+                      {tPrivacy('adminWarningTitle')}
+                    </p>
+                    <p className="leading-relaxed">
+                      {tPrivacy('adminWarningBody')}
+                    </p>
+                  </div>
+                )}
+
+                {!showDeleteForm ? (
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowDeleteForm(true);
+                        setDeleteErrorKey(null);
+                        setDeleteDebugError(null);
+                      }}
+                      className="min-h-11 rounded-md border border-error bg-card px-4 py-2.5 text-sm font-semibold text-error transition-colors hover:bg-error-soft"
+                    >
+                      {tPrivacy('deleteButton')}
+                    </button>
+                  </div>
+                ) : (
+                  <form
+                    onSubmit={handleDeleteAccount}
+                    className="space-y-5 rounded-lg border border-error/40 bg-card p-5"
+                    noValidate
+                  >
+                    {deleteErrorKey && (
+                      <div
+                        role="alert"
+                        className="space-y-1 border-l-2 border-error bg-error-soft px-4 py-3 text-sm text-error"
+                      >
+                        <p>{tPrivacy(`errors.${deleteErrorKey}`)}</p>
+                        {deleteDebugError && (
+                          <p className="font-mono text-xs opacity-80">
+                            {deleteDebugError}
+                          </p>
+                        )}
+                      </div>
+                    )}
+
+                    {role === 'admin' && (
+                      <label
+                        htmlFor="delete-admin-ack"
+                        className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-error"
+                      >
+                        <input
+                          id="delete-admin-ack"
+                          type="checkbox"
+                          checked={adminAcknowledged}
+                          onChange={(e) => {
+                            setAdminAcknowledged(e.target.checked);
+                            if (deleteErrorKey === 'adminAckRequired' && e.target.checked) {
+                              setDeleteErrorKey(null);
+                            }
+                          }}
+                          className="mt-1 h-4 w-4 shrink-0 rounded-xs border-error accent-error"
+                        />
+                        <span>{tPrivacy('adminAcknowledgeLabel')}</span>
+                      </label>
+                    )}
+
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="delete-confirm-text"
+                        className="block text-sm font-medium text-text"
+                      >
+                        {tPrivacy('confirmLabel')}
+                      </label>
+                      <input
+                        id="delete-confirm-text"
+                        type="text"
+                        autoComplete="off"
+                        spellCheck={false}
+                        value={deleteConfirmText}
+                        onChange={(e) => setDeleteConfirmText(e.target.value)}
+                        placeholder={tPrivacy('confirmPlaceholder')}
+                        className="block min-h-11 w-full rounded-md border border-border bg-bg px-3.5 py-2.5 text-base text-text placeholder:text-muted/70 focus:border-error focus:outline-none sm:text-sm"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="delete-password"
+                        className="block text-sm font-medium text-text"
+                      >
+                        {tPrivacy('passwordLabel')}
+                      </label>
+                      <div className="relative">
+                        <input
+                          id="delete-password"
+                          type={showDeletePassword ? 'text' : 'password'}
+                          autoComplete="current-password"
+                          value={deletePassword}
+                          onChange={(e) => setDeletePassword(e.target.value)}
+                          placeholder={tPrivacy('passwordPlaceholder')}
+                          className="block min-h-11 w-full rounded-md border border-border bg-bg py-2.5 pl-3.5 pr-11 text-base text-text placeholder:text-muted/70 focus:border-error focus:outline-none sm:text-sm"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setShowDeletePassword((prev) => !prev)
+                          }
+                          aria-label={
+                            showDeletePassword
+                              ? tCommon('hidePassword')
+                              : tCommon('showPassword')
+                          }
+                          className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted transition-colors hover:text-text"
+                        >
+                          {showDeletePassword ? (
+                            <EyeOff className="h-4 w-4" aria-hidden="true" />
+                          ) : (
+                            <Eye className="h-4 w-4" aria-hidden="true" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-3 pt-1">
+                      <button
+                        type="submit"
+                        disabled={
+                          isDeletingAccount ||
+                          deleteConfirmText.trim() !== 'DELETE' ||
+                          !deletePassword ||
+                          (role === 'admin' && !adminAcknowledged)
+                        }
+                        className="min-h-11 rounded-md bg-error px-5 py-2.5 text-sm font-semibold text-on-accent transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {isDeletingAccount
+                          ? tPrivacy('deleting')
+                          : tPrivacy('confirmSubmit')}
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={isDeletingAccount}
+                        onClick={() => {
+                          setShowDeleteForm(false);
+                          setDeleteConfirmText('');
+                          setDeletePassword('');
+                          setAdminAcknowledged(false);
+                          setDeleteErrorKey(null);
+                          setDeleteDebugError(null);
+                        }}
+                        className="min-h-11 rounded-md border border-border bg-bg px-4 py-2.5 text-sm font-medium text-muted transition-colors hover:text-text disabled:opacity-50"
+                      >
+                        {tPrivacy('cancelDelete')}
+                      </button>
+                    </div>
+                  </form>
+                )}
               </div>
             </section>
           )}
