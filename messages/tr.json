@@ -32,11 +32,86 @@
     "menu": {
       "profile": "Profil",
       "preferences": "Tercihler",
+      "activity": "Etkinliğin",
       "changePassword": "Şifre değiştir",
       "feedback": "Geri bildirim",
-      "feedbackSoon": "Yakında",
       "privacy": "Gizlilik",
       "terms": "Koşullar"
+    }
+  },
+  "feedback": {
+    "title": "Geri bildirim gönder",
+    "subtitle": "NoteRoom'u geliştirmemize yardımcı olacak bir hata, fikir veya öneri paylaşın.",
+    "ratingLabel": "Puan",
+    "ratingValue": "{value} / 5",
+    "ratingUnselected": "Bir puan seçin",
+    "starAria": "5 üzerinden {value} yıldız ver",
+    "messageLabel": "Geri bildiriminiz",
+    "messagePlaceholder": "Neler iyi çalışıyor veya neleri geliştirmeliyiz?",
+    "displayNameNotice": "Görünen adınız geri bildiriminizle birlikte gönderilir.",
+    "send": "Gönder",
+    "sending": "Gönderiliyor...",
+    "sentConfirmation": "Geri bildiriminiz gönderildi. Teşekkürler.",
+    "errors": {
+      "ratingRequired": "Lütfen yıldız puanı seçin.",
+      "messageRequired": "Göndermeden önce geri bildiriminizi yazın.",
+      "messageTooLong": "Geri bildirim en fazla 2.000 karakter olabilir.",
+      "rateLimited": "Saatte en fazla 5 geri bildirim gönderebilirsiniz. Lütfen daha sonra tekrar deneyin.",
+      "submitFailed": "Geri bildirim gönderilemedi. Lütfen tekrar deneyin."
+    }
+  },
+  "notifications": {
+    "title": "Bildirimler",
+    "pageSubtitle": "Son 60 gündeki oda güncellemeleri ve moderasyon bildirimleri.",
+    "bellAria": "Bildirimleri aç",
+    "panelAria": "Son bildirimler",
+    "unreadBadgeAria": "{count} okunmamış bildirim",
+    "markAllRead": "Tümünü okundu işaretle",
+    "viewAll": "Tüm bildirimleri gör",
+    "managePreferences": "Bildirim ayarları",
+    "loading": "Bildirimler yükleniyor...",
+    "empty": "Henüz bildirim yok.",
+    "unavailable": "Artık mevcut değil",
+    "deleteAria": "Bildirimi sil",
+    "targetTypes": {
+      "post": "paylaşım",
+      "comment": "yorum"
+    },
+    "messages": {
+      "newPost": "{actor}, {course} odasında yeni paylaşım yaptı: {title}",
+      "newPostAnonymous": "{course} odasında yeni bir anonim paylaşım: {title}",
+      "newComment": "{actor}, \"{title}\" paylaşımına yorum yaptı",
+      "newCommentAnonymous": "Birisi \"{title}\" paylaşımına yorum yaptı",
+      "reportResolved": "Bir {target} hakkındaki bildiriminiz çözüldü.",
+      "reportDismissed": "Bir {target} hakkındaki bildiriminiz reddedildi.",
+      "contentRemoved": "{course} odasındaki {target} içeriğiniz yönetici tarafından kaldırıldı.",
+      "courseRemoved": "Yönetici tarafından {course} dersinden çıkarıldınız."
+    }
+  },
+  "activity": {
+    "title": "Etkinliğin",
+    "subtitle": "Kendi paylaşımlarınız, yorumlarınız, oylarınız ve yer imleriniz — yalnızca siz görebilirsiniz.",
+    "backToRooms": "Odalarıma dön",
+    "tabsAria": "Etkinlik bölümleri",
+    "tabs": {
+      "posts": "Paylaşımlarım",
+      "comments": "Yorumlarım",
+      "votes": "Oylarım",
+      "bookmarks": "Yer imleri"
+    },
+    "anonymousTag": "(anonim)",
+    "scoreLabel": "Puan: {score}",
+    "upvoted": "Artı oy",
+    "downvoted": "Eksi oy",
+    "itemTypes": {
+      "post": "Paylaşım",
+      "comment": "Yorum"
+    },
+    "empty": {
+      "posts": "Henüz bir paylaşım yapmadınız.",
+      "comments": "Henüz bir yorum yazmadınız.",
+      "votes": "Henüz hiçbir paylaşım veya yoruma oy vermediniz.",
+      "bookmarks": "Henüz hiçbir paylaşımı yer imlerine eklemediniz."
     }
   },
   "footer": {
@@ -543,7 +618,18 @@
         "arial": "Arial"
       },
       "fontSample": "Her ders için düzenli notlar.",
-      "saveError": "Tercih profilinize kaydedilemedi. Lütfen tekrar deneyin."
+      "saveError": "Tercih profilinize kaydedilemedi. Lütfen tekrar deneyin.",
+      "notifications": {
+        "heading": "Bildirimler",
+        "description": "Hangi etkinlik bildirimlerini almak istediğinizi seçin.",
+        "newPostsLabel": "Yeni paylaşımlar",
+        "newPostsHint": "Bir sınıf arkadaşınız odalarınızdan birinde yeni paylaşım yaptığında.",
+        "commentsLabel": "Yorumlar",
+        "commentsHint": "Birisi paylaşımınıza veya yorum yaptığınız bir paylaşıma yorum yazdığında.",
+        "reportsLabel": "Bildirim güncellemeleri",
+        "reportsHint": "Gönderdiğiniz bir bildirim çözüldüğünde veya reddedildiğinde.",
+        "alwaysOnNote": "Yöneticinin içeriğinizi veya ders üyeliğinizi kaldırmasına ilişkin bildirimler kapatılamaz."
+      }
     },
     "password": {
       "heading": "Şifre değiştir",

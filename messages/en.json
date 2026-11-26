@@ -32,11 +32,86 @@
     "menu": {
       "profile": "Profile",
       "preferences": "Preferences",
+      "activity": "Your activity",
       "changePassword": "Change password",
       "feedback": "Feedback",
-      "feedbackSoon": "Soon",
       "privacy": "Privacy",
       "terms": "Terms"
+    }
+  },
+  "feedback": {
+    "title": "Send feedback",
+    "subtitle": "Share a bug, idea, or suggestion to help improve NoteRoom.",
+    "ratingLabel": "Rating",
+    "ratingValue": "{value} / 5",
+    "ratingUnselected": "Select a rating",
+    "starAria": "Rate {value} out of 5 stars",
+    "messageLabel": "Your feedback",
+    "messagePlaceholder": "What is working well, or what should we improve?",
+    "displayNameNotice": "Your display name is sent with your feedback.",
+    "send": "Send",
+    "sending": "Sending...",
+    "sentConfirmation": "Your feedback has been sent. Thank you.",
+    "errors": {
+      "ratingRequired": "Please select a star rating.",
+      "messageRequired": "Please write your feedback before sending.",
+      "messageTooLong": "Feedback must be 2,000 characters or fewer.",
+      "rateLimited": "You can send up to 5 feedback messages per hour. Please try again later.",
+      "submitFailed": "Could not send feedback. Please try again."
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "pageSubtitle": "Updates from your rooms and moderation notices from the last 60 days.",
+    "bellAria": "Open notifications",
+    "panelAria": "Recent notifications",
+    "unreadBadgeAria": "{count, plural, one {# unread notification} other {# unread notifications}}",
+    "markAllRead": "Mark all as read",
+    "viewAll": "View all notifications",
+    "managePreferences": "Notification settings",
+    "loading": "Loading notifications...",
+    "empty": "No notifications yet.",
+    "unavailable": "No longer available",
+    "deleteAria": "Delete notification",
+    "targetTypes": {
+      "post": "post",
+      "comment": "comment"
+    },
+    "messages": {
+      "newPost": "{actor} posted in {course}: {title}",
+      "newPostAnonymous": "A new anonymous post in {course}: {title}",
+      "newComment": "{actor} commented on \"{title}\"",
+      "newCommentAnonymous": "Someone commented on \"{title}\"",
+      "reportResolved": "Your report on a {target} was resolved.",
+      "reportDismissed": "Your report on a {target} was dismissed.",
+      "contentRemoved": "Your {target} in {course} was removed by an admin.",
+      "courseRemoved": "You were removed from {course} by an admin."
+    }
+  },
+  "activity": {
+    "title": "Your activity",
+    "subtitle": "Your own posts, comments, votes, and bookmarks — visible only to you.",
+    "backToRooms": "Back to My rooms",
+    "tabsAria": "Activity sections",
+    "tabs": {
+      "posts": "My posts",
+      "comments": "My comments",
+      "votes": "My votes",
+      "bookmarks": "Bookmarks"
+    },
+    "anonymousTag": "(anonymous)",
+    "scoreLabel": "Score: {score}",
+    "upvoted": "Upvoted",
+    "downvoted": "Downvoted",
+    "itemTypes": {
+      "post": "Post",
+      "comment": "Comment"
+    },
+    "empty": {
+      "posts": "You haven't published any posts yet.",
+      "comments": "You haven't written any comments yet.",
+      "votes": "You haven't voted on any posts or comments yet.",
+      "bookmarks": "You haven't bookmarked any posts yet."
     }
   },
   "footer": {
@@ -543,7 +618,18 @@
         "arial": "Arial"
       },
       "fontSample": "Clean notes for every lecture.",
-      "saveError": "Could not save preference to your profile. Please try again."
+      "saveError": "Could not save preference to your profile. Please try again.",
+      "notifications": {
+        "heading": "Notifications",
+        "description": "Choose which activity notifications you want to receive.",
+        "newPostsLabel": "New posts",
+        "newPostsHint": "When a classmate publishes a new post in one of your rooms.",
+        "commentsLabel": "Comments",
+        "commentsHint": "When someone comments on your post or a post you commented on.",
+        "reportsLabel": "Report updates",
+        "reportsHint": "When a report you submitted is resolved or dismissed.",
+        "alwaysOnNote": "Notices when an admin removes your content or removes you from a course cannot be turned off."
+      }
     },
     "password": {
       "heading": "Change password",

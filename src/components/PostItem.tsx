@@ -590,7 +590,7 @@ export function PostItem({
   }
 
   return (
-    <article className="py-7">
+    <article id={`post-${post.id}`} className="scroll-mt-20 py-7">
       {/* Meta + actions */}
       <div className="flex flex-wrap items-start justify-between gap-x-4 gap-y-2">
         <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs text-muted">

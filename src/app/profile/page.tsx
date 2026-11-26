@@ -2,7 +2,7 @@ import { redirect } from 'next/navigation';
 import { ProfileView, type ProfileSection } from '@/components/ProfileView';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/server';
-import type { UserRole } from '@/lib/types';
+import type { NotificationPreferences, UserRole } from '@/lib/types';
 
 function parseSection(value: string | undefined): ProfileSection {
   if (
@@ -39,7 +39,9 @@ export default async function ProfilePage({
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('display_name, department, study_year, role')
+    .select(
+      'display_name, department, study_year, role, notify_new_posts, notify_comments, notify_reports'
+    )
     .eq('id', user.id)
     .maybeSingle();
 
@@ -49,6 +51,11 @@ export default async function ProfilePage({
   const initialDepartment = profile?.department ?? '';
   const initialStudyYear = profile?.study_year ?? '';
   const role: UserRole = profile?.role === 'admin' ? 'admin' : 'member';
+  const initialNotificationPrefs: NotificationPreferences = {
+    notify_new_posts: profile?.notify_new_posts ?? true,
+    notify_comments: profile?.notify_comments ?? true,
+    notify_reports: profile?.notify_reports ?? true,
+  };
 
   return (
     <ProfileView
@@ -58,6 +65,7 @@ export default async function ProfilePage({
       initialDepartment={initialDepartment}
       initialStudyYear={initialStudyYear}
       initialSection={initialSection}
+      initialNotificationPrefs={initialNotificationPrefs}
     />
   );
 }

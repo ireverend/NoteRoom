@@ -11,6 +11,7 @@ import {
   type ChangePasswordErrorKey,
   type DeleteAccountErrorKey,
 } from '@/app/actions/account';
+import { updateNotificationPreferencesAction } from '@/app/actions/notifications';
 import {
   setLanguageAction,
   updateProfileAction,
@@ -24,6 +25,7 @@ import {
   FONT_OPTIONS,
   STUDY_YEAR_OPTIONS,
   type FontPreference,
+  type NotificationPreferences,
   type ThemePreference,
   type UserRole,
 } from '@/lib/types';
@@ -37,6 +39,11 @@ export function ProfileView({
   initialDepartment,
   initialStudyYear,
   initialSection = 'profile',
+  initialNotificationPrefs = {
+    notify_new_posts: true,
+    notify_comments: true,
+    notify_reports: true,
+  },
 }: {
   email: string;
   role: UserRole;
@@ -44,6 +51,7 @@ export function ProfileView({
   initialDepartment: string;
   initialStudyYear: string;
   initialSection?: ProfileSection;
+  initialNotificationPrefs?: NotificationPreferences;
 }) {
   const tProfile = useTranslations('profile');
   const tDetails = useTranslations('profile.details');
@@ -77,6 +85,10 @@ export function ProfileView({
   );
   const [profileDebugError, setProfileDebugError] = useState<string | null>(null);
   const [prefError, setPrefError] = useState<string | null>(null);
+  const [notifPrefs, setNotifPrefs] = useState<NotificationPreferences>(
+    initialNotificationPrefs
+  );
+  const [isSavingNotifPrefs, setIsSavingNotifPrefs] = useState(false);
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -164,6 +176,26 @@ export function ProfileView({
     const result = await setFont(nextFont);
     if (!result.ok) {
       setPrefError(result.debugMessage ?? tPrefs('saveError'));
+    }
+  }
+
+  async function handleNotificationPrefToggle(
+    key: keyof NotificationPreferences
+  ) {
+    if (isSavingNotifPrefs) return;
+    setPrefError(null);
+    const prev = notifPrefs;
+    const next: NotificationPreferences = {
+      ...prev,
+      [key]: !prev[key],
+    };
+    setNotifPrefs(next);
+    setIsSavingNotifPrefs(true);
+    const result = await updateNotificationPreferencesAction(next);
+    setIsSavingNotifPrefs(false);
+    if (!result.ok) {
+      setNotifPrefs(prev);
+      setPrefError(tPrefs('saveError'));
     }
   }
 
@@ -614,6 +646,83 @@ export function ProfileView({
                     );
                   })}
                 </div>
+              </div>
+
+              {/* Notifications */}
+              <div className="border-t border-border pt-6">
+                <h3 className="text-sm font-semibold text-text">
+                  {tPrefs('notifications.heading')}
+                </h3>
+                <p className="mt-1 text-xs text-muted">
+                  {tPrefs('notifications.description')}
+                </p>
+
+                <div className="mt-4 divide-y divide-border overflow-hidden rounded-lg border border-border bg-card">
+                  {(
+                    [
+                      {
+                        key: 'notify_new_posts',
+                        label: tPrefs('notifications.newPostsLabel'),
+                        hint: tPrefs('notifications.newPostsHint'),
+                      },
+                      {
+                        key: 'notify_comments',
+                        label: tPrefs('notifications.commentsLabel'),
+                        hint: tPrefs('notifications.commentsHint'),
+                      },
+                      {
+                        key: 'notify_reports',
+                        label: tPrefs('notifications.reportsLabel'),
+                        hint: tPrefs('notifications.reportsHint'),
+                      },
+                    ] as const
+                  ).map((item) => {
+                    const checked = notifPrefs[item.key];
+                    return (
+                      <div
+                        key={item.key}
+                        className="flex items-center justify-between gap-4 px-4 py-3.5"
+                      >
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-text">
+                            {item.label}
+                          </p>
+                          <p className="mt-0.5 text-xs text-muted">
+                            {item.hint}
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={checked}
+                          aria-label={item.label}
+                          disabled={isSavingNotifPrefs}
+                          onClick={() =>
+                            void handleNotificationPrefToggle(item.key)
+                          }
+                          className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border transition-colors ${
+                            checked
+                              ? 'border-accent bg-accent'
+                              : 'border-border bg-bg'
+                          } disabled:opacity-60`}
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={`inline-block h-4 w-4 rounded-full transition-transform ${
+                              checked
+                                ? 'translate-x-5 bg-on-accent'
+                                : 'translate-x-1 bg-muted'
+                            }`}
+                          />
+                        </button>
+                      </div>
+                    );
+                  })}
+                </div>
+
+                <p className="mt-2.5 text-xs text-muted">
+                  {tPrefs('notifications.alwaysOnNote')}
+                </p>
               </div>
             </section>
           ) : activeSection === 'password' ? (
