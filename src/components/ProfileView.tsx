@@ -2,11 +2,13 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState, useTransition } from 'react';
+import { useEffect, useState, useTransition } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Eye, EyeOff } from 'lucide-react';
 import {
+  changePasswordAction,
   deleteAccountAction,
+  type ChangePasswordErrorKey,
   type DeleteAccountErrorKey,
 } from '@/app/actions/account';
 import {
@@ -17,6 +19,7 @@ import { useFont } from '@/components/FontProvider';
 import { useTheme } from '@/components/ThemeProvider';
 import type { Locale } from '@/i18n/config';
 import { FONT_STACKS } from '@/lib/fonts';
+import { MIN_PASSWORD_LENGTH } from '@/lib/validation';
 import {
   FONT_OPTIONS,
   STUDY_YEAR_OPTIONS,
@@ -25,7 +28,7 @@ import {
   type UserRole,
 } from '@/lib/types';
 
-type ProfileSection = 'profile' | 'preferences' | 'privacy';
+export type ProfileSection = 'profile' | 'preferences' | 'password' | 'privacy';
 
 export function ProfileView({
   email,
@@ -33,16 +36,19 @@ export function ProfileView({
   initialDisplayName,
   initialDepartment,
   initialStudyYear,
+  initialSection = 'profile',
 }: {
   email: string;
   role: UserRole;
   initialDisplayName: string;
   initialDepartment: string;
   initialStudyYear: string;
+  initialSection?: ProfileSection;
 }) {
   const tProfile = useTranslations('profile');
   const tDetails = useTranslations('profile.details');
   const tPrefs = useTranslations('profile.preferences');
+  const tPassword = useTranslations('profile.password');
   const tPrivacy = useTranslations('profile.privacy');
   const tCommon = useTranslations('common');
   const locale = useLocale() as Locale;
@@ -50,7 +56,12 @@ export function ProfileView({
   const { theme, setTheme } = useTheme();
   const { font, setFont } = useFont();
 
-  const [activeSection, setActiveSection] = useState<ProfileSection>('profile');
+  const [activeSection, setActiveSection] =
+    useState<ProfileSection>(initialSection);
+
+  useEffect(() => {
+    setActiveSection(initialSection);
+  }, [initialSection]);
 
   const [displayName, setDisplayName] = useState(initialDisplayName);
   const [department, setDepartment] = useState(initialDepartment);
@@ -67,6 +78,17 @@ export function ProfileView({
   const [profileDebugError, setProfileDebugError] = useState<string | null>(null);
   const [prefError, setPrefError] = useState<string | null>(null);
 
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const [showChangePasswords, setShowChangePasswords] = useState(false);
+  const [passwordStatus, setPasswordStatus] = useState<'idle' | 'saved'>('idle');
+  const [passwordErrorKey, setPasswordErrorKey] =
+    useState<ChangePasswordErrorKey | null>(null);
+  const [passwordDebugError, setPasswordDebugError] = useState<string | null>(
+    null
+  );
+
   const [showDeleteForm, setShowDeleteForm] = useState(false);
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
   const [deletePassword, setDeletePassword] = useState('');
@@ -78,6 +100,7 @@ export function ProfileView({
 
   const [isSavingProfile, startProfileTransition] = useTransition();
   const [isChangingLang, startLangTransition] = useTransition();
+  const [isChangingPassword, startPasswordTransition] = useTransition();
   const [isDeletingAccount, startDeleteTransition] = useTransition();
 
   const hasProfileChanges =
@@ -144,6 +167,52 @@ export function ProfileView({
     }
   }
 
+  function handleChangePassword(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setPasswordStatus('idle');
+    setPasswordErrorKey(null);
+    setPasswordDebugError(null);
+
+    if (!currentPassword) {
+      setPasswordErrorKey('currentPasswordRequired');
+      return;
+    }
+
+    if (newPassword.length < MIN_PASSWORD_LENGTH) {
+      setPasswordErrorKey('passwordTooShort');
+      return;
+    }
+
+    if (newPassword !== confirmNewPassword) {
+      setPasswordErrorKey('passwordsDoNotMatch');
+      return;
+    }
+
+    if (newPassword === currentPassword) {
+      setPasswordErrorKey('samePassword');
+      return;
+    }
+
+    startPasswordTransition(async () => {
+      const result = await changePasswordAction({
+        currentPassword,
+        newPassword,
+        confirmPassword: confirmNewPassword,
+      });
+
+      if (!result.ok) {
+        setPasswordErrorKey(result.errorKey ?? 'updateFailed');
+        setPasswordDebugError(result.debugMessage ?? null);
+        return;
+      }
+
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmNewPassword('');
+      setPasswordStatus('saved');
+    });
+  }
+
   function handleDeleteAccount(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setDeleteErrorKey(null);
@@ -181,6 +250,7 @@ export function ProfileView({
   const sections: { id: ProfileSection; label: string }[] = [
     { id: 'profile', label: tProfile('tabs.profile') },
     { id: 'preferences', label: tProfile('tabs.preferences') },
+    { id: 'password', label: tProfile('tabs.password') },
     { id: 'privacy', label: tProfile('tabs.privacy') },
   ];
 
@@ -221,7 +291,7 @@ export function ProfileView({
       {/* Mobile horizontal tabs */}
       <nav
         aria-label={tProfile('navAria')}
-        className="mb-8 flex gap-6 border-b border-border md:hidden"
+        className="mb-8 flex gap-5 overflow-x-auto border-b border-border md:hidden"
       >
         {sections.map((section) => {
           const active = activeSection === section.id;
@@ -231,7 +301,7 @@ export function ProfileView({
               type="button"
               onClick={() => setActiveSection(section.id)}
               aria-current={active ? 'page' : undefined}
-              className={`-mb-px min-h-11 border-b-2 pb-2 text-sm transition-colors ${
+              className={`-mb-px min-h-11 shrink-0 whitespace-nowrap border-b-2 pb-2 text-sm transition-colors ${
                 active
                   ? 'border-accent font-semibold text-accent'
                   : 'border-transparent text-muted hover:text-text'
@@ -521,7 +591,7 @@ export function ProfileView({
                             >
                               {tPrefs(`fonts.${option}`)}
                             </span>
-                            {option === 'lora' && (
+                            {option === 'inter' && (
                               <span className="text-xs text-muted">
                                 ({tPrefs('defaultBadge')})
                               </span>
@@ -545,6 +615,149 @@ export function ProfileView({
                   })}
                 </div>
               </div>
+            </section>
+          ) : activeSection === 'password' ? (
+            <section className="space-y-8">
+              <div>
+                <h2 className="text-xl font-semibold text-text">
+                  {tPassword('heading')}
+                </h2>
+                <p className="mt-1 text-sm text-muted">
+                  {tPassword('description')}
+                </p>
+              </div>
+
+              {passwordErrorKey && (
+                <div
+                  role="alert"
+                  className="space-y-1 border-l-2 border-error bg-error-soft px-4 py-3 text-sm text-error"
+                >
+                  <p>{tPassword(`errors.${passwordErrorKey}`)}</p>
+                  {passwordDebugError && (
+                    <p className="font-mono text-xs opacity-80">
+                      {passwordDebugError}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {passwordStatus === 'saved' && (
+                <div
+                  role="status"
+                  className="border-l-2 border-accent bg-soft-accent px-4 py-3 text-sm text-text"
+                >
+                  {tPassword('savedMessage')}
+                </div>
+              )}
+
+              <form
+                onSubmit={handleChangePassword}
+                className="space-y-5 border-t border-border pt-6"
+                noValidate
+              >
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="profile-current-password"
+                    className="block text-sm font-medium text-text"
+                  >
+                    {tPassword('currentLabel')}
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="profile-current-password"
+                      type={showChangePasswords ? 'text' : 'password'}
+                      autoComplete="current-password"
+                      required
+                      value={currentPassword}
+                      onChange={(e) => {
+                        setCurrentPassword(e.target.value);
+                        if (passwordStatus !== 'idle') setPasswordStatus('idle');
+                      }}
+                      placeholder={tPassword('currentPlaceholder')}
+                      className="block min-h-11 w-full rounded-md border border-border bg-card py-2.5 pl-3.5 pr-11 text-base text-text placeholder:text-muted/70 focus:border-accent focus:outline-none sm:text-sm"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowChangePasswords((prev) => !prev)}
+                      aria-label={
+                        showChangePasswords
+                          ? tCommon('hidePassword')
+                          : tCommon('showPassword')
+                      }
+                      className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted transition-colors hover:text-text"
+                    >
+                      {showChangePasswords ? (
+                        <EyeOff className="h-4 w-4" aria-hidden="true" />
+                      ) : (
+                        <Eye className="h-4 w-4" aria-hidden="true" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="profile-new-password"
+                    className="block text-sm font-medium text-text"
+                  >
+                    {tPassword('newLabel')}
+                  </label>
+                  <input
+                    id="profile-new-password"
+                    type={showChangePasswords ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    required
+                    minLength={MIN_PASSWORD_LENGTH}
+                    value={newPassword}
+                    onChange={(e) => {
+                      setNewPassword(e.target.value);
+                      if (passwordStatus !== 'idle') setPasswordStatus('idle');
+                    }}
+                    placeholder={tPassword('newPlaceholder')}
+                    className="block min-h-11 w-full rounded-md border border-border bg-card px-3.5 py-2.5 text-base text-text placeholder:text-muted/70 focus:border-accent focus:outline-none sm:text-sm"
+                  />
+                </div>
+
+                <div className="space-y-1.5">
+                  <label
+                    htmlFor="profile-confirm-new-password"
+                    className="block text-sm font-medium text-text"
+                  >
+                    {tPassword('confirmLabel')}
+                  </label>
+                  <input
+                    id="profile-confirm-new-password"
+                    type={showChangePasswords ? 'text' : 'password'}
+                    autoComplete="new-password"
+                    required
+                    minLength={MIN_PASSWORD_LENGTH}
+                    value={confirmNewPassword}
+                    onChange={(e) => {
+                      setConfirmNewPassword(e.target.value);
+                      if (passwordStatus !== 'idle') setPasswordStatus('idle');
+                    }}
+                    placeholder={tPassword('confirmPlaceholder')}
+                    className="block min-h-11 w-full rounded-md border border-border bg-card px-3.5 py-2.5 text-base text-text placeholder:text-muted/70 focus:border-accent focus:outline-none sm:text-sm"
+                  />
+                </div>
+
+                <div className="pt-2">
+                  <button
+                    type="submit"
+                    disabled={
+                      isChangingPassword ||
+                      !currentPassword ||
+                      !newPassword ||
+                      !confirmNewPassword
+                    }
+                    className="min-h-11 rounded-md bg-accent px-5 py-2.5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {isChangingPassword
+                      ? tPassword('submitting')
+                      : tPassword('submit')}
+                  </button>
+                </div>
+              </form>
             </section>
           ) : (
             <section className="space-y-8">

@@ -58,9 +58,6 @@ export function CommentSection({
   const [reportingCommentId, setReportingCommentId] = useState<string | null>(
     null
   );
-  const [justReportedCommentId, setJustReportedCommentId] = useState<
-    string | null
-  >(null);
 
   // Composer state
   const [draft, setDraft] = useState('');
@@ -370,7 +367,6 @@ export function CommentSection({
                                     <button
                                       type="button"
                                       onClick={() => {
-                                        setJustReportedCommentId(null);
                                         setReportingCommentId((prev) =>
                                           prev === comment.id
                                             ? null
@@ -412,19 +408,9 @@ export function CommentSection({
                                   : [...prev, comment.id]
                               );
                               setReportingCommentId(null);
-                              setJustReportedCommentId(comment.id);
                             }}
                             onCancel={() => setReportingCommentId(null)}
                           />
-                        )}
-
-                        {justReportedCommentId === comment.id && (
-                          <div
-                            role="status"
-                            className="mt-2.5 border-l-2 border-accent bg-soft-accent px-3 py-2 text-xs text-text"
-                          >
-                            {tReport('submittedConfirmation')}
-                          </div>
                         )}
 
                         {isDeletingThis && (

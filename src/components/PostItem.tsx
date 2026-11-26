@@ -116,7 +116,6 @@ export function PostItem({
   // Report state
   const [hasReported, setHasReported] = useState(initialReported);
   const [isReporting, setIsReporting] = useState(false);
-  const [justReported, setJustReported] = useState(false);
 
   // Delete state
   const [confirmingDelete, setConfirmingDelete] = useState(false);
@@ -623,10 +622,7 @@ export function PostItem({
               ) : (
                 <button
                   type="button"
-                  onClick={() => {
-                    setJustReported(false);
-                    setIsReporting((prev) => !prev);
-                  }}
+                  onClick={() => setIsReporting((prev) => !prev)}
                   className="text-muted underline-offset-4 transition-colors hover:text-error hover:underline"
                 >
                   {tReport('button')}
@@ -649,7 +645,7 @@ export function PostItem({
         )}
       </div>
 
-      {/* Report form & confirmation */}
+      {/* Report form */}
       {canReport && isReporting && !hasReported && (
         <ReportForm
           courseId={courseId}
@@ -658,19 +654,9 @@ export function PostItem({
           onSubmitted={() => {
             setHasReported(true);
             setIsReporting(false);
-            setJustReported(true);
           }}
           onCancel={() => setIsReporting(false)}
         />
-      )}
-
-      {justReported && (
-        <div
-          role="status"
-          className="mt-3 border-l-2 border-accent bg-soft-accent px-3.5 py-2 text-xs text-text"
-        >
-          {tReport('submittedConfirmation')}
-        </div>
       )}
 
       {/* Delete confirmation */}

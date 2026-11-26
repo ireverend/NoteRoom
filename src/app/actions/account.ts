@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/supabase/server';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { COURSE_FILES_BUCKET } from '@/lib/types';
+import { MIN_PASSWORD_LENGTH } from '@/lib/validation';
 
 const IS_DEV = process.env.NODE_ENV === 'development';
 
@@ -15,6 +16,83 @@ function formatError(error: {
   return [error.code ? `[${error.code}]` : null, error.message ?? null]
     .filter(Boolean)
     .join(' ');
+}
+
+export type ChangePasswordErrorKey =
+  | 'currentPasswordRequired'
+  | 'passwordTooShort'
+  | 'passwordsDoNotMatch'
+  | 'wrongCurrentPassword'
+  | 'samePassword'
+  | 'updateFailed';
+
+export async function changePasswordAction(input: {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+}): Promise<{
+  ok: boolean;
+  errorKey?: ChangePasswordErrorKey;
+  debugMessage?: string;
+}> {
+  if (!isSupabaseConfigured()) {
+    return { ok: false, errorKey: 'updateFailed' };
+  }
+
+  if (!input.currentPassword) {
+    return { ok: false, errorKey: 'currentPasswordRequired' };
+  }
+
+  if (input.newPassword.length < MIN_PASSWORD_LENGTH) {
+    return { ok: false, errorKey: 'passwordTooShort' };
+  }
+
+  if (input.newPassword !== input.confirmPassword) {
+    return { ok: false, errorKey: 'passwordsDoNotMatch' };
+  }
+
+  if (input.newPassword === input.currentPassword) {
+    return { ok: false, errorKey: 'samePassword' };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user || !user.email) {
+    return { ok: false, errorKey: 'updateFailed' };
+  }
+
+  // Verify the current password before allowing a password change
+  const { error: signInError } = await supabase.auth.signInWithPassword({
+    email: user.email,
+    password: input.currentPassword,
+  });
+
+  if (signInError) {
+    console.error('[NoteRoom account:changePasswordReauth]', signInError);
+    return { ok: false, errorKey: 'wrongCurrentPassword' };
+  }
+
+  const { error: updateError } = await supabase.auth.updateUser({
+    password: input.newPassword,
+  });
+
+  if (updateError) {
+    console.error('[NoteRoom account:changePasswordUpdate]', updateError);
+    const lower = (updateError.message ?? '').toLowerCase();
+    if (lower.includes('different from the old password') || lower.includes('same password')) {
+      return { ok: false, errorKey: 'samePassword' };
+    }
+    return {
+      ok: false,
+      errorKey: 'updateFailed',
+      debugMessage: formatError(updateError),
+    };
+  }
+
+  return { ok: true };
 }
 
 export type DeleteAccountErrorKey =

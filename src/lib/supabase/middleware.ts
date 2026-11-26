@@ -8,8 +8,9 @@ type CookieToSet = {
   options?: CookieOptions;
 };
 
-const AUTH_ROUTES = ['/login', '/signup', '/verify'];
+const AUTH_ROUTES = ['/login', '/signup', '/verify', '/forgot-password'];
 const PUBLIC_ROUTES = ['/privacy', '/terms'];
+const ONBOARDING_ROUTE = '/onboarding';
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -57,6 +58,10 @@ export async function updateSession(request: NextRequest) {
     (route) => pathname === route || pathname.startsWith(`${route}/`)
   );
 
+  const isOnboardingRoute =
+    pathname === ONBOARDING_ROUTE ||
+    pathname.startsWith(`${ONBOARDING_ROUTE}/`);
+
   if (!user && !isAuthRoute && !isPublicRoute) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = '/login';
@@ -68,6 +73,30 @@ export async function updateSession(request: NextRequest) {
     redirectUrl.pathname = '/';
     redirectUrl.search = '';
     return NextResponse.redirect(redirectUrl);
+  }
+
+  if (user && !isPublicRoute) {
+    const { data: profile, error: profileError } = await supabase
+      .from('profiles')
+      .select('onboarding_done')
+      .eq('id', user.id)
+      .maybeSingle();
+
+    if (!profileError && profile) {
+      if (profile.onboarding_done === false && !isOnboardingRoute) {
+        const redirectUrl = request.nextUrl.clone();
+        redirectUrl.pathname = ONBOARDING_ROUTE;
+        redirectUrl.search = '';
+        return NextResponse.redirect(redirectUrl);
+      }
+
+      if (profile.onboarding_done === true && isOnboardingRoute) {
+        const redirectUrl = request.nextUrl.clone();
+        redirectUrl.pathname = '/';
+        redirectUrl.search = '';
+        return NextResponse.redirect(redirectUrl);
+      }
+    }
   }
 
   return supabaseResponse;

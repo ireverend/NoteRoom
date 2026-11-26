@@ -26,7 +26,18 @@
     "switchToTurkish": "Dili Türkçe yap",
     "switchToEnglish": "Dili İngilizce yap",
     "languageShortTr": "TR",
-    "languageShortEn": "EN"
+    "languageShortEn": "EN",
+    "settingsAria": "Ayarlar menüsünü aç",
+    "settingsMenuAria": "Ayarlar menüsü",
+    "menu": {
+      "profile": "Profil",
+      "preferences": "Tercihler",
+      "changePassword": "Şifre değiştir",
+      "feedback": "Geri bildirim",
+      "feedbackSoon": "Yakında",
+      "privacy": "Gizlilik",
+      "terms": "Koşullar"
+    }
   },
   "footer": {
     "navAria": "Yasal sayfalar",
@@ -54,9 +65,7 @@
           "items": {
             "email": "Üniversite e-posta adresiniz (öğrenci olduğunuzu doğrulamak ve giriş yapmanız için).",
             "profile": "Görünen adınız ile isteğe bağlı olarak girdiğiniz bölüm ve sınıf bilginiz.",
-            "preferences": "Dil, tema (açık, koyu veya cihaz) ve yazı tipi tercihleriniz.",
-            "content": "Ders odalarında paylaştığınız gönderiler, yorumlar, fotoğraflar ve PDF dosyaları.",
-            "reports": "Gönderdiğiniz içerik bildirimleri (sebep ve isteğe bağlı not)."
+            "content": "Ders odalarında paylaştığınız gönderiler, yorumlar, fotoğraflar ve PDF dosyaları."
           }
         },
         "why": {
@@ -155,7 +164,30 @@
       "createAccount": "Hesap oluştur",
       "unconfirmedPrompt": "E-posta adresiniz henüz doğrulanmadı.",
       "goToVerify": "6 haneli doğrulama kodunu gir",
-      "accountDeleted": "Hesabınız ve tüm verileriniz kalıcı olarak silindi."
+      "forgotPassword": "Şifremi unuttum?",
+      "accountDeleted": "Hesabınız ve tüm verileriniz kalıcı olarak silindi.",
+      "passwordReset": "Şifreniz güncellendi. Artık yeni şifrenizle giriş yapabilirsiniz."
+    },
+    "forgotPassword": {
+      "title": "Şifrenizi sıfırlayın",
+      "subtitle": "Üniversite e-posta adresinizi girin. Bu adrese ait bir hesap varsa şifrenizi sıfırlamak için 6 haneli bir kod göndereceğiz.",
+      "sendCode": "6 haneli kod gönder",
+      "sendingCode": "Kod gönderiliyor...",
+      "verifyTitle": "Kodu ve yeni şifreyi girin",
+      "verifySubtitle": "{email} adresine ait bir hesap varsa 6 haneli bir kod gönderdik. Gelen kutunuzu ve spam klasörünüzü kontrol edip kodu ve yeni şifrenizi aşağıya girin.",
+      "codeLabel": "6 haneli kod",
+      "codePlaceholder": "000000",
+      "newPasswordLabel": "Yeni şifre",
+      "confirmPasswordLabel": "Yeni şifreyi onayla",
+      "submit": "Şifreyi sıfırla",
+      "resetting": "Şifre sıfırlanıyor...",
+      "didNotReceive": "E-posta gelmedi mi? Spam klasörünüzü kontrol edin veya yeni kod istemek için bir dakika bekleyin.",
+      "resend": "Kodu tekrar gönder",
+      "resending": "Gönderiliyor...",
+      "resendCountdown": "{seconds} sn sonra tekrar gönder",
+      "resendSuccess": "Bu e-postaya ait bir hesap varsa yeni bir 6 haneli kod gönderildi.",
+      "changeEmail": "Farklı e-posta kullan",
+      "backToLogin": "Giriş sayfasına dön"
     },
     "signup": {
       "title": "Hesap oluştur",
@@ -351,7 +383,6 @@
     "notePlaceholder": "Yardımcı olabilecek kısa bir açıklama ekleyin (en fazla 500 karakter)...",
     "submit": "Bildirimi gönder",
     "submitting": "Gönderiliyor...",
-    "submittedConfirmation": "Bildiriminiz iletildi. Yöneticiye haber verdiğiniz için teşekkürler.",
     "errors": {
       "reasonRequired": "Lütfen bir sebep seçin.",
       "noteTooLong": "Not en fazla 500 karakter olabilir.",
@@ -449,6 +480,7 @@
     "tabs": {
       "profile": "Profil",
       "preferences": "Tercihler",
+      "password": "Şifre değiştir",
       "privacy": "Gizlilik"
     },
     "details": {
@@ -507,6 +539,27 @@
       "fontSample": "Her ders için düzenli notlar.",
       "saveError": "Tercih profilinize kaydedilemedi. Lütfen tekrar deneyin."
     },
+    "password": {
+      "heading": "Şifre değiştir",
+      "description": "Mevcut şifrenizi girin ve en az 8 karakterli yeni bir şifre belirleyin.",
+      "currentLabel": "Mevcut şifre",
+      "currentPlaceholder": "Mevcut şifreniz",
+      "newLabel": "Yeni şifre",
+      "newPlaceholder": "En az 8 karakter",
+      "confirmLabel": "Yeni şifreyi onayla",
+      "confirmPlaceholder": "Yeni şifrenizi tekrar girin",
+      "submit": "Şifreyi güncelle",
+      "submitting": "Güncelleniyor...",
+      "savedMessage": "Şifreniz güncellendi.",
+      "errors": {
+        "currentPasswordRequired": "Lütfen mevcut şifrenizi girin.",
+        "passwordTooShort": "Yeni şifre en az 8 karakter olmalıdır.",
+        "passwordsDoNotMatch": "Yeni şifreler eşleşmiyor.",
+        "wrongCurrentPassword": "Mevcut şifreniz hatalı.",
+        "samePassword": "Yeni şifre mevcut şifrenizden farklı olmalıdır.",
+        "updateFailed": "Şifreniz güncellenemedi. Lütfen tekrar deneyin."
+      }
+    },
     "privacy": {
       "heading": "Gizlilik",
       "description": "Politikalarımızı inceleyin veya NoteRoom hesabınızı ve verilerinizi kalıcı olarak silin.",
@@ -544,5 +597,21 @@
         "deleteFailed": "Hesabınız silinemedi. Lütfen tekrar deneyin."
       }
     }
+  },
+  "onboarding": {
+    "title": "NoteRoom'u kendinize göre ayarlayın",
+    "subtitle": "Odalarınıza geçmeden önce dil, tema ve okuma yazı tipinizi seçin.",
+    "previewLabel": "Canlı önizleme",
+    "previewCategory": "Ders notları",
+    "previewWeek": "3. Hafta",
+    "previewAuthor": "Elif K.",
+    "previewTitle": "Türevler ve zincir kuralı özeti",
+    "previewBody": "Bugünkü dersten kısa özet: bileşke fonksiyonları iç ve dış parçalara ayırın, her katmanın türevini ayrı alın ve sadeleştirmeden önce işareti kontrol edin.",
+    "previewCommentAuthor": "Mert",
+    "previewCommentBody": "Teşekkürler! Tahtadaki 4. örnek şimdi çok daha net oldu.",
+    "hint": "Bunları dilediğiniz zaman Ayarlar → Tercihler bölümünden değiştirebilirsiniz.",
+    "continue": "NoteRoom'a devam et",
+    "continuing": "Kaydediliyor...",
+    "saveError": "Tercihleriniz kaydedilemedi. Lütfen tekrar deneyin."
   }
 }

@@ -1,10 +1,26 @@
 import { redirect } from 'next/navigation';
-import { ProfileView } from '@/components/ProfileView';
+import { ProfileView, type ProfileSection } from '@/components/ProfileView';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/server';
 import type { UserRole } from '@/lib/types';
 
-export default async function ProfilePage() {
+function parseSection(value: string | undefined): ProfileSection {
+  if (
+    value === 'profile' ||
+    value === 'preferences' ||
+    value === 'password' ||
+    value === 'privacy'
+  ) {
+    return value;
+  }
+  return 'profile';
+}
+
+export default async function ProfilePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ section?: string }>;
+}) {
   if (!isSupabaseConfigured()) {
     redirect('/login');
   }
@@ -17,6 +33,9 @@ export default async function ProfilePage() {
   if (!user) {
     redirect('/login');
   }
+
+  const params = await searchParams;
+  const initialSection = parseSection(params.section);
 
   const { data: profile } = await supabase
     .from('profiles')
@@ -38,6 +57,7 @@ export default async function ProfilePage() {
       initialDisplayName={initialDisplayName}
       initialDepartment={initialDepartment}
       initialStudyYear={initialStudyYear}
+      initialSection={initialSection}
     />
   );
 }

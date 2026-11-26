@@ -75,7 +75,7 @@ export function VerifyCodeForm({ initialEmail }: { initialEmail: string }) {
         void setFont(result.font);
       }
 
-      router.push('/');
+      router.push(result.onboardingDone === false ? '/onboarding' : '/');
       router.refresh();
     });
   }

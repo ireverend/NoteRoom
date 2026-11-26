@@ -28,9 +28,7 @@ export default async function PrivacyPage() {
   const storedDataItems = [
     t('sections.data.items.email'),
     t('sections.data.items.profile'),
-    t('sections.data.items.preferences'),
     t('sections.data.items.content'),
-    t('sections.data.items.reports'),
   ];
 
   const kvkkRights = [

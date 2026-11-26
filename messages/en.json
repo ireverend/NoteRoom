@@ -26,7 +26,18 @@
     "switchToTurkish": "Switch language to Turkish",
     "switchToEnglish": "Switch language to English",
     "languageShortTr": "TR",
-    "languageShortEn": "EN"
+    "languageShortEn": "EN",
+    "settingsAria": "Open settings menu",
+    "settingsMenuAria": "Settings menu",
+    "menu": {
+      "profile": "Profile",
+      "preferences": "Preferences",
+      "changePassword": "Change password",
+      "feedback": "Feedback",
+      "feedbackSoon": "Soon",
+      "privacy": "Privacy",
+      "terms": "Terms"
+    }
   },
   "footer": {
     "navAria": "Legal pages",
@@ -54,9 +65,7 @@
           "items": {
             "email": "Your university email address (used to verify student status and log you in).",
             "profile": "Your display name, and your optional department and study year.",
-            "preferences": "Your language, theme (light, dark, or device), and reading font preferences.",
-            "content": "The posts, comments, photos, and PDF files you share inside course rooms.",
-            "reports": "Any content reports you submit (the reason and optional note)."
+            "content": "The posts, comments, photos, and PDF files you share inside course rooms."
           }
         },
         "why": {
@@ -155,7 +164,30 @@
       "createAccount": "Create an account",
       "unconfirmedPrompt": "Your email is not confirmed yet.",
       "goToVerify": "Enter 6-digit confirmation code",
-      "accountDeleted": "Your account and all of your data have been permanently deleted."
+      "forgotPassword": "Forgot password?",
+      "accountDeleted": "Your account and all of your data have been permanently deleted.",
+      "passwordReset": "Your password has been updated. You can now log in with your new password."
+    },
+    "forgotPassword": {
+      "title": "Reset your password",
+      "subtitle": "Enter your university email address. If an account exists, we will send a 6-digit code to reset your password.",
+      "sendCode": "Send 6-digit code",
+      "sendingCode": "Sending code...",
+      "verifyTitle": "Enter code and new password",
+      "verifySubtitle": "If an account exists for {email}, we sent a 6-digit code. Check your inbox and spam folder, then enter the code and a new password below.",
+      "codeLabel": "6-digit code",
+      "codePlaceholder": "000000",
+      "newPasswordLabel": "New password",
+      "confirmPasswordLabel": "Confirm new password",
+      "submit": "Reset password",
+      "resetting": "Resetting password...",
+      "didNotReceive": "Did not get the email? Check your spam folder or wait a minute to request another code.",
+      "resend": "Resend code",
+      "resending": "Sending...",
+      "resendCountdown": "Resend code in {seconds}s",
+      "resendSuccess": "If an account exists for that email, a new 6-digit code has been sent.",
+      "changeEmail": "Use a different email",
+      "backToLogin": "Back to log in"
     },
     "signup": {
       "title": "Create an account",
@@ -351,7 +383,6 @@
     "notePlaceholder": "Add any helpful context (up to 500 characters)...",
     "submit": "Submit report",
     "submitting": "Submitting...",
-    "submittedConfirmation": "Report submitted. Thank you for letting the admin know.",
     "errors": {
       "reasonRequired": "Please pick a reason.",
       "noteTooLong": "Note must be 500 characters or fewer.",
@@ -449,6 +480,7 @@
     "tabs": {
       "profile": "Profile",
       "preferences": "Preferences",
+      "password": "Change password",
       "privacy": "Privacy"
     },
     "details": {
@@ -507,6 +539,27 @@
       "fontSample": "Clean notes for every lecture.",
       "saveError": "Could not save preference to your profile. Please try again."
     },
+    "password": {
+      "heading": "Change password",
+      "description": "Enter your current password and choose a new password of at least 8 characters.",
+      "currentLabel": "Current password",
+      "currentPlaceholder": "Your current password",
+      "newLabel": "New password",
+      "newPlaceholder": "At least 8 characters",
+      "confirmLabel": "Confirm new password",
+      "confirmPlaceholder": "Re-enter your new password",
+      "submit": "Update password",
+      "submitting": "Updating...",
+      "savedMessage": "Your password has been updated.",
+      "errors": {
+        "currentPasswordRequired": "Please enter your current password.",
+        "passwordTooShort": "New password must be at least 8 characters long.",
+        "passwordsDoNotMatch": "New passwords do not match.",
+        "wrongCurrentPassword": "Your current password is incorrect.",
+        "samePassword": "New password must be different from your current password.",
+        "updateFailed": "Could not update your password. Please try again."
+      }
+    },
     "privacy": {
       "heading": "Privacy",
       "description": "Review our policies or permanently delete your NoteRoom account and data.",
@@ -544,5 +597,21 @@
         "deleteFailed": "Could not delete your account. Please try again."
       }
     }
+  },
+  "onboarding": {
+    "title": "Make NoteRoom feel right",
+    "subtitle": "Choose your language, theme, and reading font before you head into your rooms.",
+    "previewLabel": "Live preview",
+    "previewCategory": "Lecture notes",
+    "previewWeek": "Week 3",
+    "previewAuthor": "Elif K.",
+    "previewTitle": "Derivatives & chain rule summary",
+    "previewBody": "Quick recap from today's lecture: break composite functions into inner and outer parts, differentiate each layer, and double-check the sign before simplifying.",
+    "previewCommentAuthor": "Mert",
+    "previewCommentBody": "Thanks! Example 4 on the board makes much more sense now.",
+    "hint": "You can change any of these anytime from Settings → Preferences.",
+    "continue": "Continue to NoteRoom",
+    "continuing": "Saving...",
+    "saveError": "Could not save your preferences. Please try again."
   }
 }

@@ -195,3 +195,66 @@ export async function updateProfileAction(input: {
   revalidatePath('/profile');
   return { ok: true, displayName, department, studyYear };
 }
+
+export async function completeOnboardingAction(input: {
+  language: Locale;
+  theme: ThemePreference;
+  font: FontPreference;
+}) {
+  if (
+    !isValidLocale(input.language) ||
+    !isValidTheme(input.theme) ||
+    !isValidFont(input.font)
+  ) {
+    return { ok: false };
+  }
+
+  const cookieStore = await cookies();
+  cookieStore.set(LOCALE_COOKIE_NAME, input.language, {
+    path: '/',
+    maxAge: COOKIE_MAX_AGE,
+    sameSite: 'lax',
+  });
+  cookieStore.set(THEME_COOKIE_NAME, input.theme, {
+    path: '/',
+    maxAge: COOKIE_MAX_AGE,
+    sameSite: 'lax',
+  });
+  cookieStore.set(FONT_COOKIE_NAME, input.font, {
+    path: '/',
+    maxAge: COOKIE_MAX_AGE,
+    sameSite: 'lax',
+  });
+
+  if (!isSupabaseConfigured()) {
+    return { ok: false };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { ok: false };
+  }
+
+  const { error } = await supabase
+    .from('profiles')
+    .update({
+      preferred_language: input.language,
+      theme: input.theme,
+      font: input.font,
+      onboarding_done: true,
+    })
+    .eq('id', user.id);
+
+  if (error) {
+    console.error('[NoteRoom profile:completeOnboarding]', error);
+    return { ok: false, debugMessage: formatDbError(error) };
+  }
+
+  revalidatePath('/', 'layout');
+  revalidatePath('/onboarding');
+  return { ok: true };
+}

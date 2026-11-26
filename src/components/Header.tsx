@@ -2,8 +2,9 @@
 
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useTransition } from 'react';
+import { useEffect, useRef, useState, useTransition } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { Settings } from 'lucide-react';
 import { setLanguageAction } from '@/app/actions/preferences';
 import { logOutAction } from '@/app/actions/auth';
 import type { Locale } from '@/i18n/config';
@@ -12,20 +13,55 @@ export function Header({
   isAuthenticated,
   isAdmin,
   openReportCount,
-  userDisplayName,
 }: {
   isAuthenticated: boolean;
   isAdmin: boolean;
   openReportCount: number;
-  userDisplayName: string | null;
+  userDisplayName?: string | null;
 }) {
   const tCommon = useTranslations('common');
   const tHeader = useTranslations('header');
   const locale = useLocale() as Locale;
   const pathname = usePathname();
   const router = useRouter();
+
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuContainerRef = useRef<HTMLDivElement>(null);
+
   const [isChangingLang, startLangTransition] = useTransition();
   const [isLoggingOut, startLogoutTransition] = useTransition();
+
+  useEffect(() => {
+    setMenuOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+
+    function handlePointerDown(event: MouseEvent | TouchEvent) {
+      if (
+        menuContainerRef.current &&
+        !menuContainerRef.current.contains(event.target as Node)
+      ) {
+        setMenuOpen(false);
+      }
+    }
+
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setMenuOpen(false);
+      }
+    }
+
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('touchstart', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('touchstart', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [menuOpen]);
 
   function handleLanguageSwitch(nextLocale: Locale) {
     if (nextLocale === locale) return;
@@ -36,6 +72,7 @@ export function Header({
   }
 
   function handleLogOut() {
+    setMenuOpen(false);
     startLogoutTransition(async () => {
       await logOutAction();
     });
@@ -133,32 +170,102 @@ export function Header({
               aria-hidden="true"
             />
 
-            <Link
-              href="/profile"
-              aria-label={tHeader('profileAria')}
-              aria-current={isOnProfile ? 'page' : undefined}
-              className={`max-w-[96px] truncate py-1 text-sm transition-colors sm:max-w-[180px] ${
-                isOnProfile
-                  ? 'border-b-2 border-accent font-semibold text-accent'
-                  : 'text-text hover:text-accent'
-              }`}
-            >
-              {userDisplayName}
-            </Link>
+            <div ref={menuContainerRef} className="relative">
+              <button
+                type="button"
+                onClick={() => setMenuOpen((prev) => !prev)}
+                aria-label={tHeader('settingsAria')}
+                aria-haspopup="menu"
+                aria-expanded={menuOpen}
+                className={`inline-flex h-10 w-10 items-center justify-center rounded-md border transition-colors ${
+                  menuOpen || isOnProfile
+                    ? 'border-accent bg-soft-accent text-accent'
+                    : 'border-border bg-card text-text hover:border-accent/60 hover:text-accent'
+                }`}
+              >
+                <Settings className="h-4 w-4" aria-hidden="true" />
+              </button>
 
-            <span
-              className="h-4 w-px shrink-0 bg-border"
-              aria-hidden="true"
-            />
+              {menuOpen && (
+                <div
+                  role="menu"
+                  aria-label={tHeader('settingsMenuAria')}
+                  className="absolute right-0 mt-2 w-56 rounded-lg border border-border bg-card py-1.5 shadow-sm"
+                >
+                  <Link
+                    href="/profile?section=profile"
+                    role="menuitem"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex min-h-10 items-center px-4 py-2 text-sm text-text transition-colors hover:bg-soft-accent hover:text-accent"
+                  >
+                    {tHeader('menu.profile')}
+                  </Link>
+                  <Link
+                    href="/profile?section=preferences"
+                    role="menuitem"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex min-h-10 items-center px-4 py-2 text-sm text-text transition-colors hover:bg-soft-accent hover:text-accent"
+                  >
+                    {tHeader('menu.preferences')}
+                  </Link>
+                  <Link
+                    href="/profile?section=password"
+                    role="menuitem"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex min-h-10 items-center px-4 py-2 text-sm text-text transition-colors hover:bg-soft-accent hover:text-accent"
+                  >
+                    {tHeader('menu.changePassword')}
+                  </Link>
+                  <div
+                    role="menuitem"
+                    aria-disabled="true"
+                    className="flex min-h-10 items-center justify-between px-4 py-2 text-sm text-muted"
+                  >
+                    <span>{tHeader('menu.feedback')}</span>
+                    <span className="rounded-sm border border-border bg-bg px-1.5 py-0.5 text-[11px] text-muted">
+                      {tHeader('menu.feedbackSoon')}
+                    </span>
+                  </div>
 
-            <button
-              type="button"
-              onClick={handleLogOut}
-              disabled={isLoggingOut}
-              className="shrink-0 py-1 text-sm text-muted transition-colors hover:text-text disabled:opacity-50"
-            >
-              {isLoggingOut ? tCommon('loggingOut') : tCommon('logOut')}
-            </button>
+                  <div
+                    role="separator"
+                    className="my-1.5 border-t border-border"
+                  />
+
+                  <Link
+                    href="/privacy"
+                    role="menuitem"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex min-h-10 items-center px-4 py-2 text-sm text-text transition-colors hover:bg-soft-accent hover:text-accent"
+                  >
+                    {tHeader('menu.privacy')}
+                  </Link>
+                  <Link
+                    href="/terms"
+                    role="menuitem"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex min-h-10 items-center px-4 py-2 text-sm text-text transition-colors hover:bg-soft-accent hover:text-accent"
+                  >
+                    {tHeader('menu.terms')}
+                  </Link>
+
+                  <div
+                    role="separator"
+                    className="my-1.5 border-t border-border"
+                  />
+
+                  <button
+                    type="button"
+                    role="menuitem"
+                    onClick={handleLogOut}
+                    disabled={isLoggingOut}
+                    className="flex min-h-10 w-full items-center px-4 py-2 text-left text-sm text-error transition-colors hover:bg-error-soft disabled:opacity-50"
+                  >
+                    {isLoggingOut ? tCommon('loggingOut') : tCommon('logOut')}
+                  </button>
+                </div>
+              )}
+            </div>
           </nav>
         ) : (
           languageSwitch
