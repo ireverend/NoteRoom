@@ -9,6 +9,7 @@ import {
   updateCommentAction,
   type CommentErrorKey,
 } from '@/app/actions/comments';
+import { AnonymousToggle } from '@/components/AnonymousToggle';
 import { ReportForm } from '@/components/ReportControl';
 import type { Locale } from '@/i18n/config';
 import type { PostComment } from '@/lib/types';
@@ -508,23 +509,15 @@ export function CommentSection({
                 </button>
               </div>
 
-              <label className="flex cursor-pointer items-start gap-2.5 text-xs">
-                <input
-                  type="checkbox"
-                  checked={isAnonymous}
-                  disabled={isSubmitting}
-                  onChange={(e) => setIsAnonymous(e.target.checked)}
-                  className="mt-0.5 h-3.5 w-3.5 shrink-0 accent-accent"
-                />
-                <span className="space-y-0.5">
-                  <span className="font-medium text-text">
-                    {tComments('postAnonymously')}
-                  </span>{' '}
-                  <span className="text-muted">
-                    — {tComments('anonymousAdminNote')}
-                  </span>
-                </span>
-              </label>
+              <AnonymousToggle
+                checked={isAnonymous}
+                disabled={isSubmitting}
+                onChange={setIsAnonymous}
+                label={tComments('postAnonymously')}
+                infoMessage={tComments('anonymousAdminNote')}
+                infoAriaLabel={tComments('anonymousInfoAria')}
+                compact
+              />
 
               {draft.length >= 1600 && (
                 <p

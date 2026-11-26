@@ -10,6 +10,7 @@ import {
   deletePostAction,
   type UploadedFilePayload,
 } from '@/app/actions/posts';
+import { AnonymousToggle } from '@/components/AnonymousToggle';
 import { prepareFileForUpload } from '@/lib/image-resize';
 import { createClient } from '@/lib/supabase/client';
 import {
@@ -420,23 +421,14 @@ export function PostComposer({
 
       {/* Anonymous switch */}
       <div className="border-t border-border pt-4">
-        <label className="flex cursor-pointer items-start gap-3">
-          <input
-            type="checkbox"
-            checked={isAnonymous}
-            disabled={isBusy}
-            onChange={(e) => setIsAnonymous(e.target.checked)}
-            className="mt-0.5 h-4 w-4 shrink-0 accent-accent"
-          />
-          <span className="space-y-0.5">
-            <span className="block text-sm font-medium text-text">
-              {tPosts('postAnonymously')}
-            </span>
-            <span className="block text-xs text-muted">
-              {tPosts('anonymousAdminNote')}
-            </span>
-          </span>
-        </label>
+        <AnonymousToggle
+          checked={isAnonymous}
+          disabled={isBusy}
+          onChange={setIsAnonymous}
+          label={tPosts('postAnonymously')}
+          infoMessage={tPosts('anonymousAdminNote')}
+          infoAriaLabel={tPosts('anonymousInfoAria')}
+        />
       </div>
 
       {errorKey && (

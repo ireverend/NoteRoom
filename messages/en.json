@@ -144,6 +144,7 @@
       "authorNameAnonymous": "{name} (anonymous)",
       "postAnonymously": "Post anonymously",
       "anonymousAdminNote": "Admins can see who posted anonymously.",
+      "anonymousInfoAria": "More info about posting anonymously",
       "categoryLabel": "Category",
       "categories": {
         "lecture_notes": "Lecture notes",
@@ -208,6 +209,7 @@
       "authorNameAnonymous": "{name} (anonymous)",
       "postAnonymously": "Post anonymously",
       "anonymousAdminNote": "Admins can see who posted anonymously.",
+      "anonymousInfoAria": "More info about posting anonymously",
       "editedLabel": "edited",
       "inputLabel": "Write a comment",
       "placeholder": "Write a comment...",

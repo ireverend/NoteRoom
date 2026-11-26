@@ -144,6 +144,7 @@
       "authorNameAnonymous": "{name} (anonim)",
       "postAnonymously": "Anonim olarak paylaş",
       "anonymousAdminNote": "Yöneticiler anonim paylaşım yapanı görebilir.",
+      "anonymousInfoAria": "Anonim paylaşım hakkında bilgi",
       "categoryLabel": "Kategori",
       "categories": {
         "lecture_notes": "Ders notları",
@@ -208,6 +209,7 @@
       "authorNameAnonymous": "{name} (anonim)",
       "postAnonymously": "Anonim olarak paylaş",
       "anonymousAdminNote": "Yöneticiler anonim paylaşım yapanı görebilir.",
+      "anonymousInfoAria": "Anonim paylaşım hakkında bilgi",
       "editedLabel": "düzenlendi",
       "inputLabel": "Yorum yaz",
       "placeholder": "Bir yorum yazın...",
