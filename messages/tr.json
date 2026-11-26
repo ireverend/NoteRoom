@@ -191,6 +191,30 @@
         "updateFailed": "Değişiklikler kaydedilemedi. Lütfen tekrar deneyin.",
         "deleteFailed": "Paylaşım silinemedi. Lütfen tekrar deneyin."
       }
+    },
+    "comments": {
+      "count": "{count} yorum",
+      "empty": "Henüz yorum yok.",
+      "fallbackAuthor": "Üye",
+      "editedLabel": "düzenlendi",
+      "inputLabel": "Yorum yaz",
+      "placeholder": "Bir yorum yazın...",
+      "send": "Gönder",
+      "sending": "Gönderiliyor...",
+      "edit": "Düzenle",
+      "editLabel": "Yorumu düzenle",
+      "delete": "Sil",
+      "deleting": "Siliniyor...",
+      "deleteConfirmMessage": "Bu yorum silinsin mi?",
+      "deleteConfirmButton": "Sil",
+      "errors": {
+        "bodyRequired": "Göndermeden önce bir yorum yazın.",
+        "bodyTooLong": "Yorumlar en fazla 2.000 karakter olabilir.",
+        "rateLimited": "Saatlik 30 yorum sınırına ulaştınız. Lütfen biraz bekleyip tekrar deneyin.",
+        "createFailed": "Yorum eklenemedi. Lütfen tekrar deneyin.",
+        "updateFailed": "Yorum güncellenemedi. Lütfen tekrar deneyin.",
+        "deleteFailed": "Yorum silinemedi. Lütfen tekrar deneyin."
+      }
     }
   },
   "admin": {

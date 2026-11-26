@@ -15,6 +15,7 @@ import {
   updatePostAction,
   type UploadedFilePayload,
 } from '@/app/actions/posts';
+import { CommentSection } from '@/components/CommentSection';
 import type { Locale } from '@/i18n/config';
 import { prepareFileForUpload } from '@/lib/image-resize';
 import { createClient } from '@/lib/supabase/client';
@@ -718,6 +719,15 @@ export function PostItem({
           })}
         </ul>
       )}
+      {/* Comments thread */}
+      <CommentSection
+        courseId={courseId}
+        postId={post.id}
+        initialComments={post.comments}
+        currentUserId={currentUserId}
+        isMember={isMember}
+        isAdmin={isAdmin}
+      />
     </article>
   );
 }

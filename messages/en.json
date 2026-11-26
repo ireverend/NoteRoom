@@ -191,6 +191,30 @@
         "updateFailed": "Could not save changes. Please try again.",
         "deleteFailed": "Could not delete post. Please try again."
       }
+    },
+    "comments": {
+      "count": "{count, plural, one {# comment} other {# comments}}",
+      "empty": "No comments yet.",
+      "fallbackAuthor": "Member",
+      "editedLabel": "edited",
+      "inputLabel": "Write a comment",
+      "placeholder": "Write a comment...",
+      "send": "Send",
+      "sending": "Sending...",
+      "edit": "Edit",
+      "editLabel": "Edit comment",
+      "delete": "Delete",
+      "deleting": "Deleting...",
+      "deleteConfirmMessage": "Delete this comment?",
+      "deleteConfirmButton": "Delete",
+      "errors": {
+        "bodyRequired": "Please write a comment before sending.",
+        "bodyTooLong": "Comments must be 2,000 characters or fewer.",
+        "rateLimited": "You have reached the limit of 30 comments per hour. Please wait a bit before commenting again.",
+        "createFailed": "Could not post comment. Please try again.",
+        "updateFailed": "Could not update comment. Please try again.",
+        "deleteFailed": "Could not delete comment. Please try again."
+      }
     }
   },
   "admin": {
