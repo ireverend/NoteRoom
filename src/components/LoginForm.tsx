@@ -10,7 +10,11 @@ import { isValidEmailFormat } from '@/lib/validation';
 import { useFont } from '@/components/FontProvider';
 import { useTheme } from '@/components/ThemeProvider';
 
-export function LoginForm() {
+export function LoginForm({
+  accountDeleted = false,
+}: {
+  accountDeleted?: boolean;
+}) {
   const tAuth = useTranslations('auth');
   const tLogin = useTranslations('auth.login');
   const tErrors = useTranslations('auth.errors');
@@ -72,6 +76,15 @@ export function LoginForm() {
           {tLogin('subtitle')}
         </p>
       </div>
+
+      {accountDeleted && !errorKey && (
+        <div
+          role="status"
+          className="mb-6 border-l-2 border-accent bg-soft-accent px-4 py-3 text-sm text-text"
+        >
+          {tLogin('accountDeleted')}
+        </div>
+      )}
 
       {errorKey && (
         <div

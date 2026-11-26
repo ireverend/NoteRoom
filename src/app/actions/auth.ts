@@ -32,6 +32,7 @@ export type AuthErrorKey =
   | 'emailNotAllowed'
   | 'passwordTooShort'
   | 'passwordsDoNotMatch'
+  | 'termsRequired'
   | 'invalidCredentials'
   | 'emailNotConfirmed'
   | 'invalidOtp'
@@ -208,6 +209,7 @@ export async function signUpAction(input: {
   password: string;
   confirmPassword: string;
   displayName: string;
+  acceptedTerms: boolean;
 }): Promise<SignUpResult> {
   if (!isSupabaseConfigured()) {
     return { ok: false, errorKey: 'supabaseNotConfigured' };
@@ -228,6 +230,10 @@ export async function signUpAction(input: {
     return { ok: false, errorKey: 'passwordsDoNotMatch' };
   }
 
+  if (!input.acceptedTerms) {
+    return { ok: false, errorKey: 'termsRequired' };
+  }
+
   const cookieStore = await cookies();
   const localeCookie = cookieStore.get(LOCALE_COOKIE_NAME)?.value;
   const preferredLanguage: Locale = isValidLocale(localeCookie)
@@ -244,6 +250,8 @@ export async function signUpAction(input: {
     ? fontCookie
     : DEFAULT_FONT;
 
+  const acceptedTermsAt = new Date().toISOString();
+
   // The database trigger on auth.users enforces @stu.aydin.edu.tr OR public.allowed_signup_emails.
   // The app never reads allowed_signup_emails directly.
   const supabase = await createClient();
@@ -256,6 +264,7 @@ export async function signUpAction(input: {
         preferred_language: preferredLanguage,
         theme: preferredTheme,
         font: preferredFont,
+        accepted_terms_at: acceptedTermsAt,
       },
     },
   });

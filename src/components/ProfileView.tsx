@@ -4,6 +4,11 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState, useTransition } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
+import { Eye, EyeOff } from 'lucide-react';
+import {
+  deleteAccountAction,
+  type DeleteAccountErrorKey,
+} from '@/app/actions/account';
 import {
   setLanguageAction,
   updateProfileAction,
@@ -20,7 +25,7 @@ import {
   type UserRole,
 } from '@/lib/types';
 
-type ProfileSection = 'profile' | 'preferences';
+type ProfileSection = 'profile' | 'preferences' | 'privacy';
 
 export function ProfileView({
   email,
@@ -38,6 +43,7 @@ export function ProfileView({
   const tProfile = useTranslations('profile');
   const tDetails = useTranslations('profile.details');
   const tPrefs = useTranslations('profile.preferences');
+  const tPrivacy = useTranslations('profile.privacy');
   const tCommon = useTranslations('common');
   const locale = useLocale() as Locale;
   const router = useRouter();
@@ -61,8 +67,18 @@ export function ProfileView({
   const [profileDebugError, setProfileDebugError] = useState<string | null>(null);
   const [prefError, setPrefError] = useState<string | null>(null);
 
+  const [showDeleteForm, setShowDeleteForm] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [deletePassword, setDeletePassword] = useState('');
+  const [showDeletePassword, setShowDeletePassword] = useState(false);
+  const [adminAcknowledged, setAdminAcknowledged] = useState(false);
+  const [deleteErrorKey, setDeleteErrorKey] =
+    useState<DeleteAccountErrorKey | null>(null);
+  const [deleteDebugError, setDeleteDebugError] = useState<string | null>(null);
+
   const [isSavingProfile, startProfileTransition] = useTransition();
   const [isChangingLang, startLangTransition] = useTransition();
+  const [isDeletingAccount, startDeleteTransition] = useTransition();
 
   const hasProfileChanges =
     displayName.trim() !== savedValues.displayName ||
@@ -128,9 +144,53 @@ export function ProfileView({
     }
   }
 
+  function handleDeleteAccount(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setDeleteErrorKey(null);
+    setDeleteDebugError(null);
+
+    if (role === 'admin' && !adminAcknowledged) {
+      setDeleteErrorKey('adminAckRequired');
+      return;
+    }
+
+    if (deleteConfirmText.trim() !== 'DELETE') {
+      setDeleteErrorKey('confirmRequired');
+      return;
+    }
+
+    if (!deletePassword) {
+      setDeleteErrorKey('passwordRequired');
+      return;
+    }
+
+    startDeleteTransition(async () => {
+      const result = await deleteAccountAction({
+        confirmText: deleteConfirmText,
+        password: deletePassword,
+        adminAcknowledged,
+      });
+
+      if (result && !result.ok) {
+        setDeleteErrorKey(result.errorKey ?? 'deleteFailed');
+        setDeleteDebugError(result.debugMessage ?? null);
+      }
+    });
+  }
+
   const sections: { id: ProfileSection; label: string }[] = [
     { id: 'profile', label: tProfile('tabs.profile') },
     { id: 'preferences', label: tProfile('tabs.preferences') },
+    { id: 'privacy', label: tProfile('tabs.privacy') },
+  ];
+
+  const deleteItems = [
+    tPrivacy('deleteItems.account'),
+    tPrivacy('deleteItems.profile'),
+    tPrivacy('deleteItems.memberships'),
+    tPrivacy('deleteItems.postsAndComments'),
+    tPrivacy('deleteItems.files'),
+    tPrivacy('deleteItems.reports'),
   ];
 
   const themeChoices: { value: ThemePreference; label: string }[] = [
@@ -335,7 +395,7 @@ export function ProfileView({
                 </div>
               </form>
             </section>
-          ) : (
+          ) : activeSection === 'preferences' ? (
             <section className="space-y-8">
               <div>
                 <h2 className="text-xl font-semibold text-text">
@@ -484,6 +544,218 @@ export function ProfileView({
                     );
                   })}
                 </div>
+              </div>
+            </section>
+          ) : (
+            <section className="space-y-8">
+              <div>
+                <h2 className="text-xl font-semibold text-text">
+                  {tPrivacy('heading')}
+                </h2>
+                <p className="mt-1 text-sm text-muted">
+                  {tPrivacy('description')}
+                </p>
+              </div>
+
+              <div className="border-t border-border pt-6 text-sm text-muted">
+                <p>{tPrivacy('legalLinksIntro')}</p>
+                <div className="mt-3 flex flex-wrap gap-5">
+                  <Link
+                    href="/privacy"
+                    className="font-semibold text-accent underline-offset-4 hover:underline"
+                  >
+                    {tPrivacy('privacyPolicy')}
+                  </Link>
+                  <Link
+                    href="/terms"
+                    className="font-semibold text-accent underline-offset-4 hover:underline"
+                  >
+                    {tPrivacy('termsOfUse')}
+                  </Link>
+                </div>
+              </div>
+
+              <div className="space-y-5 border-t border-border pt-6">
+                <div>
+                  <h3 className="text-base font-semibold text-error">
+                    {tPrivacy('deleteHeading')}
+                  </h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-muted">
+                    {tPrivacy('deleteIntro')}
+                  </p>
+                </div>
+
+                <div className="rounded-lg border border-border bg-card p-4 text-sm">
+                  <p className="font-medium text-text">
+                    {tPrivacy('deleteListHeading')}
+                  </p>
+                  <ul className="mt-2 list-disc space-y-1 pl-5 text-muted">
+                    {deleteItems.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                </div>
+
+                {role === 'admin' && (
+                  <div
+                    role="alert"
+                    className="space-y-1.5 border-l-2 border-error bg-error-soft px-4 py-3 text-sm text-error"
+                  >
+                    <p className="font-semibold">
+                      {tPrivacy('adminWarningTitle')}
+                    </p>
+                    <p className="leading-relaxed">
+                      {tPrivacy('adminWarningBody')}
+                    </p>
+                  </div>
+                )}
+
+                {!showDeleteForm ? (
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowDeleteForm(true);
+                        setDeleteErrorKey(null);
+                        setDeleteDebugError(null);
+                      }}
+                      className="min-h-11 rounded-md border border-error bg-card px-4 py-2.5 text-sm font-semibold text-error transition-colors hover:bg-error-soft"
+                    >
+                      {tPrivacy('deleteButton')}
+                    </button>
+                  </div>
+                ) : (
+                  <form
+                    onSubmit={handleDeleteAccount}
+                    className="space-y-5 rounded-lg border border-error/40 bg-card p-5"
+                    noValidate
+                  >
+                    {deleteErrorKey && (
+                      <div
+                        role="alert"
+                        className="space-y-1 border-l-2 border-error bg-error-soft px-4 py-3 text-sm text-error"
+                      >
+                        <p>{tPrivacy(`errors.${deleteErrorKey}`)}</p>
+                        {deleteDebugError && (
+                          <p className="font-mono text-xs opacity-80">
+                            {deleteDebugError}
+                          </p>
+                        )}
+                      </div>
+                    )}
+
+                    {role === 'admin' && (
+                      <label
+                        htmlFor="delete-admin-ack"
+                        className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-error"
+                      >
+                        <input
+                          id="delete-admin-ack"
+                          type="checkbox"
+                          checked={adminAcknowledged}
+                          onChange={(e) => {
+                            setAdminAcknowledged(e.target.checked);
+                            if (deleteErrorKey === 'adminAckRequired' && e.target.checked) {
+                              setDeleteErrorKey(null);
+                            }
+                          }}
+                          className="mt-1 h-4 w-4 shrink-0 rounded-xs border-error accent-error"
+                        />
+                        <span>{tPrivacy('adminAcknowledgeLabel')}</span>
+                      </label>
+                    )}
+
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="delete-confirm-text"
+                        className="block text-sm font-medium text-text"
+                      >
+                        {tPrivacy('confirmLabel')}
+                      </label>
+                      <input
+                        id="delete-confirm-text"
+                        type="text"
+                        autoComplete="off"
+                        spellCheck={false}
+                        value={deleteConfirmText}
+                        onChange={(e) => setDeleteConfirmText(e.target.value)}
+                        placeholder={tPrivacy('confirmPlaceholder')}
+                        className="block min-h-11 w-full rounded-md border border-border bg-bg px-3.5 py-2.5 text-base text-text placeholder:text-muted/70 focus:border-error focus:outline-none sm:text-sm"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <label
+                        htmlFor="delete-password"
+                        className="block text-sm font-medium text-text"
+                      >
+                        {tPrivacy('passwordLabel')}
+                      </label>
+                      <div className="relative">
+                        <input
+                          id="delete-password"
+                          type={showDeletePassword ? 'text' : 'password'}
+                          autoComplete="current-password"
+                          value={deletePassword}
+                          onChange={(e) => setDeletePassword(e.target.value)}
+                          placeholder={tPrivacy('passwordPlaceholder')}
+                          className="block min-h-11 w-full rounded-md border border-border bg-bg py-2.5 pl-3.5 pr-11 text-base text-text placeholder:text-muted/70 focus:border-error focus:outline-none sm:text-sm"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setShowDeletePassword((prev) => !prev)
+                          }
+                          aria-label={
+                            showDeletePassword
+                              ? tCommon('hidePassword')
+                              : tCommon('showPassword')
+                          }
+                          className="absolute inset-y-0 right-0 flex w-11 items-center justify-center text-muted transition-colors hover:text-text"
+                        >
+                          {showDeletePassword ? (
+                            <EyeOff className="h-4 w-4" aria-hidden="true" />
+                          ) : (
+                            <Eye className="h-4 w-4" aria-hidden="true" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-wrap items-center gap-3 pt-1">
+                      <button
+                        type="submit"
+                        disabled={
+                          isDeletingAccount ||
+                          deleteConfirmText.trim() !== 'DELETE' ||
+                          !deletePassword ||
+                          (role === 'admin' && !adminAcknowledged)
+                        }
+                        className="min-h-11 rounded-md bg-error px-5 py-2.5 text-sm font-semibold text-on-accent transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+                      >
+                        {isDeletingAccount
+                          ? tPrivacy('deleting')
+                          : tPrivacy('confirmSubmit')}
+                      </button>
+
+                      <button
+                        type="button"
+                        disabled={isDeletingAccount}
+                        onClick={() => {
+                          setShowDeleteForm(false);
+                          setDeleteConfirmText('');
+                          setDeletePassword('');
+                          setAdminAcknowledged(false);
+                          setDeleteErrorKey(null);
+                          setDeleteDebugError(null);
+                        }}
+                        className="min-h-11 rounded-md border border-border bg-bg px-4 py-2.5 text-sm font-medium text-muted transition-colors hover:text-text disabled:opacity-50"
+                      >
+                        {tPrivacy('cancelDelete')}
+                      </button>
+                    </div>
+                  </form>
+                )}
               </div>
             </section>
           )}

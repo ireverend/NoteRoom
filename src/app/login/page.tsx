@@ -1,5 +1,12 @@
 import { LoginForm } from '@/components/LoginForm';
 
-export default function LoginPage() {
-  return <LoginForm />;
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ deleted?: string }>;
+}) {
+  const params = await searchParams;
+  const accountDeleted = params.deleted === '1';
+
+  return <LoginForm accountDeleted={accountDeleted} />;
 }

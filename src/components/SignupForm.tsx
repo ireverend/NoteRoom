@@ -19,6 +19,7 @@ export function SignupForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [errorKey, setErrorKey] = useState<AuthErrorKey | null>(null);
   const [debugMessage, setDebugMessage] = useState<string | null>(null);
@@ -44,12 +45,18 @@ export function SignupForm() {
       return;
     }
 
+    if (!acceptedTerms) {
+      setErrorKey('termsRequired');
+      return;
+    }
+
     startTransition(async () => {
       const result = await signUpAction({
         email,
         password,
         confirmPassword,
         displayName,
+        acceptedTerms,
       });
 
       if (!result.ok || !result.email) {
@@ -186,6 +193,50 @@ export function SignupForm() {
             className="block min-h-11 w-full rounded-md border border-border bg-card px-3.5 py-2.5 text-base text-text placeholder:text-muted/70 focus:border-accent focus:outline-none sm:text-sm"
           />
         </div>
+
+        <label
+          htmlFor="signup-accept-terms"
+          className="flex cursor-pointer items-start gap-3 pt-1 text-sm leading-relaxed text-text"
+        >
+          <input
+            id="signup-accept-terms"
+            name="acceptedTerms"
+            type="checkbox"
+            required
+            checked={acceptedTerms}
+            onChange={(e) => {
+              setAcceptedTerms(e.target.checked);
+              if (errorKey === 'termsRequired' && e.target.checked) {
+                setErrorKey(null);
+              }
+            }}
+            className="mt-1 h-4 w-4 shrink-0 rounded-xs border-border accent-accent"
+          />
+          <span>
+            {tSignup.rich('termsAgree', {
+              privacy: (chunks) => (
+                <Link
+                  href="/privacy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-accent underline underline-offset-4 hover:opacity-80"
+                >
+                  {chunks}
+                </Link>
+              ),
+              terms: (chunks) => (
+                <Link
+                  href="/terms"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-accent underline underline-offset-4 hover:opacity-80"
+                >
+                  {chunks}
+                </Link>
+              ),
+            })}
+          </span>
+        </label>
 
         <button
           type="submit"

@@ -28,6 +28,105 @@
     "languageShortTr": "TR",
     "languageShortEn": "EN"
   },
+  "footer": {
+    "navAria": "Yasal sayfalar",
+    "privacy": "Gizlilik Politikası",
+    "terms": "Kullanım Koşulları"
+  },
+  "legal": {
+    "draftBadge": "Taslak — incelenecek",
+    "backToRooms": "Odalarıma dön",
+    "backToLogin": "Giriş sayfasına dön",
+    "alsoRead": "Ayrıca bakınız:",
+    "privacyLink": "Gizlilik Politikası",
+    "termsLink": "Kullanım Koşulları",
+    "privacy": {
+      "title": "Gizlilik Politikası",
+      "intro": "Bu sayfa NoteRoom'un hangi bilgileri sakladığını, neden sakladığını, nerede tuttuğunu ve verilerinizi nasıl silebileceğinizi sade bir dille açıklar.",
+      "sections": {
+        "operator": {
+          "heading": "1. NoteRoom'u kim işletiyor",
+          "body": "NoteRoom, İstanbul Aydın Üniversitesi öğrencileri için [YOUR FULL NAME] tarafından yürütülen bağımsız bir öğrenci projesidir. Gizlilikle ilgili her türlü soru ve talebiniz için [CONTACT EMAIL] adresine yazabilirsiniz."
+        },
+        "data": {
+          "heading": "2. Hangi verileri saklıyoruz",
+          "intro": "Hesap oluşturduğunuzda ve NoteRoom'u kullandığınızda yalnızca platformun çalışması için gereken bilgileri saklarız:",
+          "items": {
+            "email": "Üniversite e-posta adresiniz (öğrenci olduğunuzu doğrulamak ve giriş yapmanız için).",
+            "profile": "Görünen adınız ile isteğe bağlı olarak girdiğiniz bölüm ve sınıf bilginiz.",
+            "preferences": "Dil, tema (açık, koyu veya cihaz) ve yazı tipi tercihleriniz.",
+            "content": "Ders odalarında paylaştığınız gönderiler, yorumlar, fotoğraflar ve PDF dosyaları.",
+            "reports": "Gönderdiğiniz içerik bildirimleri (sebep ve isteğe bağlı not)."
+          }
+        },
+        "why": {
+          "heading": "3. Bu verileri neden saklıyoruz",
+          "body": "Bu veriler yalnızca öğrenci e-postanızı doğrulamak, ders odalarına katılmanızı sağlamak, paylaşılan notları ve yorumları göstermek, okuma tercihlerinizi hatırlamak, spam'i önlemek ve moderasyon bildirimlerini incelemek için kullanılır. Verilerinizi satmayız, reklam göstermeyiz ve pazarlama amacıyla paylaşmayız."
+        },
+        "services": {
+          "heading": "4. Verileriniz nerede tutuluyor",
+          "body": "Hesabınız, veritabanı kayıtlarınız ve yüklediğiniz dosyalar Supabase üzerinde (Frankfurt, Almanya — AB veri merkezinde) saklanır. Web sitesi Vercel üzerinde çalışır ve 6 haneli doğrulama e-postaları Resend aracılığıyla gönderilir."
+        },
+        "visibility": {
+          "heading": "5. E-postanızı ve anonim paylaşımları kim görebilir",
+          "emailPrivacy": "Diğer öğrenciler NoteRoom üzerinde e-posta adresinizi hiçbir yerde göremez.",
+          "anonymousNote": "Anonim paylaşım veya yorum yaptığınızda diğer öğrenciler yalnızca \"Anonim\" ifadesini görür. Kötüye kullanım, telif ihlali veya yasa dışı içeriklere müdahale edilebilmesi için anonim paylaşım yapanı yalnızca Yönetici görebilir."
+        },
+        "retention": {
+          "heading": "6. Verileriniz ne kadar süre saklanır",
+          "body": "Verileriniz hesabınız açık kaldığı sürece veya siz ilgili paylaşımı, yorumu, dosyayı ya da hesabınızın tamamını silene kadar saklanır."
+        },
+        "deletion": {
+          "heading": "7. Hesabınızı ve verilerinizi nasıl silebilirsiniz",
+          "body": "Hesabınızı istediğiniz zaman Hesap → Gizlilik → Hesabımı sil bölümünden kalıcı olarak silebilirsiniz. Bu işlem giriş hesabınızı, profilinizi, ders üyeliklerinizi, anonim olanlar dahil tüm paylaşım ve yorumlarınızı, yüklediğiniz tüm dosyaları ve gönderdiğiniz bildirimleri kalıcı olarak siler. Dilerseniz [CONTACT EMAIL] adresine yazarak da silme talebinde bulunabilirsiniz."
+        },
+        "kvkk": {
+          "heading": "8. KVKK (6698 sayılı Kanun) kapsamındaki haklarınız",
+          "intro": "6698 sayılı Kişisel Verilerin Korunması Kanunu'nun 11. maddesi uyarınca şu haklara sahipsiniz:",
+          "rights": {
+            "learn": "Kişisel verilerinizin işlenip işlenmediğini öğrenme.",
+            "info": "Kişisel verileriniz işlenmişse buna ilişkin bilgi talep etme.",
+            "purpose": "Kişisel verilerinizin işlenme amacını ve bunların amacına uygun kullanılıp kullanılmadığını öğrenme.",
+            "thirdParties": "Yurt içinde veya yurt dışında kişisel verilerinizin aktarıldığı üçüncü kişileri bilme.",
+            "correct": "Eksik veya yanlış işlenmiş kişisel verilerinizin düzeltilmesini isteme.",
+            "delete": "Kişisel verilerinizin silinmesini veya yok edilmesini isteme.",
+            "object": "Otomatik sistemlerle analiz sonucu aleyhinize bir sonucun ortaya çıkmasına itiraz etme ve kanuna aykırı işleme sebebiyle zarara uğramanız hâlinde zararın giderilmesini talep etme."
+          },
+          "howToUse": "Bu haklarınızdan herhangi birini kullanmak için kayıtlı e-posta adresinizden talebinizi belirterek [CONTACT EMAIL] adresine e-posta gönderebilirsiniz. Başvurunuz en kısa sürede ve en geç yasal 30 günlük süre içinde yanıtlanır."
+        }
+      }
+    },
+    "terms": {
+      "title": "Kullanım Koşulları",
+      "intro": "NoteRoom'u kullanmanın temel kuralları aşağıdadır. Hesap oluşturarak bu kuralları kabul etmiş olursunuz.",
+      "sections": {
+        "eligibility": {
+          "heading": "1. NoteRoom'u kimler kullanabilir",
+          "body": "NoteRoom yalnızca @stu.aydin.edu.tr e-posta adresine (veya yönetici tarafından açıkça onaylanmış bir e-posta adresine) sahip İstanbul Aydın Üniversitesi öğrencileri içindir. Hesabınızı veya ders katılım kodlarını üniversite dışındaki kişilerle paylaşmayın."
+        },
+        "copyright": {
+          "heading": "2. Telif hakkı ve dosya paylaşımı",
+          "body": "Yalnızca kendi hazırladığınız veya paylaşma izniniz olan notları, fotoğrafları ve PDF dosyalarını yükleyin. Paylaşma hakkınız olmayan ücretli ders kitaplarını, telifli sınav kitapçıklarını veya diğer telif hakkı korumalı materyalleri yüklemeyin."
+        },
+        "conduct": {
+          "heading": "3. Saygılı kullanım",
+          "body": "Taciz, nefret söylemi, kişisel saldırı, başkasının yerine geçme, spam veya yasa dışı herhangi bir içerik paylaşmayın. Anonim paylaşım, dürüst ders soruları ve notlar içindir; diğer öğrencileri veya öğretim görevlilerini hedef almak için kullanılamaz."
+        },
+        "moderation": {
+          "heading": "4. Bildirimler, moderasyon ve hesap kaldırma",
+          "body": "Her ders üyesi kurallara aykırı paylaşım veya yorumları bildirebilir. Yöneticiler bildirilen içerikleri (anonim olanlar dahil) inceleyebilir, içeriği silebilir, üyeyi dersten çıkarabilir veya kötüye kullanım ya da tekrarlanan ihlallerde hesabı kaldırabilir."
+        },
+        "disclaimer": {
+          "heading": "5. Garanti verilmemesi",
+          "body": "NoteRoom öğrenciler tarafından yürütülen bir araçtır ve \"olduğu gibi\" sunulur. Kesintisiz hizmet, veri erişilebilirliği veya sınıf arkadaşlarınızın paylaştığı notların doğruluğu konusunda garanti verilmez. Kendi önemli ders notlarınızın yedeğini daima saklayın."
+        },
+        "contact": {
+          "heading": "6. İletişim",
+          "body": "NoteRoom, [YOUR FULL NAME] tarafından yürütülmektedir. Sorularınız, telif kaldırma talepleriniz veya moderasyon konularında [CONTACT EMAIL] adresine e-posta gönderebilirsiniz."
+        }
+      }
+    }
+  },
   "notFound": {
     "title": "Sayfa bulunamadı",
     "description": "Aradığınız sayfa mevcut değil veya erişilemiyor.",
@@ -55,11 +154,13 @@
       "noAccount": "NoteRoom'da yeni misin?",
       "createAccount": "Hesap oluştur",
       "unconfirmedPrompt": "E-posta adresiniz henüz doğrulanmadı.",
-      "goToVerify": "6 haneli doğrulama kodunu gir"
+      "goToVerify": "6 haneli doğrulama kodunu gir",
+      "accountDeleted": "Hesabınız ve tüm verileriniz kalıcı olarak silindi."
     },
     "signup": {
       "title": "Hesap oluştur",
       "subtitle": "@stu.aydin.edu.tr öğrenci e-postanız (veya onaylı bir e-posta) ile kayıt olun. Doğrulama için 6 haneli kod göndereceğiz.",
+      "termsAgree": "<privacy>Gizlilik Politikası</privacy>'nı ve <terms>Kullanım Koşulları</terms>'nı okudum.",
       "submit": "6 haneli kod gönder",
       "submitting": "Hesap oluşturuluyor...",
       "hasAccount": "Zaten hesabın var mı?",
@@ -87,6 +188,7 @@
       "emailNotAllowed": "Yalnızca @stu.aydin.edu.tr öğrenci e-postaları veya önceden onaylı e-posta adresleri kayıt olabilir.",
       "passwordTooShort": "Şifre en az 8 karakter olmalıdır.",
       "passwordsDoNotMatch": "Şifreler eşleşmiyor.",
+      "termsRequired": "Kayıt olmadan önce lütfen Gizlilik Politikası ve Kullanım Koşulları'nı okuyup onaylayın.",
       "invalidCredentials": "E-posta veya şifre hatalı.",
       "emailNotConfirmed": "Lütfen önce e-postanızı 6 haneli kodla doğrulayın.",
       "invalidOtp": "Kod geçersiz veya süresi dolmuş. 6 haneyi kontrol edin ya da yeni kod isteyin.",
@@ -143,7 +245,7 @@
       "authorYouAnonymous": "Sen (anonim)",
       "authorNameAnonymous": "{name} (anonim)",
       "postAnonymously": "Anonim olarak paylaş",
-      "anonymousAdminNote": "Yöneticiler anonim paylaşım yapanı görebilir.",
+      "anonymousAdminNote": "Anonim paylaşım yapanı yalnızca Yönetici görebilir.",
       "anonymousInfoAria": "Anonim paylaşım hakkında bilgi",
       "categoryLabel": "Kategori",
       "categories": {
@@ -208,7 +310,7 @@
       "authorYouAnonymous": "Sen (anonim)",
       "authorNameAnonymous": "{name} (anonim)",
       "postAnonymously": "Anonim olarak paylaş",
-      "anonymousAdminNote": "Yöneticiler anonim paylaşım yapanı görebilir.",
+      "anonymousAdminNote": "Anonim paylaşım yapanı yalnızca Yönetici görebilir.",
       "anonymousInfoAria": "Anonim paylaşım hakkında bilgi",
       "editedLabel": "düzenlendi",
       "inputLabel": "Yorum yaz",
@@ -346,7 +448,8 @@
     "navAria": "Hesap bölümleri",
     "tabs": {
       "profile": "Profil",
-      "preferences": "Tercihler"
+      "preferences": "Tercihler",
+      "privacy": "Gizlilik"
     },
     "details": {
       "heading": "Profil",
@@ -403,6 +506,43 @@
       },
       "fontSample": "Her ders için düzenli notlar.",
       "saveError": "Tercih profilinize kaydedilemedi. Lütfen tekrar deneyin."
+    },
+    "privacy": {
+      "heading": "Gizlilik",
+      "description": "Politikalarımızı inceleyin veya NoteRoom hesabınızı ve verilerinizi kalıcı olarak silin.",
+      "legalLinksIntro": "NoteRoom'un verilerinizi nasıl işlediğini ve topluluk kurallarını inceleyin:",
+      "privacyPolicy": "Gizlilik Politikası",
+      "termsOfUse": "Kullanım Koşulları",
+      "deleteHeading": "Hesabımı sil",
+      "deleteIntro": "Hesabınızı silmek kalıcı bir işlemdir ve geri alınamaz. Aşağıdaki tüm verileriniz anında silinir.",
+      "deleteListHeading": "Kalıcı olarak silinecek veriler:",
+      "deleteItems": {
+        "account": "Giriş ve kimlik doğrulama hesabınız",
+        "profile": "Profil bilgileriniz ve tercihleriniz",
+        "memberships": "Tüm ders odası üyelikleriniz",
+        "postsAndComments": "Anonim olanlar dahil yazdığınız tüm paylaşım ve yorumlar",
+        "files": "Depolamaya yüklediğiniz tüm fotoğraf ve PDF dosyaları",
+        "reports": "Gönderdiğiniz tüm içerik bildirimleri"
+      },
+      "adminWarningTitle": "Yönetici hesabı uyarısı",
+      "adminWarningBody": "Şu anda Yönetici olarak giriş yaptınız. Bu hesabı silmek yönetici erişiminizi hemen kaldırır ve başka bir yönetici hesabı yoksa NoteRoom'u yöneticisiz bırakabilir.",
+      "adminAcknowledgeLabel": "Bunun bir Yönetici hesabı olduğunu ve silme işleminin geri alınamayacağını anlıyorum.",
+      "deleteButton": "Hesabımı sil",
+      "cancelDelete": "İptal",
+      "confirmLabel": "Onaylamak için DELETE yazın",
+      "confirmPlaceholder": "DELETE",
+      "passwordLabel": "Şifrenizi tekrar girin",
+      "passwordPlaceholder": "Mevcut şifreniz",
+      "confirmSubmit": "Hesabı kalıcı olarak sil",
+      "deleting": "Hesap siliniyor...",
+      "errors": {
+        "confirmRequired": "Onaylamak için lütfen büyük harflerle DELETE yazın.",
+        "passwordRequired": "Onaylamak için lütfen şifrenizi girin.",
+        "adminAckRequired": "Lütfen bir Yönetici hesabını sildiğinizi onaylayın.",
+        "wrongPassword": "Şifre hatalı. Hesabınız silinmedi.",
+        "storageCleanupFailed": "Yüklediğiniz dosyalar depolamadan silinemedi. Lütfen tekrar deneyin.",
+        "deleteFailed": "Hesabınız silinemedi. Lütfen tekrar deneyin."
+      }
     }
   }
 }

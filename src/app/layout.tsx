@@ -3,6 +3,7 @@ import { cookies } from 'next/headers';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale, getMessages, getTranslations } from 'next-intl/server';
 import { FontProvider } from '@/components/FontProvider';
+import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
 import { SetupBanner } from '@/components/SetupBanner';
 import { ThemeProvider } from '@/components/ThemeProvider';
@@ -157,6 +158,7 @@ export default async function RootLayout({
                   {!supabaseReady && <SetupBanner />}
                   {children}
                 </main>
+                <Footer />
               </div>
             </FontProvider>
           </ThemeProvider>
