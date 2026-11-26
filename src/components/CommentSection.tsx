@@ -9,6 +9,7 @@ import {
   updateCommentAction,
   type CommentErrorKey,
 } from '@/app/actions/comments';
+import { ReportForm } from '@/components/ReportControl';
 import type { Locale } from '@/i18n/config';
 import type { PostComment } from '@/lib/types';
 import { MAX_COMMENT_BODY_LENGTH } from '@/lib/validation';
@@ -30,6 +31,7 @@ export function CommentSection({
   courseId,
   postId,
   initialComments,
+  initialReportedCommentIds,
   currentUserId,
   isMember,
   isAdmin,
@@ -37,16 +39,29 @@ export function CommentSection({
   courseId: string;
   postId: string;
   initialComments: PostComment[];
+  initialReportedCommentIds: string[];
   currentUserId: string;
   isMember: boolean;
   isAdmin: boolean;
 }) {
   const tComments = useTranslations('room.comments');
+  const tReport = useTranslations('report');
   const tCommon = useTranslations('common');
   const locale = useLocale() as Locale;
 
   const [comments, setComments] = useState<PostComment[]>(initialComments);
   const [isOpen, setIsOpen] = useState(false);
+
+  // Report state (own reports only)
+  const [reportedIds, setReportedIds] = useState<string[]>(
+    initialReportedCommentIds
+  );
+  const [reportingCommentId, setReportingCommentId] = useState<string | null>(
+    null
+  );
+  const [justReportedCommentId, setJustReportedCommentId] = useState<
+    string | null
+  >(null);
 
   // Composer state
   const [draft, setDraft] = useState('');
@@ -219,6 +234,9 @@ export function CommentSection({
                 const isAuthor = comment.author_id === currentUserId;
                 const canEdit = isAuthor && isMember;
                 const canDelete = isAuthor || isAdmin;
+                const canReport = isMember && !isAuthor;
+                const hasReportedThis = reportedIds.includes(comment.id);
+                const isReportingThis = reportingCommentId === comment.id;
                 const isEditingThis = editingId === comment.id;
                 const isDeletingThis = confirmingDeleteId === comment.id;
                 const isEdited =
@@ -322,33 +340,83 @@ export function CommentSection({
                             )}
                           </div>
 
-                          {(canEdit || canDelete) && !isDeletingThis && (
-                            <div className="flex shrink-0 items-center gap-3 text-xs">
-                              {canEdit && (
-                                <button
-                                  type="button"
-                                  onClick={() => startEdit(comment)}
-                                  className="text-muted underline-offset-4 transition-colors hover:text-accent hover:underline"
-                                >
-                                  {tComments('edit')}
-                                </button>
-                              )}
-                              {canDelete && (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setDeleteErrorKey(null);
-                                    setEditingId(null);
-                                    setConfirmingDeleteId(comment.id);
-                                  }}
-                                  className="text-muted underline-offset-4 transition-colors hover:text-error hover:underline"
-                                >
-                                  {tComments('delete')}
-                                </button>
-                              )}
-                            </div>
-                          )}
+                          {(canEdit || canDelete || canReport) &&
+                            !isDeletingThis && (
+                              <div className="flex shrink-0 items-center gap-3 text-xs">
+                                {canEdit && (
+                                  <button
+                                    type="button"
+                                    onClick={() => startEdit(comment)}
+                                    className="text-muted underline-offset-4 transition-colors hover:text-accent hover:underline"
+                                  >
+                                    {tComments('edit')}
+                                  </button>
+                                )}
+                                {canReport &&
+                                  (hasReportedThis ? (
+                                    <span className="text-muted">
+                                      {tReport('reported')}
+                                    </span>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setJustReportedCommentId(null);
+                                        setReportingCommentId((prev) =>
+                                          prev === comment.id
+                                            ? null
+                                            : comment.id
+                                        );
+                                      }}
+                                      className="text-muted underline-offset-4 transition-colors hover:text-error hover:underline"
+                                    >
+                                      {tReport('button')}
+                                    </button>
+                                  ))}
+                                {canDelete && (
+                                  <button
+                                    type="button"
+                                    onClick={() => {
+                                      setDeleteErrorKey(null);
+                                      setEditingId(null);
+                                      setReportingCommentId(null);
+                                      setConfirmingDeleteId(comment.id);
+                                    }}
+                                    className="text-muted underline-offset-4 transition-colors hover:text-error hover:underline"
+                                  >
+                                    {tComments('delete')}
+                                  </button>
+                                )}
+                              </div>
+                            )}
                         </div>
+
+                        {canReport && isReportingThis && !hasReportedThis && (
+                          <ReportForm
+                            courseId={courseId}
+                            targetType="comment"
+                            targetId={comment.id}
+                            onSubmitted={() => {
+                              setReportedIds((prev) =>
+                                prev.includes(comment.id)
+                                  ? prev
+                                  : [...prev, comment.id]
+                              );
+                              setReportingCommentId(null);
+                              setJustReportedCommentId(comment.id);
+                            }}
+                            onCancel={() => setReportingCommentId(null)}
+                          />
+                        )}
+
+                        {justReportedCommentId === comment.id && (
+                          <div
+                            role="status"
+                            className="mt-2.5 border-l-2 border-accent bg-soft-accent px-3 py-2 text-xs text-text"
+                          >
+                            {tReport('submittedConfirmation')}
+                          </div>
+                        )}
 
                         {isDeletingThis && (
                           <div className="mt-2.5 space-y-2.5 rounded-md border border-border bg-card p-3 text-xs">

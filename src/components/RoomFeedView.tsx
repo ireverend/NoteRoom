@@ -19,6 +19,8 @@ export function RoomFeedView({
   courseName,
   memberCount,
   initialPosts,
+  reportedPostIds,
+  reportedCommentIds,
   currentUserId,
   isMember,
   isAdmin,
@@ -27,6 +29,8 @@ export function RoomFeedView({
   courseName: string;
   memberCount: number;
   initialPosts: RoomPost[];
+  reportedPostIds: string[];
+  reportedCommentIds: string[];
   currentUserId: string;
   isMember: boolean;
   isAdmin: boolean;
@@ -211,6 +215,8 @@ export function RoomFeedView({
               currentUserId={currentUserId}
               isMember={isMember}
               isAdmin={isAdmin}
+              initialReported={reportedPostIds.includes(post.id)}
+              reportedCommentIds={reportedCommentIds}
               onOpenPhotos={(photos, index) => setLightbox({ photos, index })}
             />
           ))}

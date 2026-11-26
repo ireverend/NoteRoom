@@ -332,8 +332,10 @@ function AdminCourseItem({ course }: { course: AdminCourse }) {
 
 export function AdminCoursesView({
   initialCourses,
+  openReportCount,
 }: {
   initialCourses: AdminCourse[];
+  openReportCount: number;
 }) {
   const tAdmin = useTranslations('admin');
   const router = useRouter();
@@ -384,7 +386,7 @@ export function AdminCoursesView({
 
   return (
     <section className="mx-auto w-full max-w-3xl">
-      <div className="mb-8 flex flex-col gap-2 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
+      <div className="mb-6 flex flex-col gap-2 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <h1 className="text-3xl font-normal tracking-tight text-text sm:text-4xl">
             {tAdmin('title')}
@@ -398,6 +400,31 @@ export function AdminCoursesView({
           {tAdmin('backToRooms')}
         </Link>
       </div>
+
+      {/* Admin section nav: Courses | Reports */}
+      <nav
+        aria-label={tAdmin('navAria')}
+        className="mb-8 flex gap-6 border-b border-border"
+      >
+        <Link
+          href="/admin"
+          aria-current="page"
+          className="-mb-px min-h-10 border-b-2 border-accent pb-2 text-sm font-semibold text-accent"
+        >
+          {tAdmin('tabs.courses')}
+        </Link>
+        <Link
+          href="/admin/reports"
+          className="-mb-px flex min-h-10 items-center gap-2 border-b-2 border-transparent pb-2 text-sm text-muted transition-colors hover:text-text"
+        >
+          <span>{tAdmin('tabs.reports')}</span>
+          {openReportCount > 0 && (
+            <span className="rounded-sm bg-error-soft px-1.5 py-0.5 text-xs font-semibold text-error">
+              {openReportCount}
+            </span>
+          )}
+        </Link>
+      </nav>
 
       {/* Create course */}
       <div className="border-b border-border pb-8">
