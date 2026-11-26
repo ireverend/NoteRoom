@@ -48,6 +48,13 @@ export const WEEK_ELIGIBLE_CATEGORIES: readonly PostCategory[] = [
   'lab',
 ];
 
+export const VOTE_TARGET_TYPES = ['post', 'comment'] as const;
+export type VoteTargetType = (typeof VOTE_TARGET_TYPES)[number];
+export type VoteValue = -1 | 0 | 1;
+
+export const FEED_SORT_OPTIONS = ['newest', 'top', 'bookmarked'] as const;
+export type FeedSortOption = (typeof FEED_SORT_OPTIONS)[number];
+
 export const REPORT_TARGET_TYPES = ['post', 'comment'] as const;
 export type ReportTargetType = (typeof REPORT_TARGET_TYPES)[number];
 
@@ -166,6 +173,8 @@ export interface PostComment {
   body: string;
   created_at: string;
   updated_at: string;
+  net_score: number;
+  user_vote: VoteValue;
 }
 
 export interface RoomPost {
@@ -181,6 +190,8 @@ export interface RoomPost {
   category: PostCategory;
   created_at: string;
   updated_at: string;
+  net_score: number;
+  user_vote: VoteValue;
   files: PostFile[];
   comments: PostComment[];
 }
@@ -228,6 +239,19 @@ export function isValidPostCategory(
 
 export function categorySupportsWeek(category: PostCategory): boolean {
   return WEEK_ELIGIBLE_CATEGORIES.includes(category);
+}
+
+export function isValidVoteTargetType(
+  value: string | undefined | null
+): value is VoteTargetType {
+  return value === 'post' || value === 'comment';
+}
+
+export function normalizeVoteValue(value: unknown): VoteValue {
+  const num = Number(value);
+  if (num === 1) return 1;
+  if (num === -1) return -1;
+  return 0;
 }
 
 export function isValidReportTargetType(

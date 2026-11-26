@@ -1,17 +1,20 @@
 'use client';
 
 import Link from 'next/link';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
+import { toggleBookmarkAction } from '@/app/actions/votes';
 import { LeaveRoomButton } from '@/components/LeaveRoomButton';
 import { PhotoLightbox } from '@/components/PhotoLightbox';
 import { PostComposer } from '@/components/PostComposer';
 import { PostItem } from '@/components/PostItem';
 import {
   POST_CATEGORIES,
+  type FeedSortOption,
   type PostCategory,
   type PostFile,
   type RoomPost,
+  type VoteValue,
 } from '@/lib/types';
 
 export function RoomFeedView({
@@ -21,6 +24,7 @@ export function RoomFeedView({
   initialPosts,
   reportedPostIds,
   reportedCommentIds,
+  initialBookmarkedPostIds,
   isMember,
   isAdmin,
 }: {
@@ -30,33 +34,134 @@ export function RoomFeedView({
   initialPosts: RoomPost[];
   reportedPostIds: string[];
   reportedCommentIds: string[];
+  initialBookmarkedPostIds: string[];
   isMember: boolean;
   isAdmin: boolean;
 }) {
   const tRoom = useTranslations('room');
   const tPosts = useTranslations('room.posts');
+  const tBookmarks = useTranslations('bookmarks');
 
+  const [posts, setPosts] = useState<RoomPost[]>(initialPosts);
   const [isComposerOpen, setIsComposerOpen] = useState(false);
   const [selectedCategory, setSelectedCategory] = useState<string>('');
   const [selectedWeek, setSelectedWeek] = useState<string>('');
+  const [sortBy, setSortBy] = useState<FeedSortOption>('newest');
+  const [bookmarkedIds, setBookmarkedIds] = useState<string[]>(
+    initialBookmarkedPostIds
+  );
+  const [pendingBookmarkIds, setPendingBookmarkIds] = useState<string[]>([]);
+  const [toast, setToast] = useState<{
+    id: number;
+    message: string;
+    isError?: boolean;
+  } | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
   const [lightbox, setLightbox] = useState<{
     photos: PostFile[];
     index: number;
   } | null>(null);
 
+  useEffect(() => {
+    setPosts(initialPosts);
+  }, [initialPosts]);
+
+  useEffect(() => {
+    setBookmarkedIds(initialBookmarkedPostIds);
+  }, [initialBookmarkedPostIds]);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
+
+  function showToast(message: string, isError = false) {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
+    setToast({ id: Date.now(), message, isError });
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast(null);
+      toastTimerRef.current = null;
+    }, 2400);
+  }
+
+  function handlePostVoteChange(
+    postId: string,
+    netScore: number,
+    userVote: VoteValue
+  ) {
+    setPosts((prev) =>
+      prev.map((post) =>
+        post.id === postId
+          ? { ...post, net_score: netScore, user_vote: userVote }
+          : post
+      )
+    );
+  }
+
+  async function handleToggleBookmark(postId: string) {
+    if (!isMember || pendingBookmarkIds.includes(postId)) return;
+
+    const currentlyBookmarked = bookmarkedIds.includes(postId);
+    const nextBookmarked = !currentlyBookmarked;
+
+    setBookmarkedIds((prev) =>
+      nextBookmarked
+        ? prev.includes(postId)
+          ? prev
+          : [...prev, postId]
+        : prev.filter((id) => id !== postId)
+    );
+    showToast(
+      nextBookmarked ? tBookmarks('toastAdded') : tBookmarks('toastRemoved')
+    );
+
+    setPendingBookmarkIds((prev) => [...prev, postId]);
+    const result = await toggleBookmarkAction({
+      courseId,
+      postId,
+      bookmarked: nextBookmarked,
+    });
+    setPendingBookmarkIds((prev) => prev.filter((id) => id !== postId));
+
+    if (!result.ok) {
+      setBookmarkedIds((prev) =>
+        currentlyBookmarked
+          ? prev.includes(postId)
+            ? prev
+            : [...prev, postId]
+          : prev.filter((id) => id !== postId)
+      );
+      showToast(tBookmarks('toastError'), true);
+    }
+  }
+
   const usedWeeks = useMemo(() => {
     const set = new Set<number>();
-    for (const post of initialPosts) {
+    for (const post of posts) {
       if (post.week !== null) {
         set.add(post.week);
       }
     }
     return Array.from(set).sort((a, b) => a - b);
-  }, [initialPosts]);
+  }, [posts]);
 
-  const filteredPosts = useMemo(() => {
-    return initialPosts.filter((post) => {
-      if (selectedCategory && post.category !== (selectedCategory as PostCategory)) {
+  const visiblePosts = useMemo(() => {
+    const bookmarkedSet = new Set(bookmarkedIds);
+
+    const filtered = posts.filter((post) => {
+      if (sortBy === 'bookmarked' && !bookmarkedSet.has(post.id)) {
+        return false;
+      }
+      if (
+        selectedCategory &&
+        post.category !== (selectedCategory as PostCategory)
+      ) {
         return false;
       }
       if (selectedWeek && post.week !== Number(selectedWeek)) {
@@ -64,14 +169,36 @@ export function RoomFeedView({
       }
       return true;
     });
-  }, [initialPosts, selectedCategory, selectedWeek]);
+
+    if (sortBy === 'top') {
+      return [...filtered].sort((a, b) => {
+        if (b.net_score !== a.net_score) {
+          return b.net_score - a.net_score;
+        }
+        return (
+          new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+        );
+      });
+    }
+
+    // Both 'newest' and 'bookmarked' are sorted newest first
+    return [...filtered].sort(
+      (a, b) =>
+        new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    );
+  }, [posts, bookmarkedIds, selectedCategory, selectedWeek, sortBy]);
 
   const hasWeeksInRoom = usedWeeks.length > 0;
-  const hasActiveFilters = Boolean(selectedCategory || selectedWeek);
+  const hasActiveFilters = Boolean(
+    selectedCategory || selectedWeek || sortBy === 'bookmarked'
+  );
 
   function clearFilters() {
     setSelectedCategory('');
     setSelectedWeek('');
+    if (sortBy === 'bookmarked') {
+      setSortBy('newest');
+    }
   }
 
   return (
@@ -116,9 +243,32 @@ export function RoomFeedView({
         />
       )}
 
-      {/* Category & optional Week filters */}
-      {initialPosts.length > 0 && (
+      {/* Sort, Category & optional Week filters */}
+      {posts.length > 0 && (
         <div className="mt-6 flex flex-col gap-3 border-b border-border pb-6 sm:flex-row sm:items-end">
+          <div className="flex-1 space-y-1">
+            <label
+              htmlFor="sort-posts"
+              className="block text-xs font-medium text-muted"
+            >
+              {tPosts('sortLabel')}
+            </label>
+            <select
+              id="sort-posts"
+              value={sortBy}
+              onChange={(e) => setSortBy(e.target.value as FeedSortOption)}
+              className="block min-h-10 w-full rounded-md border border-border bg-card px-3 py-2 text-sm text-text focus:border-accent focus:outline-none"
+            >
+              <option value="newest">{tPosts('sortOptions.newest')}</option>
+              <option value="top">{tPosts('sortOptions.top')}</option>
+              {isMember && (
+                <option value="bookmarked">
+                  {tPosts('sortOptions.bookmarked')}
+                </option>
+              )}
+            </select>
+          </div>
+
           <div className="flex-1 space-y-1">
             <label
               htmlFor="filter-category"
@@ -178,7 +328,7 @@ export function RoomFeedView({
       )}
 
       {/* Feed */}
-      {initialPosts.length === 0 ? (
+      {posts.length === 0 ? (
         <div className="mt-10 rounded-lg border border-border bg-card px-6 py-10 sm:px-10 sm:py-12">
           <h2 className="text-lg font-semibold text-text">
             {tPosts('emptyTitle')}
@@ -187,13 +337,17 @@ export function RoomFeedView({
             {tPosts('emptyDescription')}
           </p>
         </div>
-      ) : filteredPosts.length === 0 ? (
+      ) : visiblePosts.length === 0 ? (
         <div className="mt-8 rounded-lg border border-border bg-card px-6 py-8">
           <h2 className="text-base font-semibold text-text">
-            {tPosts('emptyFilteredTitle')}
+            {sortBy === 'bookmarked' && !selectedCategory && !selectedWeek
+              ? tPosts('emptyBookmarkedTitle')
+              : tPosts('emptyFilteredTitle')}
           </h2>
           <p className="mt-1.5 text-sm text-muted">
-            {tPosts('emptyFilteredDescription')}
+            {sortBy === 'bookmarked' && !selectedCategory && !selectedWeek
+              ? tPosts('emptyBookmarkedDescription')
+              : tPosts('emptyFilteredDescription')}
           </p>
           <button
             type="button"
@@ -205,7 +359,7 @@ export function RoomFeedView({
         </div>
       ) : (
         <div className="divide-y divide-border">
-          {filteredPosts.map((post) => (
+          {visiblePosts.map((post) => (
             <PostItem
               key={post.id}
               post={post}
@@ -214,6 +368,10 @@ export function RoomFeedView({
               isAdmin={isAdmin}
               initialReported={reportedPostIds.includes(post.id)}
               reportedCommentIds={reportedCommentIds}
+              isBookmarked={bookmarkedIds.includes(post.id)}
+              bookmarkPending={pendingBookmarkIds.includes(post.id)}
+              onToggleBookmark={(id) => void handleToggleBookmark(id)}
+              onVoteChange={handlePostVoteChange}
               onOpenPhotos={(photos, index) => setLightbox({ photos, index })}
             />
           ))}
@@ -239,6 +397,22 @@ export function RoomFeedView({
             )
           }
         />
+      )}
+
+      {/* Bookmark toast */}
+      {toast && (
+        <div
+          key={toast.id}
+          role="status"
+          aria-live="polite"
+          className={`fixed bottom-5 left-1/2 z-50 max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-md border px-4 py-2.5 text-center text-sm font-medium shadow-sm ${
+            toast.isError
+              ? 'border-error bg-error-soft text-error'
+              : 'border-border bg-card text-text'
+          }`}
+        >
+          {toast.message}
+        </div>
       )}
     </section>
   );

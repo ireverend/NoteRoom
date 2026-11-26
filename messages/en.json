@@ -240,7 +240,15 @@
       "emptyDescription": "Share lecture notes, whiteboard photos, or PDF slides using the New post button above.",
       "emptyFilteredTitle": "No posts match these filters",
       "emptyFilteredDescription": "Try choosing another category or week, or clear the filters to see all posts.",
+      "emptyBookmarkedTitle": "No bookmarked posts yet",
+      "emptyBookmarkedDescription": "Tap the bookmark icon at the top right of any post in this room to save it here.",
       "clearFilters": "Clear filters",
+      "sortLabel": "Sort",
+      "sortOptions": {
+        "newest": "Newest",
+        "top": "Top",
+        "bookmarked": "Bookmarked"
+      },
       "filterCategoryLabel": "Category",
       "filterAllCategories": "All categories",
       "filterWeekLabel": "Week",
@@ -339,6 +347,29 @@
         "deleteFailed": "Could not delete comment. Please try again."
       }
     }
+  },
+  "votes": {
+    "groupAria": "Vote controls",
+    "upvoteAria": "Upvote",
+    "removeUpvoteAria": "Remove upvote",
+    "downvoteAria": "Downvote",
+    "removeDownvoteAria": "Remove downvote",
+    "scoreAria": "Net score: {score}",
+    "cannotVoteOwn": "You cannot vote on your own content.",
+    "membersOnly": "Only room members can vote.",
+    "errors": {
+      "ownContent": "You cannot vote on your own content.",
+      "rateLimited": "Too many votes right now. Please try again later.",
+      "notAllowed": "You cannot vote on this item.",
+      "voteFailed": "Could not save your vote. Please try again."
+    }
+  },
+  "bookmarks": {
+    "addAria": "Bookmark post",
+    "removeAria": "Remove bookmark",
+    "toastAdded": "Bookmarked",
+    "toastRemoved": "Removed from bookmarks",
+    "toastError": "Could not update bookmark. Please try again."
   },
   "report": {
     "button": "Report",

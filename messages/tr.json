@@ -240,7 +240,15 @@
       "emptyDescription": "Yukarıdaki Yeni paylaşım düğmesiyle ders notlarını, tahta fotoğraflarını veya PDF slaytlarını paylaşabilirsiniz.",
       "emptyFilteredTitle": "Bu filtrelere uyan paylaşım yok",
       "emptyFilteredDescription": "Farklı bir kategori veya hafta seçin ya da tüm paylaşımları görmek için filtreleri temizleyin.",
+      "emptyBookmarkedTitle": "Henüz yer imine eklenmiş paylaşım yok",
+      "emptyBookmarkedDescription": "Bu odadaki herhangi bir paylaşımı buraya kaydetmek için sağ üstündeki yer imi simgesine dokunun.",
       "clearFilters": "Filtreleri temizle",
+      "sortLabel": "Sırala",
+      "sortOptions": {
+        "newest": "En yeni",
+        "top": "En çok oy alan",
+        "bookmarked": "Yer imlerim"
+      },
       "filterCategoryLabel": "Kategori",
       "filterAllCategories": "Tüm kategoriler",
       "filterWeekLabel": "Hafta",
@@ -339,6 +347,29 @@
         "deleteFailed": "Yorum silinemedi. Lütfen tekrar deneyin."
       }
     }
+  },
+  "votes": {
+    "groupAria": "Oy kontrolleri",
+    "upvoteAria": "Artı oy ver",
+    "removeUpvoteAria": "Artı oyu geri al",
+    "downvoteAria": "Eksi oy ver",
+    "removeDownvoteAria": "Eksi oyu geri al",
+    "scoreAria": "Net puan: {score}",
+    "cannotVoteOwn": "Kendi içeriğinize oy veremezsiniz.",
+    "membersOnly": "Yalnızca oda üyeleri oy verebilir.",
+    "errors": {
+      "ownContent": "Kendi içeriğinize oy veremezsiniz.",
+      "rateLimited": "Şu anda çok fazla oy verdiniz. Lütfen daha sonra tekrar deneyin.",
+      "notAllowed": "Bu içeriğe oy veremezsiniz.",
+      "voteFailed": "Oyunuz kaydedilemedi. Lütfen tekrar deneyin."
+    }
+  },
+  "bookmarks": {
+    "addAria": "Yer imlerine ekle",
+    "removeAria": "Yer imlerinden kaldır",
+    "toastAdded": "Yer imlerine eklendi",
+    "toastRemoved": "Yer imlerinden kaldırıldı",
+    "toastError": "Yer imi güncellenemedi. Lütfen tekrar deneyin."
   },
   "report": {
     "button": "Bildir",

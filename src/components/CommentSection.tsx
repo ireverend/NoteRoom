@@ -11,6 +11,7 @@ import {
 } from '@/app/actions/comments';
 import { AnonymousToggle } from '@/components/AnonymousToggle';
 import { ReportForm } from '@/components/ReportControl';
+import { VoteControl } from '@/components/VoteControl';
 import type { Locale } from '@/i18n/config';
 import type { PostComment } from '@/lib/types';
 import { MAX_COMMENT_BODY_LENGTH } from '@/lib/validation';
@@ -454,6 +455,32 @@ export function CommentSection({
                         <p className="mt-1.5 whitespace-pre-wrap break-words text-sm leading-relaxed text-text/90">
                           {comment.body}
                         </p>
+
+                        <div className="mt-2">
+                          <VoteControl
+                            courseId={courseId}
+                            targetType="comment"
+                            targetId={comment.id}
+                            initialScore={comment.net_score}
+                            initialUserVote={comment.user_vote}
+                            canVote={isMember && !isAuthor}
+                            isOwn={isAuthor}
+                            compact
+                            onVoteChange={(netScore, userVote) => {
+                              setComments((prev) =>
+                                prev.map((item) =>
+                                  item.id === comment.id
+                                    ? {
+                                        ...item,
+                                        net_score: netScore,
+                                        user_vote: userVote,
+                                      }
+                                    : item
+                                )
+                              );
+                            }}
+                          />
+                        </div>
                       </>
                     )}
                   </li>
