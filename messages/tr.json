@@ -20,9 +20,11 @@
   "header": {
     "homeAria": "NoteRoom ana sayfasına git",
     "profileAria": "Profil ve tercihleri aç",
+    "ownerLink": "Kurucu",
+    "ownerAria": "Kurucu panelini aç",
     "adminLink": "Yönetim",
     "adminAria": "Yönetim dersler sayfasını aç",
-    "openReportsAria": "{count} açık bildirim",
+    "openReportsAria": "{count} bekleyen işlem",
     "languageLabel": "Dil",
     "switchToTurkish": "Dili Türkçe yap",
     "switchToEnglish": "Dili İngilizce yap",
@@ -85,25 +87,25 @@
       "newCommentAnonymous": "Birisi \"{title}\" paylaşımına yorum yaptı",
       "reportResolved": "Bir {target} hakkındaki bildiriminiz çözüldü.",
       "reportDismissed": "Bir {target} hakkındaki bildiriminiz reddedildi.",
-      "contentRemoved": "{course} odasındaki {target} içeriğiniz yönetici tarafından kaldırıldı.",
-      "courseRemoved": "Yönetici tarafından {course} dersinden çıkarıldınız."
+      "contentRemoved": "{course} odasındaki {target} içeriğiniz bir yetkili tarafından kaldırıldı.",
+      "courseRemoved": "Kurucu tarafından {course} dersinden çıkarıldınız."
     }
   },
   "activity": {
     "title": "Etkinliğin",
-    "subtitle": "Kendi paylaşımlarınız, yorumlarınız, oylarınız ve yer imleriniz — yalnızca siz görebilirsiniz.",
+    "subtitle": "Kendi paylaşımlarınız, yorumlarınız, beğenileriniz ve yer imleriniz — yalnızca siz görebilirsiniz.",
     "backToRooms": "Odalarıma dön",
     "tabsAria": "Etkinlik bölümleri",
     "tabs": {
       "posts": "Paylaşımlarım",
       "comments": "Yorumlarım",
-      "votes": "Oylarım",
+      "votes": "Beğeniler",
       "bookmarks": "Yer imleri"
     },
     "anonymousTag": "(anonim)",
     "scoreLabel": "Puan: {score}",
-    "upvoted": "Artı oy",
-    "downvoted": "Eksi oy",
+    "upvoted": "Beğenildi",
+    "downvoted": "Beğenilmedi",
     "itemTypes": {
       "post": "Paylaşım",
       "comment": "Yorum"
@@ -111,7 +113,7 @@
     "empty": {
       "posts": "Henüz bir paylaşım yapmadınız.",
       "comments": "Henüz bir yorum yazmadınız.",
-      "votes": "Henüz hiçbir paylaşım veya yoruma oy vermediniz.",
+      "votes": "Henüz hiçbir paylaşım veya yorumu beğenmediniz.",
       "bookmarks": "Henüz hiçbir paylaşımı yer imlerine eklemediniz."
     }
   },
@@ -145,8 +147,8 @@
         },
         "visibility": {
           "heading": "3. E-postanızı ve anonim paylaşımları kim görebilir",
-          "emailPrivacy": "Diğer öğrenciler NoteRoom üzerinde e-posta adresinizi hiçbir yerde göremez.",
-          "anonymousNote": "Anonim paylaşım veya yorum yaptığınızda diğer öğrenciler yalnızca \"Anonim\" ifadesini görür. Kötüye kullanım veya yasa dışı içeriklere müdahale edilebilmesi için anonim paylaşım yapanı yalnızca Yönetici görebilir."
+          "emailPrivacy": "Diğer öğrenciler ve yöneticiler NoteRoom üzerinde e-posta adresinizi hiçbir yerde göremez. Yalnızca Kurucu hesap ve moderasyon amaçlı erişime sahiptir.",
+          "anonymousNote": "Anonim paylaşım veya yorum yaptığınızda diğer öğrenciler ve yöneticiler yalnızca \"Anonim\" ifadesini görür. Kötüye kullanım veya yasa dışı içeriklere müdahale edilebilmesi için anonim paylaşım yapanı yalnızca Kurucu görebilir."
         },
         "retention": {
           "heading": "4. Verileriniz ne kadar süre saklanır",
@@ -164,7 +166,7 @@
       "sections": {
         "eligibility": {
           "heading": "1. NoteRoom'u kimler kullanabilir",
-          "body": "NoteRoom yalnızca @stu.aydin.edu.tr e-posta adresine (veya yönetici tarafından açıkça onaylanmış bir e-posta adresine) sahip İstanbul Aydın Üniversitesi öğrencileri içindir. Hesabınızı veya ders katılım kodlarını üniversite dışındaki kişilerle paylaşmayın."
+          "body": "NoteRoom yalnızca @stu.aydin.edu.tr e-posta adresine (veya kurucu tarafından açıkça onaylanmış bir e-posta adresine) sahip İstanbul Aydın Üniversitesi öğrencileri içindir. Hesabınızı veya ders katılım kodlarını üniversite dışındaki kişilerle paylaşmayın."
         },
         "conduct": {
           "heading": "2. Saygılı kullanım",
@@ -172,7 +174,7 @@
         },
         "moderation": {
           "heading": "3. Bildirimler, moderasyon ve hesap kaldırma",
-          "body": "Her ders üyesi kurallara aykırı paylaşım veya yorumları bildirebilir. Yöneticiler bildirilen içerikleri (anonim olanlar dahil) inceleyebilir, içeriği silebilir, üyeyi dersten çıkarabilir veya kötüye kullanım ya da tekrarlanan ihlallerde hesabı kaldırabilir."
+          "body": "Her ders üyesi kurallara aykırı paylaşım veya yorumları bildirebilir. Oda yöneticileri ve kurucu bildirilen içerikleri inceleyip kural ihlali yapan içerikleri silebilir. Kurucu ayrıca üyeleri dersten çıkarabilir veya kötüye kullanım ya da tekrarlanan ihlallerde hesapları kaldırabilir."
         },
         "disclaimer": {
           "heading": "4. Garanti verilmemesi",
@@ -286,16 +288,46 @@
     "emptyTitle": "Henüz bir oda yok",
     "emptyDescription": "Henüz hiçbir ders odasına katılmadınız. İlk odanıza katılmak için bir ders katılım kodu girin.",
     "joinWithCode": "Kodla katıl",
+    "createCourse": "Ders oluştur",
     "joinFormLabel": "Ders katılım kodu",
     "joinCodePlaceholder": "8 karakterli kod",
     "joinSubmit": "Katıl",
     "joining": "Katılınıyor...",
     "joinedSuccess": "{name} odasına katıldınız.",
     "openRoom": "Odayı aç",
+    "reorder": {
+      "dragAria": "{name} odasını sürükleyerek sırala",
+      "dragHint": "Sıralamak için sürükle",
+      "moveUp": "Yukarı taşı",
+      "moveDown": "Aşağı taşı"
+    },
+    "menu": {
+      "openAria": "{name} için menüyü aç",
+      "menuAria": "{name} işlemleri",
+      "showCode": "Katılım kodunu göster",
+      "rename": "Yeniden adlandır",
+      "resetCode": "Katılım kodunu sıfırla",
+      "deleteCourse": "Dersi sil",
+      "requestResetCode": "Yeni katılım kodu iste",
+      "resetRequested": "Yeni kod istendi",
+      "requestDelete": "Silme talebi gönder",
+      "deleteRequested": "Silme talebi gönderildi",
+      "leaveRoom": "Odadan ayrıl",
+      "leaveConfirmMessage": "{name} odasından ayrılmak istiyor musunuz? Tekrar girmek için katılım koduna ihtiyacınız olacak.",
+      "leaveConfirmButton": "Odadan ayrıl",
+      "leaving": "Ayrılınıyor...",
+      "requestAlreadyPending": "Bu işlem için kurucu onayı bekleyen bir talep zaten var.",
+      "requestFailed": "Talebiniz gönderilemedi. Lütfen tekrar deneyin.",
+      "deleteRequestedSuccess": "{name} için silme talebi gönderildi. Kurucu onayı bekleniyor.",
+      "resetRequestedSuccess": "{name} için yeni katılım kodu talebi gönderildi. Kurucu onayı bekleniyor.",
+      "codeResetSuccess": "{name} için yeni katılım kodu: {code}."
+    },
     "errors": {
       "invalidCode": "Bu katılım kodu geçersiz. 8 karakteri kontrol edip tekrar deneyin.",
       "alreadyJoined": "Bu odanın zaten üyesisiniz.",
       "rateLimited": "Çok fazla başarısız deneme yapıldı. Lütfen bir saat bekleyip tekrar deneyin.",
+      "reorderFailed": "Yeni oda sırası kaydedilemedi. Lütfen tekrar deneyin.",
+      "leaveFailed": "Odadan ayrılınamadı. Lütfen tekrar deneyin.",
       "generic": "Odaya katılınamadı. Lütfen tekrar deneyin."
     }
   },
@@ -320,7 +352,7 @@
       "sortLabel": "Sırala",
       "sortOptions": {
         "newest": "En yeni",
-        "top": "En çok oy alan",
+        "top": "En çok beğenilen",
         "bookmarked": "Yer imlerim"
       },
       "filterCategoryLabel": "Kategori",
@@ -334,7 +366,7 @@
       "authorYouAnonymous": "Sen (anonim)",
       "authorNameAnonymous": "{name} (anonim)",
       "postAnonymously": "Anonim olarak paylaş",
-      "anonymousAdminNote": "Anonim paylaşım yapanı yalnızca Yönetici görebilir.",
+      "anonymousAdminNote": "Anonim paylaşım yapanı yalnızca Kurucu görebilir.",
       "anonymousInfoAria": "Anonim paylaşım hakkında bilgi",
       "categoryLabel": "Kategori",
       "categories": {
@@ -399,7 +431,7 @@
       "authorYouAnonymous": "Sen (anonim)",
       "authorNameAnonymous": "{name} (anonim)",
       "postAnonymously": "Anonim olarak paylaş",
-      "anonymousAdminNote": "Anonim paylaşım yapanı yalnızca Yönetici görebilir.",
+      "anonymousAdminNote": "Anonim paylaşım yapanı yalnızca Kurucu görebilir.",
       "anonymousInfoAria": "Anonim paylaşım hakkında bilgi",
       "editedLabel": "düzenlendi",
       "inputLabel": "Yorum yaz",
@@ -423,19 +455,19 @@
     }
   },
   "votes": {
-    "groupAria": "Oy kontrolleri",
-    "upvoteAria": "Artı oy ver",
-    "removeUpvoteAria": "Artı oyu geri al",
-    "downvoteAria": "Eksi oy ver",
-    "removeDownvoteAria": "Eksi oyu geri al",
+    "groupAria": "Beğeni kontrolleri",
+    "upvoteAria": "Beğen",
+    "removeUpvoteAria": "Beğeniyi kaldır",
+    "downvoteAria": "Beğenme",
+    "removeDownvoteAria": "Beğenmemeyi kaldır",
     "scoreAria": "Net puan: {score}",
-    "cannotVoteOwn": "Kendi içeriğinize oy veremezsiniz.",
-    "membersOnly": "Yalnızca oda üyeleri oy verebilir.",
+    "cannotVoteOwn": "Kendi içeriğinizi beğenemez veya beğenmeyemezsiniz.",
+    "membersOnly": "Yalnızca oda üyeleri beğenebilir veya beğenmeyebilir.",
     "errors": {
-      "ownContent": "Kendi içeriğinize oy veremezsiniz.",
-      "rateLimited": "Şu anda çok fazla oy verdiniz. Lütfen daha sonra tekrar deneyin.",
-      "notAllowed": "Bu içeriğe oy veremezsiniz.",
-      "voteFailed": "Oyunuz kaydedilemedi. Lütfen tekrar deneyin."
+      "ownContent": "Kendi içeriğinizi beğenemez veya beğenmeyemezsiniz.",
+      "rateLimited": "Şu anda çok fazla işlem yaptınız. Lütfen daha sonra tekrar deneyin.",
+      "notAllowed": "Bu içerik için bu işlemi yapamazsınız.",
+      "voteFailed": "İşleminiz kaydedilemedi. Lütfen tekrar deneyin."
     }
   },
   "bookmarks": {
@@ -449,7 +481,7 @@
     "button": "Bildir",
     "reported": "Bildirildi",
     "formTitle": "Bu içeriği bildir",
-    "formHint": "Bildirimleri yalnızca yöneticiler görür. Adınız içerik sahibine asla gösterilmez.",
+    "formHint": "Bildirimleri yalnızca yetkililer görür. Adınız içerik sahibine asla gösterilmez.",
     "reasonLabel": "Sebep",
     "reasons": {
       "spam": "Spam",
@@ -474,15 +506,74 @@
   },
   "admin": {
     "title": "Yönetim",
-    "subtitle": "Ders oluşturun, katılım kodlarını yönetin ve oda üyelerini düzenleyin.",
+    "subtitle": "Ders oluşturun, oluşturduğunuz dersleri yeniden adlandırın ve kurucuya talep gönderin.",
+    "ownerTitle": "Kurucu",
+    "ownerSubtitle": "Rolleri, dersleri, katılım kodlarını, üyeleri ve onay taleplerini yönetin.",
     "backToRooms": "Odalarıma dön",
     "navAria": "Yönetim bölümleri",
     "tabs": {
       "courses": "Dersler",
-      "reports": "Bildirimler"
+      "reports": "Bildirimler",
+      "requests": "Talepler"
+    },
+    "roleManagement": {
+      "heading": "Rol yönetimi",
+      "description": "E-posta ile bir üyeyi Yönetici yapın veya bir Yöneticiyi tekrar Üye yapın.",
+      "emailLabel": "Kullanıcı e-postası",
+      "emailPlaceholder": "ad.soyad@stu.aydin.edu.tr",
+      "promoteButton": "Yönetici yap",
+      "demoteButton": "Üyeliğe düşür",
+      "currentStaffHeading": "Kurucu ve yöneticiler",
+      "promotedSuccess": "{email} artık Yönetici.",
+      "demotedSuccess": "{email} artık Üye.",
+      "errors": {
+        "invalidEmail": "Lütfen geçerli bir e-posta adresi girin.",
+        "userNotFound": "Bu e-posta adresine sahip bir kullanıcı bulunamadı.",
+        "cannotChangeSelf": "Kendi rolünüzü değiştiremezsiniz.",
+        "cannotChangeOwner": "Kurucu rolü değiştirilemez.",
+        "roleFailed": "Kullanıcı rolü güncellenemedi. Lütfen tekrar deneyin."
+      }
+    },
+    "requests": {
+      "subtitle": "Yöneticilerin ders silme ve yeni katılım kodu taleplerini inceleyin.",
+      "filterAria": "Talepleri duruma göre filtrele",
+      "statuses": {
+        "pending": "Bekleyen",
+        "approved": "Onaylanan",
+        "rejected": "Reddedilen"
+      },
+      "types": {
+        "delete_course": "Dersi sil",
+        "reset_code": "Yeni katılım kodu"
+      },
+      "empty": {
+        "pending": "Şu anda bekleyen talep yok.",
+        "approved": "Henüz onaylanmış talep yok.",
+        "rejected": "Henüz reddedilmiş talep yok."
+      },
+      "requestedBy": "Talep eden: {name}",
+      "courseAlreadyDeleted": "Bu ders zaten silinmiş.",
+      "decidedMeta": "İnceleyen: {name} · {date}",
+      "approve": "Onayla",
+      "approving": "Onaylanıyor...",
+      "confirmApproveReset": "Onayla ve kodu sıfırla",
+      "reject": "Reddet",
+      "rejecting": "Reddediliyor...",
+      "resetApprovedBanner": "Onaylandı: {name} için yeni katılım kodu {code}.",
+      "requestResetCode": "Yeni katılım kodu iste",
+      "resetPending": "Kod sıfırlama istendi",
+      "requestDelete": "Silme talebi gönder",
+      "deletePending": "Silme talebi gönderildi",
+      "alreadyPending": "Bu işlem için zaten bekleyen bir talep var.",
+      "submitFailed": "Talebiniz gönderilemedi. Lütfen tekrar deneyin.",
+      "deleteSubmitted": "Ders silme talebi kurucuya gönderildi.",
+      "resetSubmitted": "Yeni katılım kodu talebi kurucuya gönderildi.",
+      "approveFailed": "Talep onaylanamadı. Lütfen tekrar deneyin.",
+      "rejectFailed": "Talep reddedilemedi. Lütfen tekrar deneyin."
     },
     "reports": {
       "subtitle": "Üye bildirimlerini inceleyin, uygunsuz içeriği silin veya reddedin.",
+      "adminSubtitle": "Üyesi olduğunuz odalardaki bildirimleri inceleyip yönetin.",
       "filterAria": "Bildirimleri duruma göre filtrele",
       "statuses": {
         "open": "Açık",
@@ -502,6 +593,7 @@
       "onPostTitle": "Yorum yapılan paylaşım: {title}",
       "contentDeleted": "Bu içerik silindi.",
       "authorLabel": "Yazar",
+      "anonymousAuthorHidden": "Anonim",
       "postedAnonymously": "Anonim",
       "reportedByLabel": "Bildiren",
       "noteLabel": "Bildiren notu",
@@ -524,6 +616,8 @@
     "createHeading": "Ders oluştur",
     "courseNameLabel": "Ders adı",
     "courseNamePlaceholder": "örn. Matematik I",
+    "professorNameLabel": "Öğretim görevlisi adı",
+    "professorNamePlaceholder": "örn. Prof. Dr. Ahmet Yılmaz",
     "createSubmit": "Ders oluştur",
     "creating": "Oluşturuluyor...",
     "createSuccess": "Ders {code} katılım koduyla oluşturuldu.",
@@ -538,6 +632,12 @@
     "resetConfirmButton": "Sıfırla",
     "rename": "Yeniden adlandır",
     "renameLabel": "Yeni ders adı",
+    "deleteCourse": "Dersi sil",
+    "deleteCourseWarning": "\"{name}\" kalıcı olarak silinsin mi? Bu dersteki tüm paylaşımlar, yorumlar, bildirimler ve yüklenen dosyalar silinir ve geri alınamaz.",
+    "deleteConfirmLabel": "Silmeyi onaylamak için \"{name}\" yazın",
+    "deletingCourse": "Ders siliniyor...",
+    "deleteCourseConfirmButton": "Dersi sil",
+    "courseDeletedSuccess": "\"{name}\" kalıcı olarak silindi.",
     "membersHeading": "Üyeler ({count})",
     "noMembers": "Bu derse henüz kimse katılmadı.",
     "removeMember": "Çıkar",
@@ -547,6 +647,11 @@
     "errors": {
       "emptyName": "Lütfen bir ders adı girin.",
       "nameTooLong": "Ders adı en fazla 120 karakter olabilir.",
+      "emptyProfessor": "Lütfen öğretim görevlisinin adını girin.",
+      "professorTooLong": "Öğretim görevlisi adı en fazla 120 karakter olabilir.",
+      "confirmMismatch": "Yazdığınız ders adı eşleşmiyor.",
+      "storageCleanupFailed": "Ders dosyaları depolamadan silinemedi. Lütfen tekrar deneyin.",
+      "deleteFailed": "Ders silinemedi. Lütfen tekrar deneyin.",
       "createFailed": "Ders oluşturulamadı. Lütfen tekrar deneyin.",
       "renameFailed": "Ders yeniden adlandırılamadı. Lütfen tekrar deneyin.",
       "resetFailed": "Katılım kodu sıfırlanamadı. Lütfen tekrar deneyin.",
@@ -569,8 +674,9 @@
       "emailLabel": "E-posta",
       "roleLabel": "Rol",
       "roles": {
-        "member": "Üye",
-        "admin": "Yönetici"
+        "owner": "Kurucu",
+        "admin": "Yönetici",
+        "member": "Üye"
       },
       "displayNameLabel": "Görünen ad",
       "displayNamePlaceholder": "Adınız",
@@ -627,7 +733,7 @@
         "commentsHint": "Birisi paylaşımınıza veya yorum yaptığınız bir paylaşıma yorum yazdığında.",
         "reportsLabel": "Bildirim güncellemeleri",
         "reportsHint": "Gönderdiğiniz bir bildirim çözüldüğünde veya reddedildiğinde.",
-        "alwaysOnNote": "Yöneticinin içeriğinizi veya ders üyeliğinizi kaldırmasına ilişkin bildirimler kapatılamaz."
+        "alwaysOnNote": "Yetkilinin içeriğinizi veya kurucunun ders üyeliğinizi kaldırmasına ilişkin bildirimler kapatılamaz."
       }
     },
     "password": {
@@ -668,8 +774,11 @@
         "files": "Depolamaya yüklediğiniz tüm fotoğraf ve PDF dosyaları",
         "reports": "Gönderdiğiniz tüm içerik bildirimleri"
       },
+      "ownerWarningTitle": "Kurucu hesabı uyarısı",
+      "ownerWarningBody": "Şu anda Kurucu olarak giriş yaptınız. Bu hesabı silmek tüm kurucu yetkilerini hemen kaldırır ve NoteRoom'u kurucusuz bırakabilir.",
+      "ownerAcknowledgeLabel": "Bunun Kurucu hesabı olduğunu ve silme işleminin geri alınamayacağını anlıyorum.",
       "adminWarningTitle": "Yönetici hesabı uyarısı",
-      "adminWarningBody": "Şu anda Yönetici olarak giriş yaptınız. Bu hesabı silmek yönetici erişiminizi hemen kaldırır ve başka bir yönetici hesabı yoksa NoteRoom'u yöneticisiz bırakabilir.",
+      "adminWarningBody": "Şu anda Yönetici olarak giriş yaptınız. Bu hesabı silmek yönetici erişiminizi hemen kaldırır.",
       "adminAcknowledgeLabel": "Bunun bir Yönetici hesabı olduğunu ve silme işleminin geri alınamayacağını anlıyorum.",
       "deleteButton": "Hesabımı sil",
       "cancelDelete": "İptal",
@@ -682,7 +791,7 @@
       "errors": {
         "confirmRequired": "Onaylamak için lütfen büyük harflerle DELETE yazın.",
         "passwordRequired": "Onaylamak için lütfen şifrenizi girin.",
-        "adminAckRequired": "Lütfen bir Yönetici hesabını sildiğinizi onaylayın.",
+        "adminAckRequired": "Lütfen yetkili bir hesabı sildiğinizi onaylayın.",
         "wrongPassword": "Şifre hatalı. Hesabınız silinmedi.",
         "storageCleanupFailed": "Yüklediğiniz dosyalar depolamadan silinemedi. Lütfen tekrar deneyin.",
         "deleteFailed": "Hesabınız silinemedi. Lütfen tekrar deneyin."

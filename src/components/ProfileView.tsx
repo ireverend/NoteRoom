@@ -251,7 +251,7 @@ export function ProfileView({
     setDeleteErrorKey(null);
     setDeleteDebugError(null);
 
-    if (role === 'admin' && !adminAcknowledged) {
+    if ((role === 'owner' || role === 'admin') && !adminAcknowledged) {
       setDeleteErrorKey('adminAckRequired');
       return;
     }
@@ -917,16 +917,20 @@ export function ProfileView({
                   </ul>
                 </div>
 
-                {role === 'admin' && (
+                {(role === 'owner' || role === 'admin') && (
                   <div
                     role="alert"
                     className="space-y-1.5 border-l-2 border-error bg-error-soft px-4 py-3 text-sm text-error"
                   >
                     <p className="font-semibold">
-                      {tPrivacy('adminWarningTitle')}
+                      {role === 'owner'
+                        ? tPrivacy('ownerWarningTitle')
+                        : tPrivacy('adminWarningTitle')}
                     </p>
                     <p className="leading-relaxed">
-                      {tPrivacy('adminWarningBody')}
+                      {role === 'owner'
+                        ? tPrivacy('ownerWarningBody')
+                        : tPrivacy('adminWarningBody')}
                     </p>
                   </div>
                 )}
@@ -965,7 +969,7 @@ export function ProfileView({
                       </div>
                     )}
 
-                    {role === 'admin' && (
+                    {(role === 'owner' || role === 'admin') && (
                       <label
                         htmlFor="delete-admin-ack"
                         className="flex cursor-pointer items-start gap-3 text-sm leading-relaxed text-error"
@@ -982,7 +986,11 @@ export function ProfileView({
                           }}
                           className="mt-1 h-4 w-4 shrink-0 rounded-xs border-error accent-error"
                         />
-                        <span>{tPrivacy('adminAcknowledgeLabel')}</span>
+                        <span>
+                          {role === 'owner'
+                            ? tPrivacy('ownerAcknowledgeLabel')
+                            : tPrivacy('adminAcknowledgeLabel')}
+                        </span>
                       </label>
                     )}
 
@@ -1050,7 +1058,8 @@ export function ProfileView({
                           isDeletingAccount ||
                           deleteConfirmText.trim() !== 'DELETE' ||
                           !deletePassword ||
-                          (role === 'admin' && !adminAcknowledged)
+                          ((role === 'owner' || role === 'admin') &&
+                            !adminAcknowledged)
                         }
                         className="min-h-11 rounded-md bg-error px-5 py-2.5 text-sm font-semibold text-on-accent transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
                       >

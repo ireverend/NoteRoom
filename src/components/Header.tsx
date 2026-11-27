@@ -14,13 +14,15 @@ import { recordAppNavigation } from '@/lib/nav-history';
 
 export function Header({
   isAuthenticated,
-  isAdmin,
-  openReportCount,
+  isStaff,
+  isOwner,
+  staffBadgeCount,
   initialUnreadNotifications = 0,
 }: {
   isAuthenticated: boolean;
-  isAdmin: boolean;
-  openReportCount: number;
+  isStaff: boolean;
+  isOwner: boolean;
+  staffBadgeCount: number;
   initialUnreadNotifications?: number;
   userDisplayName?: string | null;
 }) {
@@ -142,11 +144,13 @@ export function Header({
 
           {isAuthenticated ? (
             <nav className="flex min-w-0 items-center gap-2 sm:gap-3">
-              {isAdmin && (
+              {isStaff && (
                 <>
                   <Link
                     href="/admin"
-                    aria-label={tHeader('adminAria')}
+                    aria-label={
+                      isOwner ? tHeader('ownerAria') : tHeader('adminAria')
+                    }
                     aria-current={isOnAdmin ? 'page' : undefined}
                     className={`inline-flex shrink-0 items-center gap-1.5 py-1 text-sm transition-colors ${
                       isOnAdmin
@@ -154,15 +158,17 @@ export function Header({
                         : 'text-muted hover:text-accent'
                     }`}
                   >
-                    <span>{tHeader('adminLink')}</span>
-                    {openReportCount > 0 && (
+                    <span>
+                      {isOwner ? tHeader('ownerLink') : tHeader('adminLink')}
+                    </span>
+                    {staffBadgeCount > 0 && (
                       <span
                         aria-label={tHeader('openReportsAria', {
-                          count: openReportCount,
+                          count: staffBadgeCount,
                         })}
                         className="rounded-sm bg-error-soft px-1.5 py-0.5 text-xs font-semibold leading-none text-error"
                       >
-                        {openReportCount}
+                        {staffBadgeCount}
                       </span>
                     )}
                   </Link>

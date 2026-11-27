@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { ArrowDown, ArrowUp } from 'lucide-react';
+import { ThumbsDown, ThumbsUp } from 'lucide-react';
 import { castVoteAction, type VoteErrorKey } from '@/app/actions/votes';
 import type { VoteTargetType, VoteValue } from '@/lib/types';
 
@@ -119,7 +119,10 @@ export function VoteControl({
                 : 'cursor-not-allowed text-muted/45'
           } disabled:opacity-70`}
         >
-          <ArrowUp className={iconSize} aria-hidden="true" />
+          <ThumbsUp
+            className={`${iconSize} ${userVote === 1 ? 'fill-current' : ''}`}
+            aria-hidden="true"
+          />
         </button>
 
         <span
@@ -148,7 +151,10 @@ export function VoteControl({
                 : 'cursor-not-allowed text-muted/45'
           } disabled:opacity-70`}
         >
-          <ArrowDown className={iconSize} aria-hidden="true" />
+          <ThumbsDown
+            className={`${iconSize} ${userVote === -1 ? 'fill-current' : ''}`}
+            aria-hidden="true"
+          />
         </button>
       </div>
 

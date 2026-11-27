@@ -68,6 +68,7 @@ export function sanitizeStorageFileName(
 
 export const MIN_PASSWORD_LENGTH = 8;
 export const MAX_COURSE_NAME_LENGTH = 120;
+export const MAX_PROFESSOR_NAME_LENGTH = 120;
 
 export const MIN_WEEK = 1;
 export const MAX_WEEK = 20;

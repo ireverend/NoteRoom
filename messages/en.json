@@ -20,9 +20,11 @@
   "header": {
     "homeAria": "Go to NoteRoom home",
     "profileAria": "Open profile and preferences",
+    "ownerLink": "Owner",
+    "ownerAria": "Open owner panel",
     "adminLink": "Admin",
     "adminAria": "Open admin courses page",
-    "openReportsAria": "{count, plural, one {# open report} other {# open reports}}",
+    "openReportsAria": "{count, plural, one {# pending item} other {# pending items}}",
     "languageLabel": "Language",
     "switchToTurkish": "Switch language to Turkish",
     "switchToEnglish": "Switch language to English",
@@ -85,25 +87,25 @@
       "newCommentAnonymous": "Someone commented on \"{title}\"",
       "reportResolved": "Your report on a {target} was resolved.",
       "reportDismissed": "Your report on a {target} was dismissed.",
-      "contentRemoved": "Your {target} in {course} was removed by an admin.",
-      "courseRemoved": "You were removed from {course} by an admin."
+      "contentRemoved": "Your {target} in {course} was removed by a moderator.",
+      "courseRemoved": "You were removed from {course} by the owner."
     }
   },
   "activity": {
     "title": "Your activity",
-    "subtitle": "Your own posts, comments, votes, and bookmarks — visible only to you.",
+    "subtitle": "Your own posts, comments, likes, dislikes, and bookmarks — visible only to you.",
     "backToRooms": "Back to My rooms",
     "tabsAria": "Activity sections",
     "tabs": {
       "posts": "My posts",
       "comments": "My comments",
-      "votes": "My votes",
+      "votes": "Likes & dislikes",
       "bookmarks": "Bookmarks"
     },
     "anonymousTag": "(anonymous)",
     "scoreLabel": "Score: {score}",
-    "upvoted": "Upvoted",
-    "downvoted": "Downvoted",
+    "upvoted": "Liked",
+    "downvoted": "Disliked",
     "itemTypes": {
       "post": "Post",
       "comment": "Comment"
@@ -111,7 +113,7 @@
     "empty": {
       "posts": "You haven't published any posts yet.",
       "comments": "You haven't written any comments yet.",
-      "votes": "You haven't voted on any posts or comments yet.",
+      "votes": "You haven't liked or disliked any posts or comments yet.",
       "bookmarks": "You haven't bookmarked any posts yet."
     }
   },
@@ -145,8 +147,8 @@
         },
         "visibility": {
           "heading": "3. Who can see your email and anonymous posts",
-          "emailPrivacy": "Other students can never see your email address anywhere on NoteRoom.",
-          "anonymousNote": "When you post or comment anonymously, other students only see \"Anonymous\". Only the Admin can see who posted anonymously so that abuse or illegal content can be moderated."
+          "emailPrivacy": "Other students and admins can never see your email address anywhere on NoteRoom. Only the Owner has access for account and moderation purposes.",
+          "anonymousNote": "When you post or comment anonymously, other students and admins only see \"Anonymous\". Only the Owner can see who posted anonymously so that abuse or illegal content can be moderated."
         },
         "retention": {
           "heading": "4. How long your data is kept",
@@ -164,7 +166,7 @@
       "sections": {
         "eligibility": {
           "heading": "1. Who can use NoteRoom",
-          "body": "NoteRoom is only for students of Istanbul Aydın University using an @stu.aydin.edu.tr email address (or an address explicitly approved by the administrator). Do not share your account or course join codes with people outside the university."
+          "body": "NoteRoom is only for students of Istanbul Aydın University using an @stu.aydin.edu.tr email address (or an address explicitly approved by the owner). Do not share your account or course join codes with people outside the university."
         },
         "conduct": {
           "heading": "2. Respectful use",
@@ -172,7 +174,7 @@
         },
         "moderation": {
           "heading": "3. Reports, moderation, and account removal",
-          "body": "Any course member can report posts or comments that break these rules. Admins can review reported items (including anonymous ones), delete content, remove members from a course, or remove accounts for abuse or repeated violations."
+          "body": "Any course member can report posts or comments that break these rules. Room admins and the owner can review reported items and delete violating content. The owner can also remove members from a course or remove accounts for abuse or repeated violations."
         },
         "disclaimer": {
           "heading": "4. No guarantees",
@@ -286,16 +288,46 @@
     "emptyTitle": "No rooms yet",
     "emptyDescription": "You haven't joined any course rooms yet. Enter a course join code to join your first room.",
     "joinWithCode": "Join with code",
+    "createCourse": "Create course",
     "joinFormLabel": "Course join code",
     "joinCodePlaceholder": "8-character code",
     "joinSubmit": "Join",
     "joining": "Joining...",
     "joinedSuccess": "Joined {name}.",
     "openRoom": "Open room",
+    "reorder": {
+      "dragAria": "Drag to reorder {name}",
+      "dragHint": "Drag to reorder",
+      "moveUp": "Move up",
+      "moveDown": "Move down"
+    },
+    "menu": {
+      "openAria": "Open menu for {name}",
+      "menuAria": "Actions for {name}",
+      "showCode": "Show join code",
+      "rename": "Rename",
+      "resetCode": "Reset join code",
+      "deleteCourse": "Delete course",
+      "requestResetCode": "Request new join code",
+      "resetRequested": "New code requested",
+      "requestDelete": "Request deletion",
+      "deleteRequested": "Deletion requested",
+      "leaveRoom": "Leave room",
+      "leaveConfirmMessage": "Leave {name}? You will need the join code to enter this room again.",
+      "leaveConfirmButton": "Leave room",
+      "leaving": "Leaving...",
+      "requestAlreadyPending": "A request for this action is already pending owner approval.",
+      "requestFailed": "Could not submit your request. Please try again.",
+      "deleteRequestedSuccess": "Deletion request sent for {name}. Waiting for owner approval.",
+      "resetRequestedSuccess": "New join code request sent for {name}. Waiting for owner approval.",
+      "codeResetSuccess": "New join code for {name}: {code}."
+    },
     "errors": {
       "invalidCode": "That join code is not valid. Check the 8 characters and try again.",
       "alreadyJoined": "You are already a member of this room.",
       "rateLimited": "Too many failed attempts. Please wait an hour and try again.",
+      "reorderFailed": "Could not save the new room order. Please try again.",
+      "leaveFailed": "Could not leave the room. Please try again.",
       "generic": "Could not join the room. Please try again."
     }
   },
@@ -320,7 +352,7 @@
       "sortLabel": "Sort",
       "sortOptions": {
         "newest": "Newest",
-        "top": "Top",
+        "top": "Most liked",
         "bookmarked": "Bookmarked"
       },
       "filterCategoryLabel": "Category",
@@ -334,7 +366,7 @@
       "authorYouAnonymous": "You (anonymous)",
       "authorNameAnonymous": "{name} (anonymous)",
       "postAnonymously": "Post anonymously",
-      "anonymousAdminNote": "Only the Admin can see who posted anonymously.",
+      "anonymousAdminNote": "Only the Owner can see who posted anonymously.",
       "anonymousInfoAria": "More info about posting anonymously",
       "categoryLabel": "Category",
       "categories": {
@@ -399,7 +431,7 @@
       "authorYouAnonymous": "You (anonymous)",
       "authorNameAnonymous": "{name} (anonymous)",
       "postAnonymously": "Post anonymously",
-      "anonymousAdminNote": "Only the Admin can see who posted anonymously.",
+      "anonymousAdminNote": "Only the Owner can see who posted anonymously.",
       "anonymousInfoAria": "More info about posting anonymously",
       "editedLabel": "edited",
       "inputLabel": "Write a comment",
@@ -423,19 +455,19 @@
     }
   },
   "votes": {
-    "groupAria": "Vote controls",
-    "upvoteAria": "Upvote",
-    "removeUpvoteAria": "Remove upvote",
-    "downvoteAria": "Downvote",
-    "removeDownvoteAria": "Remove downvote",
+    "groupAria": "Like and dislike controls",
+    "upvoteAria": "Like",
+    "removeUpvoteAria": "Remove like",
+    "downvoteAria": "Dislike",
+    "removeDownvoteAria": "Remove dislike",
     "scoreAria": "Net score: {score}",
-    "cannotVoteOwn": "You cannot vote on your own content.",
-    "membersOnly": "Only room members can vote.",
+    "cannotVoteOwn": "You cannot like or dislike your own content.",
+    "membersOnly": "Only room members can like or dislike.",
     "errors": {
-      "ownContent": "You cannot vote on your own content.",
-      "rateLimited": "Too many votes right now. Please try again later.",
-      "notAllowed": "You cannot vote on this item.",
-      "voteFailed": "Could not save your vote. Please try again."
+      "ownContent": "You cannot like or dislike your own content.",
+      "rateLimited": "Too many likes or dislikes right now. Please try again later.",
+      "notAllowed": "You cannot like or dislike this item.",
+      "voteFailed": "Could not save your reaction. Please try again."
     }
   },
   "bookmarks": {
@@ -449,7 +481,7 @@
     "button": "Report",
     "reported": "Reported",
     "formTitle": "Report this item",
-    "formHint": "Only admins can see reports. Your name is never shown to the author.",
+    "formHint": "Only moderators can see reports. Your name is never shown to the author.",
     "reasonLabel": "Reason",
     "reasons": {
       "spam": "Spam",
@@ -474,15 +506,74 @@
   },
   "admin": {
     "title": "Admin",
-    "subtitle": "Create courses, manage join codes, and oversee room members.",
+    "subtitle": "Create courses, rename courses you created, and submit requests to the owner.",
+    "ownerTitle": "Owner",
+    "ownerSubtitle": "Manage roles, courses, join codes, members, and approval requests.",
     "backToRooms": "Back to My rooms",
-    "navAria": "Admin sections",
+    "navAria": "Management sections",
     "tabs": {
       "courses": "Courses",
-      "reports": "Reports"
+      "reports": "Reports",
+      "requests": "Requests"
+    },
+    "roleManagement": {
+      "heading": "Manage roles",
+      "description": "Promote a member to Admin or demote an Admin back to Member by email.",
+      "emailLabel": "User email",
+      "emailPlaceholder": "name.surname@stu.aydin.edu.tr",
+      "promoteButton": "Make admin",
+      "demoteButton": "Demote to member",
+      "currentStaffHeading": "Owner & admins",
+      "promotedSuccess": "{email} is now an Admin.",
+      "demotedSuccess": "{email} is now a Member.",
+      "errors": {
+        "invalidEmail": "Please enter a valid email address.",
+        "userNotFound": "No user account was found with that email.",
+        "cannotChangeSelf": "You cannot change your own role.",
+        "cannotChangeOwner": "The Owner role cannot be changed.",
+        "roleFailed": "Could not update user role. Please try again."
+      }
+    },
+    "requests": {
+      "subtitle": "Review admin requests for course deletions and join code resets.",
+      "filterAria": "Filter requests by status",
+      "statuses": {
+        "pending": "Pending",
+        "approved": "Approved",
+        "rejected": "Rejected"
+      },
+      "types": {
+        "delete_course": "Delete course",
+        "reset_code": "New join code"
+      },
+      "empty": {
+        "pending": "No pending requests right now.",
+        "approved": "No approved requests yet.",
+        "rejected": "No rejected requests yet."
+      },
+      "requestedBy": "Requested by {name}",
+      "courseAlreadyDeleted": "This course has already been deleted.",
+      "decidedMeta": "Reviewed by {name} · {date}",
+      "approve": "Approve",
+      "approving": "Approving...",
+      "confirmApproveReset": "Approve & reset code",
+      "reject": "Reject",
+      "rejecting": "Rejecting...",
+      "resetApprovedBanner": "Approved: new join code for {name} is {code}.",
+      "requestResetCode": "Request new join code",
+      "resetPending": "Code reset requested",
+      "requestDelete": "Request deletion",
+      "deletePending": "Deletion requested",
+      "alreadyPending": "A request for this action is already pending.",
+      "submitFailed": "Could not submit your request. Please try again.",
+      "deleteSubmitted": "Course deletion request sent to the owner.",
+      "resetSubmitted": "Join code reset request sent to the owner.",
+      "approveFailed": "Could not approve this request. Please try again.",
+      "rejectFailed": "Could not reject this request. Please try again."
     },
     "reports": {
       "subtitle": "Review member reports, remove violating content, or dismiss.",
+      "adminSubtitle": "Review and handle reports for rooms you belong to.",
       "filterAria": "Filter reports by status",
       "statuses": {
         "open": "Open",
@@ -502,6 +593,7 @@
       "onPostTitle": "Comment on: {title}",
       "contentDeleted": "This content has been deleted.",
       "authorLabel": "Author",
+      "anonymousAuthorHidden": "Anonymous",
       "postedAnonymously": "Anonymous",
       "reportedByLabel": "Reported by",
       "noteLabel": "Reporter note",
@@ -524,6 +616,8 @@
     "createHeading": "Create a course",
     "courseNameLabel": "Course name",
     "courseNamePlaceholder": "e.g., Calculus I",
+    "professorNameLabel": "Professor name",
+    "professorNamePlaceholder": "e.g., Prof. Dr. Ahmet Yılmaz",
     "createSubmit": "Create course",
     "creating": "Creating...",
     "createSuccess": "Course created with join code {code}.",
@@ -538,6 +632,12 @@
     "resetConfirmButton": "Reset",
     "rename": "Rename",
     "renameLabel": "New course name",
+    "deleteCourse": "Delete course",
+    "deleteCourseWarning": "Permanently delete \"{name}\"? This deletes all posts, comments, reports, and uploaded files in this course and cannot be undone.",
+    "deleteConfirmLabel": "Type \"{name}\" to confirm deletion",
+    "deletingCourse": "Deleting course...",
+    "deleteCourseConfirmButton": "Delete course",
+    "courseDeletedSuccess": "\"{name}\" has been permanently deleted.",
     "membersHeading": "Members ({count})",
     "noMembers": "No members have joined this course yet.",
     "removeMember": "Remove",
@@ -547,6 +647,11 @@
     "errors": {
       "emptyName": "Please enter a course name.",
       "nameTooLong": "Course name must be 120 characters or fewer.",
+      "emptyProfessor": "Please enter the professor's name.",
+      "professorTooLong": "Professor name must be 120 characters or fewer.",
+      "confirmMismatch": "The course name you typed does not match.",
+      "storageCleanupFailed": "Could not delete course files from storage. Please try again.",
+      "deleteFailed": "Could not delete course. Please try again.",
       "createFailed": "Could not create course. Please try again.",
       "renameFailed": "Could not rename course. Please try again.",
       "resetFailed": "Could not reset join code. Please try again.",
@@ -569,8 +674,9 @@
       "emailLabel": "Email",
       "roleLabel": "Role",
       "roles": {
-        "member": "Member",
-        "admin": "Admin"
+        "owner": "Owner",
+        "admin": "Admin",
+        "member": "Member"
       },
       "displayNameLabel": "Display name",
       "displayNamePlaceholder": "Your name",
@@ -627,7 +733,7 @@
         "commentsHint": "When someone comments on your post or a post you commented on.",
         "reportsLabel": "Report updates",
         "reportsHint": "When a report you submitted is resolved or dismissed.",
-        "alwaysOnNote": "Notices when an admin removes your content or removes you from a course cannot be turned off."
+        "alwaysOnNote": "Notices when a moderator removes your content or the owner removes you from a course cannot be turned off."
       }
     },
     "password": {
@@ -668,8 +774,11 @@
         "files": "All photos and PDFs you uploaded to storage",
         "reports": "All content reports you submitted"
       },
+      "ownerWarningTitle": "Owner account warning",
+      "ownerWarningBody": "You are signed in as the Owner. Deleting this account immediately removes all owner privileges and could leave NoteRoom without an Owner.",
+      "ownerAcknowledgeLabel": "I understand this is the Owner account and deleting it cannot be undone.",
       "adminWarningTitle": "Admin account warning",
-      "adminWarningBody": "You are signed in as an Admin. Deleting this account removes your administrator access immediately and could leave NoteRoom without an active admin if no other admin account exists.",
+      "adminWarningBody": "You are signed in as an Admin. Deleting this account immediately removes your admin access.",
       "adminAcknowledgeLabel": "I understand this is an Admin account and deleting it cannot be undone.",
       "deleteButton": "Delete my account",
       "cancelDelete": "Cancel",
@@ -682,7 +791,7 @@
       "errors": {
         "confirmRequired": "Please type DELETE in all caps to confirm.",
         "passwordRequired": "Please enter your password to confirm.",
-        "adminAckRequired": "Please confirm that you understand you are deleting an Admin account.",
+        "adminAckRequired": "Please confirm that you understand you are deleting a staff account.",
         "wrongPassword": "That password is incorrect. Your account was not deleted.",
         "storageCleanupFailed": "Could not delete your uploaded files from storage. Please try again.",
         "deleteFailed": "Could not delete your account. Please try again."

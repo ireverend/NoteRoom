@@ -20,23 +20,27 @@ import {
 export function RoomFeedView({
   courseId,
   courseName,
+  professorName,
   memberCount,
   initialPosts,
   reportedPostIds,
   reportedCommentIds,
   initialBookmarkedPostIds,
   isMember,
-  isAdmin,
+  canModerate,
+  canSeeAnonymous,
 }: {
   courseId: string;
   courseName: string;
+  professorName: string;
   memberCount: number;
   initialPosts: RoomPost[];
   reportedPostIds: string[];
   reportedCommentIds: string[];
   initialBookmarkedPostIds: string[];
   isMember: boolean;
-  isAdmin: boolean;
+  canModerate: boolean;
+  canSeeAnonymous: boolean;
 }) {
   const tRoom = useTranslations('room');
   const tPosts = useTranslations('room.posts');
@@ -213,7 +217,12 @@ export function RoomFeedView({
           <h1 className="text-3xl font-normal tracking-tight text-text sm:text-4xl">
             {courseName}
           </h1>
-          <p className="mt-2 text-sm text-muted">
+          {professorName.trim().length > 0 && (
+            <p className="mt-1.5 text-sm font-medium text-muted sm:text-base">
+              {professorName}
+            </p>
+          )}
+          <p className="mt-1.5 text-sm text-muted">
             {tRoom('memberCount', { count: memberCount })}
           </p>
         </div>
@@ -360,7 +369,8 @@ export function RoomFeedView({
               post={post}
               courseId={courseId}
               isMember={isMember}
-              isAdmin={isAdmin}
+              canModerate={canModerate}
+              canSeeAnonymous={canSeeAnonymous}
               initialReported={reportedPostIds.includes(post.id)}
               reportedCommentIds={reportedCommentIds}
               isBookmarked={bookmarkedIds.includes(post.id)}

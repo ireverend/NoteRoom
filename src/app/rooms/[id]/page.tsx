@@ -3,7 +3,10 @@ import { RoomFeedView } from '@/components/RoomFeedView';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/server';
 import {
+  isOwnerRole,
+  isStaffRole,
   isValidPostCategory,
+  isValidUserRole,
   normalizeVoteValue,
   type PostCategory,
   type PostComment,
@@ -50,10 +53,12 @@ export default async function RoomPage({
   ]);
 
   const isMember = Boolean(membership);
-  const isAdmin = profile?.role === 'admin';
+  const role = isValidUserRole(profile?.role) ? profile.role : 'member';
+  const isOwner = isOwnerRole(role);
+  const isStaff = isStaffRole(role);
 
-  // Non-members (except admins) always receive 404 Not Found, never an access error.
-  if (!isMember && !isAdmin) {
+  // Non-members (except owner) always receive 404 Not Found, never an access error.
+  if (!isMember && !isOwner) {
     notFound();
   }
 
@@ -65,7 +70,11 @@ export default async function RoomPage({
     { data: ownReportsData },
     { data: ownBookmarksData },
   ] = await Promise.all([
-    supabase.from('courses').select('id, name').eq('id', id).maybeSingle(),
+    supabase
+      .from('courses')
+      .select('id, name, professor_name')
+      .eq('id', id)
+      .maybeSingle(),
     supabase.rpc('get_room_member_count', { target_course_id: id }),
     supabase.rpc('get_course_posts', { target_course_id: id }),
     supabase.rpc('get_course_comments', { target_course_id: id }),
@@ -185,13 +194,15 @@ export default async function RoomPage({
     <RoomFeedView
       courseId={course.id}
       courseName={course.name}
+      professorName={course.professor_name ?? ''}
       memberCount={count}
       initialPosts={posts}
       reportedPostIds={reportedPostIds}
       reportedCommentIds={reportedCommentIds}
       initialBookmarkedPostIds={bookmarkedPostIds}
       isMember={isMember}
-      isAdmin={isAdmin}
+      canModerate={isOwner || (isStaff && isMember)}
+      canSeeAnonymous={isOwner}
     />
   );
 }

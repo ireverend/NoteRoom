@@ -37,7 +37,13 @@ function truncatePreview(text: string, maxLength = 360): string {
   return `${trimmed.slice(0, maxLength).trimEnd()}…`;
 }
 
-function AdminReportRow({ report }: { report: AdminReportItem }) {
+function AdminReportRow({
+  report,
+  isOwner,
+}: {
+  report: AdminReportItem;
+  isOwner: boolean;
+}) {
   const tAdmin = useTranslations('admin');
   const tReports = useTranslations('admin.reports');
   const tReport = useTranslations('report');
@@ -166,14 +172,16 @@ function AdminReportRow({ report }: { report: AdminReportItem }) {
         )}
 
         <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border pt-3 text-xs text-muted">
-          {report.author_display_name && (
+          {(report.author_display_name || report.target_is_anonymous) && (
             <span>
               <strong className="font-medium text-text">
                 {tReports('authorLabel')}:
               </strong>{' '}
-              {report.author_display_name}
-              {report.author_email ? ` (${report.author_email})` : ''}
-              {report.target_is_anonymous && (
+              {report.author_display_name
+                ? report.author_display_name
+                : tReports('anonymousAuthorHidden')}
+              {isOwner && report.author_email ? ` (${report.author_email})` : ''}
+              {report.target_is_anonymous && report.author_display_name && (
                 <span className="ml-1.5 rounded-sm bg-soft-accent px-1.5 py-0.5 text-xs font-medium text-accent">
                   {tReports('postedAnonymously')}
                 </span>
@@ -317,16 +325,19 @@ function AdminReportRow({ report }: { report: AdminReportItem }) {
             </button>
           )}
 
-          {report.author_id && report.course_id && report.author_is_member && (
-            <button
-              type="button"
-              onClick={() => setConfirmingRemoveAuthor(true)}
-              disabled={isBusy}
-              className="min-h-9 rounded-md border border-border bg-card px-3.5 py-1.5 text-xs font-medium text-muted transition-colors hover:border-error hover:text-error disabled:opacity-60"
-            >
-              {tReports('removeAuthor')}
-            </button>
-          )}
+          {isOwner &&
+            report.author_id &&
+            report.course_id &&
+            report.author_is_member && (
+              <button
+                type="button"
+                onClick={() => setConfirmingRemoveAuthor(true)}
+                disabled={isBusy}
+                className="min-h-9 rounded-md border border-border bg-card px-3.5 py-1.5 text-xs font-medium text-muted transition-colors hover:border-error hover:text-error disabled:opacity-60"
+              >
+                {tReports('removeAuthor')}
+              </button>
+            )}
         </div>
       )}
     </article>
@@ -334,13 +345,17 @@ function AdminReportRow({ report }: { report: AdminReportItem }) {
 }
 
 export function AdminReportsView({
+  isOwner,
   activeStatus,
   reports,
   counts,
+  pendingRequestCount,
 }: {
+  isOwner: boolean;
   activeStatus: ReportStatus;
   reports: AdminReportItem[];
   counts: { open: number; resolved: number; dismissed: number };
+  pendingRequestCount: number;
 }) {
   const tAdmin = useTranslations('admin');
   const tReports = useTranslations('admin.reports');
@@ -353,26 +368,28 @@ export function AdminReportsView({
 
       <div className="mb-6 border-b border-border pb-6">
         <h1 className="text-3xl font-normal tracking-tight text-text sm:text-4xl">
-          {tAdmin('title')}
+          {isOwner ? tAdmin('ownerTitle') : tAdmin('title')}
         </h1>
-        <p className="mt-2 text-sm text-muted">{tReports('subtitle')}</p>
+        <p className="mt-2 text-sm text-muted">
+          {isOwner ? tReports('subtitle') : tReports('adminSubtitle')}
+        </p>
       </div>
 
-      {/* Admin section nav: Courses | Reports */}
+      {/* Staff section nav: Courses | Reports | Requests (owner only) */}
       <nav
         aria-label={tAdmin('navAria')}
-        className="mb-6 flex gap-6 border-b border-border"
+        className="mb-6 flex gap-6 overflow-x-auto border-b border-border"
       >
         <Link
           href="/admin"
-          className="-mb-px min-h-10 border-b-2 border-transparent pb-2 text-sm text-muted transition-colors hover:text-text"
+          className="-mb-px min-h-10 shrink-0 whitespace-nowrap border-b-2 border-transparent pb-2 text-sm text-muted transition-colors hover:text-text"
         >
           {tAdmin('tabs.courses')}
         </Link>
         <Link
           href="/admin/reports"
           aria-current="page"
-          className="-mb-px flex min-h-10 items-center gap-2 border-b-2 border-accent pb-2 text-sm font-semibold text-accent"
+          className="-mb-px flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap border-b-2 border-accent pb-2 text-sm font-semibold text-accent"
         >
           <span>{tAdmin('tabs.reports')}</span>
           {counts.open > 0 && (
@@ -381,6 +398,19 @@ export function AdminReportsView({
             </span>
           )}
         </Link>
+        {isOwner && (
+          <Link
+            href="/admin/requests"
+            className="-mb-px flex min-h-10 shrink-0 items-center gap-2 whitespace-nowrap border-b-2 border-transparent pb-2 text-sm text-muted transition-colors hover:text-text"
+          >
+            <span>{tAdmin('tabs.requests')}</span>
+            {pendingRequestCount > 0 && (
+              <span className="rounded-sm bg-error-soft px-1.5 py-0.5 text-xs font-semibold text-error">
+                {pendingRequestCount}
+              </span>
+            )}
+          </Link>
+        )}
       </nav>
 
       {/* Status filter pills */}
@@ -420,7 +450,11 @@ export function AdminReportsView({
       ) : (
         <div className="divide-y divide-border">
           {reports.map((report) => (
-            <AdminReportRow key={report.id} report={report} />
+            <AdminReportRow
+              key={report.id}
+              report={report}
+              isOwner={isOwner}
+            />
           ))}
         </div>
       )}
