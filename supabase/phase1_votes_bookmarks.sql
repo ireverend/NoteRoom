@@ -234,7 +234,7 @@ returns table (
   is_own boolean,
   title text,
   body text,
-  week integer,
+  week smallint,
   category text,
   created_at timestamptz,
   updated_at timestamptz,

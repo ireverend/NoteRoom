@@ -6,6 +6,7 @@ import { useState, useTransition } from 'react';
 import { useTranslations } from 'next-intl';
 import { Eye, EyeOff } from 'lucide-react';
 import { signUpAction, type AuthErrorKey } from '@/app/actions/auth';
+import { BackButton } from '@/components/BackButton';
 import { isValidEmailFormat, MIN_PASSWORD_LENGTH } from '@/lib/validation';
 
 export function SignupForm() {
@@ -71,6 +72,10 @@ export function SignupForm() {
 
   return (
     <div className="mx-auto my-auto w-full max-w-md py-4">
+      <div className="mb-6">
+        <BackButton fallbackHref="/login" />
+      </div>
+
       <div className="mb-8 space-y-2">
         <h1 className="text-3xl font-normal tracking-tight text-text">
           {tSignup('title')}

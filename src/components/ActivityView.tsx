@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { ArrowDown, ArrowUp, Bookmark } from 'lucide-react';
 import { toggleBookmarkAction } from '@/app/actions/votes';
+import { BackButton } from '@/components/BackButton';
 import type { Locale } from '@/i18n/config';
 import type {
   ActivityBookmarkItem,
@@ -107,19 +108,15 @@ export function ActivityView({
 
   return (
     <section className="mx-auto w-full max-w-3xl">
-      <div className="mb-6 flex flex-col gap-2 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-normal tracking-tight text-text">
-            {t('title')}
-          </h1>
-          <p className="mt-1.5 text-sm text-muted">{t('subtitle')}</p>
-        </div>
-        <Link
-          href="/"
-          className="text-sm text-muted underline-offset-4 transition-colors hover:text-accent hover:underline"
-        >
-          {t('backToRooms')}
-        </Link>
+      <div className="mb-5">
+        <BackButton fallbackHref="/" />
+      </div>
+
+      <div className="mb-6 border-b border-border pb-6">
+        <h1 className="text-3xl font-normal tracking-tight text-text">
+          {t('title')}
+        </h1>
+        <p className="mt-1.5 text-sm text-muted">{t('subtitle')}</p>
       </div>
 
       {/* Tabs */}

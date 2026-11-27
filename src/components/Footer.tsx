@@ -8,11 +8,7 @@ export async function Footer() {
   return (
     <footer className="border-t border-border bg-bg">
       <div className="mx-auto flex max-w-4xl flex-col items-start justify-between gap-3 px-5 py-6 text-xs text-muted sm:flex-row sm:items-center sm:px-8">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span>{tCommon('appName')}</span>
-          <span aria-hidden="true">·</span>
-          <span>{t('credit')}</span>
-        </div>
+        <span>{tCommon('appName')}</span>
         <nav aria-label={t('navAria')} className="flex flex-wrap items-center gap-5">
           <Link
             href="/privacy"

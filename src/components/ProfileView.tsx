@@ -16,6 +16,7 @@ import {
   setLanguageAction,
   updateProfileAction,
 } from '@/app/actions/preferences';
+import { BackButton } from '@/components/BackButton';
 import { useFont } from '@/components/FontProvider';
 import { useTheme } from '@/components/ThemeProvider';
 import type { Locale } from '@/i18n/config';
@@ -308,16 +309,14 @@ export function ProfileView({
 
   return (
     <div className="w-full">
-      <div className="mb-8 flex flex-col gap-2 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
+      <div className="mb-5">
+        <BackButton fallbackHref="/" />
+      </div>
+
+      <div className="mb-8 border-b border-border pb-6">
         <h1 className="text-3xl font-normal tracking-tight text-text">
           {tProfile('pageTitle')}
         </h1>
-        <Link
-          href="/"
-          className="text-sm text-muted underline-offset-4 transition-colors hover:text-accent hover:underline"
-        >
-          {tProfile('backToRooms')}
-        </Link>
       </div>
 
       {/* Mobile horizontal tabs */}
