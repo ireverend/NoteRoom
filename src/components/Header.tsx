@@ -90,7 +90,8 @@ export function Header({
   const isOnProfile =
     pathname === '/profile' ||
     pathname.startsWith('/profile/') ||
-    pathname === '/activity';
+    pathname === '/activity' ||
+    pathname === '/how-to-use';
   const isOnAdmin = pathname === '/admin' || pathname.startsWith('/admin/');
 
   const languageSwitch = (
@@ -238,6 +239,14 @@ export function Header({
                       className="flex min-h-10 items-center px-4 py-2 text-sm text-text transition-colors hover:bg-soft-accent hover:text-accent"
                     >
                       {tHeader('menu.changePassword')}
+                    </Link>
+                    <Link
+                      href="/how-to-use"
+                      role="menuitem"
+                      onClick={() => setMenuOpen(false)}
+                      className="flex min-h-10 items-center px-4 py-2 text-sm text-text transition-colors hover:bg-soft-accent hover:text-accent"
+                    >
+                      {tHeader('menu.howToUse')}
                     </Link>
                     <button
                       type="button"

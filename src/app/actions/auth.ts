@@ -29,6 +29,7 @@ export type AuthErrorKey =
   | 'emailNotAllowed'
   | 'passwordTooShort'
   | 'passwordsDoNotMatch'
+  | 'samePassword'
   | 'termsRequired'
   | 'invalidCredentials'
   | 'emailNotConfirmed'
@@ -447,6 +448,9 @@ export async function requestPasswordResetAction(
     return { ok: false, errorKey: 'rateLimited' };
   }
 
+  // Send 6-digit recovery OTP (no redirectTo / no reset link).
+  // Never reveal whether an email has an account — always return the same neutral success
+  // after our email-agnostic DB rate limit passes.
   const { error } = await supabase.auth.resetPasswordForEmail(email);
   if (error) {
     console.error('[NoteRoom auth:resetRequest]', {
@@ -454,11 +458,6 @@ export async function requestPasswordResetAction(
       code: error.code,
       message: error.message,
     });
-    const mapped = mapSupabaseAuthError(error.message, error.code);
-    if (mapped === 'rateLimited') {
-      return { ok: false, errorKey: 'rateLimited' };
-    }
-    // Never reveal whether an email has an account — return the same neutral success.
   }
 
   return { ok: true, email };
@@ -541,9 +540,13 @@ export async function completePasswordResetAction(input: {
       message: updateError.message,
     });
     await supabase.auth.signOut();
+    const lower = (updateError.message ?? '').toLowerCase();
+    const isSamePassword =
+      lower.includes('different from the old password') ||
+      lower.includes('same password');
     return {
       ok: false,
-      errorKey: 'generic',
+      errorKey: isSamePassword ? 'samePassword' : 'generic',
       debugMessage: formatDebugError(updateError),
     };
   }

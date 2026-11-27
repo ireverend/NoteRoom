@@ -73,7 +73,7 @@ export function OnboardingView() {
         return;
       }
 
-      router.push('/');
+      router.push('/how-to-use');
       router.refresh();
     });
   }

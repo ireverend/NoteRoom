@@ -258,3 +258,32 @@ export async function completeOnboardingAction(input: {
   revalidatePath('/onboarding');
   return { ok: true };
 }
+
+export async function completeWalkthroughAction() {
+  if (!isSupabaseConfigured()) {
+    return { ok: false };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { ok: false };
+  }
+
+  const { error } = await supabase
+    .from('profiles')
+    .update({ walkthrough_done: true })
+    .eq('id', user.id);
+
+  if (error) {
+    console.error('[NoteRoom profile:completeWalkthrough]', error);
+    return { ok: false, debugMessage: formatDbError(error) };
+  }
+
+  revalidatePath('/', 'layout');
+  revalidatePath('/how-to-use');
+  return { ok: true };
+}

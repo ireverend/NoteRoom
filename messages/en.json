@@ -37,6 +37,7 @@
       "preferences": "Preferences",
       "activity": "Your activity",
       "changePassword": "Change password",
+      "howToUse": "How to use",
       "feedback": "Feedback",
       "privacy": "Privacy",
       "terms": "Terms"
@@ -275,6 +276,7 @@
       "emailNotAllowed": "Only @stu.aydin.edu.tr student emails or pre-approved email addresses can sign up.",
       "passwordTooShort": "Password must be at least 8 characters long.",
       "passwordsDoNotMatch": "Passwords do not match.",
+      "samePassword": "New password must be different from your old password.",
       "termsRequired": "Please read and accept the Privacy Policy and Terms of Use before signing up.",
       "invalidCredentials": "Incorrect email or password.",
       "emailNotConfirmed": "Please confirm your email with the 6-digit code first.",
@@ -333,6 +335,10 @@
       "reorderFailed": "Could not save the new room order. Please try again.",
       "leaveFailed": "Could not leave the room. Please try again.",
       "generic": "Could not join the room. Please try again."
+    },
+    "comingSoon": {
+      "title": "Professor ratings — coming soon!",
+      "description": "Soon you will be able to read and share anonymous course and professor ratings with classmates."
     }
   },
   "room": {
@@ -817,5 +823,58 @@
     "continue": "Continue to NoteRoom",
     "continuing": "Saving...",
     "saveError": "Could not save your preferences. Please try again."
+  },
+  "howToUse": {
+    "title": "How to use NoteRoom",
+    "subtitle": "A quick look at how rooms, notes, and settings work.",
+    "skip": "Skip",
+    "done": "Done",
+    "previous": "Previous",
+    "next": "Next",
+    "startUsing": "Go to My rooms",
+    "finishing": "Finishing...",
+    "staffBadge": "Admin & Owner",
+    "stepCounter": "{current} / {total}",
+    "stepsNavAria": "Walkthrough steps",
+    "goToStepAria": "Go to step {step}",
+    "swipeHint": "Swipe or use the buttons to move through steps. You can reopen this anytime from Settings → How to use.",
+    "steps": {
+      "joinRoom": {
+        "title": "Join a room with a code",
+        "body": "Tap \"Join with code\" on My rooms and enter the 8-character join code for your course. Each course stays in its own room, and you can reorder your rooms anytime."
+      },
+      "postNotes": {
+        "title": "Post notes with categories and files",
+        "body": "Inside a room, tap \"New post\" to share lecture notes, exam reviews, or questions. Pick a category, add an optional week, and attach up to 5 photos or PDFs."
+      },
+      "comments": {
+        "title": "Discuss in comments",
+        "body": "Open the comments under any post to ask follow-up questions, add missing details, or reply to classmates. You can also like, dislike, or bookmark helpful posts."
+      },
+      "anonymous": {
+        "title": "Post or comment anonymously",
+        "body": "Turn on \"Post anonymously\" on any post or comment to hide your name from classmates and admins. Only the Owner can see who posted anonymously for safety and moderation."
+      },
+      "reporting": {
+        "title": "Report rule-breaking content",
+        "body": "Tap \"Report\" on any post or comment that is spam, off-topic, or disrespectful. Reports are private and your name is never shown to the author."
+      },
+      "settings": {
+        "title": "Customize your settings",
+        "body": "Open the Settings button in the top bar to update your profile, switch between Turkish and English, pick your theme and reading font, manage notifications, or check Your activity."
+      },
+      "createCourse": {
+        "title": "Create a course with a professor name",
+        "body": "Tap the + button next to \"Join with code\" (or open your panel) and enter both the course name and the professor's name. You are joined automatically and can rename courses you created."
+      },
+      "shareCode": {
+        "title": "Share the course join code",
+        "body": "Open the three-dots menu (⋮) on any course you created—or check your panel—to view and copy its 8-character join code so classmates can join."
+      },
+      "ownerApproval": {
+        "title": "Owner approval for deletions & new codes",
+        "body": "Admins can delete posts or comments and handle reports in courses they created. Deleting a course or generating a new join code requires submitting a request for the Owner to approve—you will get a notification once it is decided."
+      }
+    }
   }
 }

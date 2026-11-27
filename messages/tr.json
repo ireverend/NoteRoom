@@ -37,6 +37,7 @@
       "preferences": "Tercihler",
       "activity": "Etkinliğin",
       "changePassword": "Şifre değiştir",
+      "howToUse": "Nasıl kullanılır",
       "feedback": "Geri bildirim",
       "privacy": "Gizlilik",
       "terms": "Koşullar"
@@ -275,6 +276,7 @@
       "emailNotAllowed": "Yalnızca @stu.aydin.edu.tr öğrenci e-postaları veya önceden onaylı e-posta adresleri kayıt olabilir.",
       "passwordTooShort": "Şifre en az 8 karakter olmalıdır.",
       "passwordsDoNotMatch": "Şifreler eşleşmiyor.",
+      "samePassword": "Yeni şifre eski şifrenizden farklı olmalıdır.",
       "termsRequired": "Kayıt olmadan önce lütfen Gizlilik Politikası ve Kullanım Koşulları'nı okuyup onaylayın.",
       "invalidCredentials": "E-posta veya şifre hatalı.",
       "emailNotConfirmed": "Lütfen önce e-postanızı 6 haneli kodla doğrulayın.",
@@ -333,6 +335,10 @@
       "reorderFailed": "Yeni oda sırası kaydedilemedi. Lütfen tekrar deneyin.",
       "leaveFailed": "Odadan ayrılınamadı. Lütfen tekrar deneyin.",
       "generic": "Odaya katılınamadı. Lütfen tekrar deneyin."
+    },
+    "comingSoon": {
+      "title": "Hoca değerlendirmeleri — çok yakında!",
+      "description": "Yakında sınıf arkadaşlarınızla ders ve öğretim görevlisi değerlendirmelerini anonim olarak paylaşabilecek ve okuyabileceksiniz."
     }
   },
   "room": {
@@ -817,5 +823,58 @@
     "continue": "NoteRoom'a devam et",
     "continuing": "Kaydediliyor...",
     "saveError": "Tercihleriniz kaydedilemedi. Lütfen tekrar deneyin."
+  },
+  "howToUse": {
+    "title": "NoteRoom nasıl kullanılır",
+    "subtitle": "Odalar, notlar ve ayarların nasıl çalıştığına hızlı bir bakış.",
+    "skip": "Atla",
+    "done": "Tamam",
+    "previous": "Önceki",
+    "next": "Sonraki",
+    "startUsing": "Odalarıma git",
+    "finishing": "Tamamlanıyor...",
+    "staffBadge": "Yönetici ve Kurucu",
+    "stepCounter": "{current} / {total}",
+    "stepsNavAria": "Rehber adımları",
+    "goToStepAria": "{step}. adıma git",
+    "swipeHint": "Adımlar arasında kaydırabilir veya düğmeleri kullanabilirsiniz. İstediğiniz zaman Ayarlar → Nasıl kullanılır bölümünden tekrar açabilirsiniz.",
+    "steps": {
+      "joinRoom": {
+        "title": "Kodla bir odaya katılın",
+        "body": "Odalarım sayfasında \"Kodla katıl\" düğmesine dokunun ve dersinizin 8 karakterli katılım kodunu girin. Her ders kendi odasında kalır ve odalarınızı dilediğiniz gibi sıralayabilirsiniz."
+      },
+      "postNotes": {
+        "title": "Kategoriler ve dosyalarla paylaşım yapın",
+        "body": "Bir odanın içinde \"Yeni paylaşım\" düğmesine dokunarak ders notu, sınav tekrarı veya soru paylaşın. Kategori seçin, isteğe bağlı hafta ekleyin ve en fazla 5 fotoğraf veya PDF yükleyin."
+      },
+      "comments": {
+        "title": "Yorumlarda tartışın",
+        "body": "Herhangi bir paylaşımın altındaki yorumları açarak soru sorabilir, eksik bilgileri ekleyebilir veya sınıf arkadaşlarınıza yanıt verebilirsiniz. Paylaşımları beğenebilir, beğenmeyebilir veya yer imlerine ekleyebilirsiniz."
+      },
+      "anonymous": {
+        "title": "Anonim paylaşım veya yorum yapın",
+        "body": "Herhangi bir paylaşım veya yorumda \"Anonim olarak paylaş\" seçeneğini açarak adınızı sınıf arkadaşlarınızdan ve yöneticilerden gizleyin. Güvenlik ve moderasyon amacıyla anonim paylaşım yapanı yalnızca Kurucu görebilir."
+      },
+      "reporting": {
+        "title": "Kurallara aykırı içerikleri bildirin",
+        "body": "Spam, konu dışı veya saygısız bir paylaşım ya da yorumda \"Bildir\" düğmesine dokunun. Bildirimler gizlidir ve adınız içerik sahibine asla gösterilmez."
+      },
+      "settings": {
+        "title": "Ayarlarınızı özelleştirin",
+        "body": "Üst çubuktaki Ayarlar simgesini açarak profilinizi düzenleyin, Türkçe/İngilizce arasında geçiş yapın, tema ve okuma yazı tipinizi seçin, bildirimleri yönetin veya Etkinliğin sayfasını inceleyin."
+      },
+      "createCourse": {
+        "title": "Öğretim görevlisi adıyla ders oluşturun",
+        "body": "\"Kodla katıl\" düğmesinin yanındaki + simgesine dokunun (veya panelinizi açın) ve hem ders adını hem de öğretim görevlisi adını girin. Otomatik olarak odaya katılırsınız ve oluşturduğunuz dersleri yeniden adlandırabilirsiniz."
+      },
+      "shareCode": {
+        "title": "Katılım kodunu paylaşın",
+        "body": "Oluşturduğunuz bir dersin üç nokta menüsünü (⋮) açın veya panelinizden 8 karakterli katılım kodunu görüntüleyip kopyalayarak sınıf arkadaşlarınızla paylaşın."
+      },
+      "ownerApproval": {
+        "title": "Ders silme ve kod yenileme için kurucu onayı",
+        "body": "Yöneticiler yalnızca oluşturdukları derslerde paylaşım/yorum silebilir ve bildirimleri yönetebilir. Bir dersi silmek veya yeni katılım kodu oluşturmak için Kurucu onayına talep göndermeniz gerekir; karar verildiğinde bildirim alırsınız."
+      }
+    }
   }
 }
