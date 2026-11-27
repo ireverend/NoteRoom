@@ -72,7 +72,7 @@ export default async function RoomPage({
   ] = await Promise.all([
     supabase
       .from('courses')
-      .select('id, name, professor_name')
+      .select('id, name, professor_name, created_by')
       .eq('id', id)
       .maybeSingle(),
     supabase.rpc('get_room_member_count', { target_course_id: id }),
@@ -190,6 +190,8 @@ export default async function RoomPage({
     }
   }
 
+  const isCreator = course.created_by === user.id;
+
   return (
     <RoomFeedView
       courseId={course.id}
@@ -201,7 +203,7 @@ export default async function RoomPage({
       reportedCommentIds={reportedCommentIds}
       initialBookmarkedPostIds={bookmarkedPostIds}
       isMember={isMember}
-      canModerate={isOwner || (isStaff && isMember)}
+      canModerate={isOwner || (isStaff && isCreator)}
       canSeeAnonymous={isOwner}
     />
   );

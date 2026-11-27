@@ -57,7 +57,10 @@ export async function GET(request: Request) {
     course_name: row.course_name ?? '',
     post_title: row.post_title ?? '',
     target_type:
-      row.target_type === 'post' || row.target_type === 'comment'
+      row.target_type === 'post' ||
+      row.target_type === 'comment' ||
+      row.target_type === 'delete_course' ||
+      row.target_type === 'reset_code'
         ? row.target_type
         : null,
     is_read: Boolean(row.is_read),

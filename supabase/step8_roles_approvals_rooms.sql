@@ -380,7 +380,7 @@ begin
       else null
     end as code,
     case
-      when caller_is_staff and not caller_is_owner then exists (
+      when caller_is_staff and not caller_is_owner and c.created_by = caller_id then exists (
         select 1
         from public.change_requests cr
         where cr.course_id = c.id
@@ -390,7 +390,7 @@ begin
       else false
     end as pending_delete_request,
     case
-      when caller_is_staff and not caller_is_owner then exists (
+      when caller_is_staff and not caller_is_owner and c.created_by = caller_id then exists (
         select 1
         from public.change_requests cr
         where cr.course_id = c.id
@@ -497,6 +497,24 @@ create unique index if not exists idx_change_requests_one_pending_per_course_typ
   on public.change_requests (course_id, request_type)
   where (status = 'pending' and course_id is not null);
 
+create or replace function public.is_course_creator(target_course_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select auth.uid() is not null and exists (
+    select 1
+    from public.courses c
+    where c.id = target_course_id
+      and c.created_by = auth.uid()
+  );
+$$;
+
+revoke all on function public.is_course_creator(uuid) from public, anon;
+grant execute on function public.is_course_creator(uuid) to authenticated;
+
 create or replace function public.can_request_course_change(target_course_id uuid)
 returns boolean
 language sql
@@ -507,12 +525,7 @@ as $$
   select auth.uid() is not null
     and public.is_staff()
     and not public.is_owner()
-    and exists (
-      select 1
-      from public.courses c
-      where c.id = target_course_id
-        and (c.created_by = auth.uid() or public.is_course_member(c.id))
-    );
+    and public.is_course_creator(target_course_id);
 $$;
 
 revoke all on function public.can_request_course_change(uuid) from public, anon;
@@ -698,7 +711,6 @@ begin
   from public.courses c
   where caller_is_owner
      or c.created_by = caller_id
-     or public.is_course_member(c.id)
   order by c.created_at desc;
 end;
 $$;
@@ -944,7 +956,130 @@ $$;
 revoke all on function public.owner_list_change_requests(text) from public, anon;
 grant execute on function public.owner_list_change_requests(text) to authenticated;
 
--- Owner-only: approve or reject a change request (executes action inside secure function)
+-- Extend notifications table to support admin change-request approved/rejected notices
+alter table public.notifications
+  drop constraint if exists notifications_type_check;
+
+alter table public.notifications
+  add constraint notifications_type_check
+  check (
+    type in (
+      'new_post',
+      'new_comment',
+      'report_resolved',
+      'report_dismissed',
+      'content_removed',
+      'course_removed',
+      'request_approved',
+      'request_rejected'
+    )
+  );
+
+alter table public.notifications
+  drop constraint if exists notifications_target_type_check;
+
+alter table public.notifications
+  add constraint notifications_target_type_check
+  check (
+    target_type is null
+    or target_type in ('post', 'comment', 'delete_course', 'reset_code')
+  );
+
+-- Update get_my_notifications() to resolve links cleanly for request decision notifications
+create or replace function public.get_my_notifications(limit_in integer default 50)
+returns table (
+  id uuid,
+  type text,
+  course_id uuid,
+  post_id uuid,
+  comment_id uuid,
+  is_anonymous_actor boolean,
+  actor_display_name text,
+  course_name text,
+  post_title text,
+  target_type text,
+  is_read boolean,
+  created_at timestamptz,
+  target_exists boolean
+)
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  caller_id uuid := auth.uid();
+  caller_is_owner boolean;
+  safe_limit integer;
+begin
+  if caller_id is null then
+    return;
+  end if;
+
+  delete from public.notifications n
+  where n.user_id = caller_id
+    and n.created_at < now() - interval '60 days';
+
+  caller_is_owner := public.is_owner();
+  safe_limit := least(greatest(coalesce(limit_in, 50), 1), 100);
+
+  return query
+  select
+    n.id,
+    n.type,
+    n.course_id,
+    n.post_id,
+    n.comment_id,
+    n.is_anonymous_actor,
+    case when n.is_anonymous_actor then null else n.actor_display_name end as actor_display_name,
+    n.course_name,
+    n.post_title,
+    n.target_type,
+    n.is_read,
+    n.created_at,
+    case
+      when n.type = 'course_removed' then false
+      when n.type in ('request_approved', 'request_rejected') then (
+        n.course_id is not null
+        and exists (select 1 from public.courses c where c.id = n.course_id)
+      )
+      when n.post_id is not null and n.course_id is not null then (
+        exists (
+          select 1 from public.posts p
+          where p.id = n.post_id and p.course_id = n.course_id
+        )
+        and (
+          caller_is_owner
+          or exists (
+            select 1 from public.memberships m
+            where m.course_id = n.course_id and m.user_id = caller_id
+          )
+        )
+      )
+      when n.course_id is not null and n.type <> 'content_removed' then (
+        exists (select 1 from public.courses c where c.id = n.course_id)
+        and (
+          caller_is_owner
+          or exists (
+            select 1 from public.memberships m
+            where m.course_id = n.course_id and m.user_id = caller_id
+          )
+        )
+      )
+      else false
+    end as target_exists
+  from public.notifications n
+  where n.user_id = caller_id
+    and n.created_at >= now() - interval '60 days'
+  order by n.created_at desc
+  limit safe_limit;
+end;
+$$;
+
+revoke all on function public.get_my_notifications(integer) from public, anon;
+grant execute on function public.get_my_notifications(integer) to authenticated;
+
+-- Owner-only: approve or reject a change request (executes action inside secure function
+-- and notifies the requesting admin of approval or rejection)
 create or replace function public.owner_approve_change_request(
   target_request_id uuid,
   confirm_name text default null
@@ -1001,6 +1136,17 @@ begin
         decided_at = now()
     where id = target_request_id;
 
+    if req.requested_by is not null and req.requested_by <> auth.uid() then
+      insert into public.notifications (
+        user_id, type, course_id, is_anonymous_actor, actor_display_name,
+        course_name, post_title, target_type
+      )
+      values (
+        req.requested_by, 'request_approved', req.course_id, false, null,
+        v_course_name, '', 'reset_code'
+      );
+    end if;
+
     return jsonb_build_object('status', 'approved', 'new_code', v_new_code);
   elsif req.request_type = 'delete_course' then
     if trim(coalesce(confirm_name, '')) <> trim(v_course_name) then
@@ -1018,6 +1164,17 @@ begin
 
     perform public.owner_delete_course(req.course_id, confirm_name);
 
+    if req.requested_by is not null and req.requested_by <> auth.uid() then
+      insert into public.notifications (
+        user_id, type, course_id, is_anonymous_actor, actor_display_name,
+        course_name, post_title, target_type
+      )
+      values (
+        req.requested_by, 'request_approved', null, false, null,
+        v_course_name, '', 'delete_course'
+      );
+    end if;
+
     return jsonb_build_object('status', 'approved');
   end if;
 
@@ -1032,22 +1189,45 @@ language plpgsql
 security definer
 set search_path = public
 as $$
+declare
+  req record;
+  v_course_name text;
 begin
   if not public.is_owner() then
     raise exception 'Owner access required.'
       using errcode = 'insufficient_privilege';
   end if;
 
-  update public.change_requests
-  set status = 'rejected',
-      decided_by = auth.uid(),
-      decided_at = now()
+  select * into req
+  from public.change_requests
   where id = target_request_id
-    and status = 'pending';
+    and status = 'pending'
+  for update;
 
   if not found then
     raise exception 'Pending request not found.'
       using errcode = 'no_data_found';
+  end if;
+
+  select c.name into v_course_name
+  from public.courses c
+  where c.id = req.course_id;
+
+  update public.change_requests
+  set status = 'rejected',
+      decided_by = auth.uid(),
+      decided_at = now()
+  where id = target_request_id;
+
+  if req.requested_by is not null and req.requested_by <> auth.uid() then
+    insert into public.notifications (
+      user_id, type, course_id, is_anonymous_actor, actor_display_name,
+      course_name, post_title, target_type
+    )
+    values (
+      req.requested_by, 'request_rejected', req.course_id, false, null,
+      coalesce(v_course_name, req.course_name, ''), '', req.request_type
+    );
   end if;
 end;
 $$;
@@ -1231,6 +1411,69 @@ begin
 end;
 $$;
 
+create or replace function public.is_post_in_created_course(target_post_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select auth.uid() is not null and exists (
+    select 1
+    from public.posts p
+    where p.id = target_post_id
+      and public.is_course_creator(p.course_id)
+  );
+$$;
+
+create or replace function public.is_comment_in_created_course(target_comment_id uuid)
+returns boolean
+language sql
+stable
+security definer
+set search_path = public
+as $$
+  select auth.uid() is not null and exists (
+    select 1
+    from public.comments c
+    join public.posts p on p.id = c.post_id
+    where c.id = target_comment_id
+      and public.is_course_creator(p.course_id)
+  );
+$$;
+
+create or replace function public.is_report_in_created_course(
+  p_target_type text,
+  p_target_id uuid
+)
+returns boolean
+language plpgsql
+stable
+security definer
+set search_path = public
+as $$
+declare
+  v_course_id uuid;
+begin
+  if auth.uid() is null or p_target_id is null then
+    return false;
+  end if;
+
+  if p_target_type = 'post' then
+    select p.course_id into v_course_id from public.posts p where p.id = p_target_id;
+  elsif p_target_type = 'comment' then
+    select p.course_id into v_course_id
+    from public.comments c
+    join public.posts p on p.id = c.post_id
+    where c.id = p_target_id;
+  else
+    return false;
+  end if;
+
+  return v_course_id is not null and public.is_course_creator(v_course_id);
+end;
+$$;
+
 revoke all on function public.is_post_in_member_course(uuid) from public, anon;
 grant execute on function public.is_post_in_member_course(uuid) to authenticated;
 
@@ -1240,7 +1483,16 @@ grant execute on function public.is_comment_in_member_course(uuid) to authentica
 revoke all on function public.is_report_in_member_course(text, uuid) from public, anon;
 grant execute on function public.is_report_in_member_course(text, uuid) to authenticated;
 
--- Posts policies: only owner sees non-member rooms; admins can delete posts ONLY in rooms they belong to
+revoke all on function public.is_post_in_created_course(uuid) from public, anon;
+grant execute on function public.is_post_in_created_course(uuid) to authenticated;
+
+revoke all on function public.is_comment_in_created_course(uuid) from public, anon;
+grant execute on function public.is_comment_in_created_course(uuid) to authenticated;
+
+revoke all on function public.is_report_in_created_course(text, uuid) from public, anon;
+grant execute on function public.is_report_in_created_course(text, uuid) to authenticated;
+
+-- Posts policies: only owner sees non-member rooms; admins can delete posts ONLY in rooms they CREATED
 drop policy if exists "Course members and admins can read posts" on public.posts;
 create policy "Course members and admins can read posts"
   on public.posts
@@ -1256,7 +1508,7 @@ create policy "Authors and admins can delete posts"
   using (
     public.is_post_author(id)
     or public.is_owner()
-    or (public.is_staff() and public.is_course_member(course_id))
+    or (public.is_staff() and public.is_course_creator(course_id))
   );
 
 -- Post files policies
@@ -1278,7 +1530,7 @@ create policy "Authors and admins can remove post files"
   using (
     public.is_post_author(post_id)
     or public.is_owner()
-    or (public.is_staff() and public.is_post_in_member_course(post_id))
+    or (public.is_staff() and public.is_post_in_created_course(post_id))
   );
 
 -- Comments policies
@@ -1300,10 +1552,10 @@ create policy "Authors and admins can delete comments"
   using (
     public.is_comment_author(id)
     or public.is_owner()
-    or (public.is_staff() and public.is_comment_in_member_course(id))
+    or (public.is_staff() and public.is_comment_in_created_course(id))
   );
 
--- Storage policies: owner has global access; admins can delete files ONLY in rooms they belong to
+-- Storage policies: owner has global access; admins can delete files ONLY in rooms they CREATED
 drop policy if exists "Course members and admins can read course files" on storage.objects;
 create policy "Course members and admins can read course files"
   on storage.objects
@@ -1330,12 +1582,12 @@ create policy "Users can delete own uploads and admins can delete course files"
       or public.is_owner()
       or (
         public.is_staff()
-        and public.is_course_member(public.try_parse_uuid((storage.foldername(name))[1]))
+        and public.is_course_creator(public.try_parse_uuid((storage.foldername(name))[1]))
       )
     )
   );
 
--- Reports policies: owner sees/handles all; admins see/handle ONLY rooms they belong to
+-- Reports policies: owner sees/handles all; admins see/handle ONLY rooms they CREATED
 drop policy if exists "Reporters can read own reports and admins can read all" on public.reports;
 create policy "Reporters can read own reports and admins can read all"
   on public.reports
@@ -1344,7 +1596,7 @@ create policy "Reporters can read own reports and admins can read all"
   using (
     reporter_id = auth.uid()
     or public.is_owner()
-    or (public.is_staff() and public.is_report_in_member_course(target_type, target_id))
+    or (public.is_staff() and public.is_report_in_created_course(target_type, target_id))
   );
 
 drop policy if exists "Admins can update report status" on public.reports;
@@ -1354,11 +1606,11 @@ create policy "Admins can update report status"
   to authenticated
   using (
     public.is_owner()
-    or (public.is_staff() and public.is_report_in_member_course(target_type, target_id))
+    or (public.is_staff() and public.is_report_in_created_course(target_type, target_id))
   )
   with check (
     public.is_owner()
-    or (public.is_staff() and public.is_report_in_member_course(target_type, target_id))
+    or (public.is_staff() and public.is_report_in_created_course(target_type, target_id))
   );
 
 -- Feedback policy: OWNER ONLY (admins CANNOT read feedback)
@@ -1492,7 +1744,7 @@ begin
   where r.status = filter_status
     and (
       caller_is_owner
-      or (co.id is not null and public.is_course_member(co.id))
+      or (co.id is not null and co.created_by = auth.uid())
     )
   order by r.created_at desc;
 end;

@@ -88,7 +88,11 @@
       "reportResolved": "Bir {target} hakkındaki bildiriminiz çözüldü.",
       "reportDismissed": "Bir {target} hakkındaki bildiriminiz reddedildi.",
       "contentRemoved": "{course} odasındaki {target} içeriğiniz bir yetkili tarafından kaldırıldı.",
-      "courseRemoved": "Kurucu tarafından {course} dersinden çıkarıldınız."
+      "courseRemoved": "Kurucu tarafından {course} dersinden çıkarıldınız.",
+      "requestApprovedDelete": "{course} dersini silme talebiniz onaylandı.",
+      "requestRejectedDelete": "{course} dersini silme talebiniz reddedildi.",
+      "requestApprovedReset": "{course} için yeni katılım kodu talebiniz onaylandı.",
+      "requestRejectedReset": "{course} için yeni katılım kodu talebiniz reddedildi."
     }
   },
   "activity": {
@@ -573,7 +577,7 @@
     },
     "reports": {
       "subtitle": "Üye bildirimlerini inceleyin, uygunsuz içeriği silin veya reddedin.",
-      "adminSubtitle": "Üyesi olduğunuz odalardaki bildirimleri inceleyip yönetin.",
+      "adminSubtitle": "Oluşturduğunuz odalardaki bildirimleri inceleyip yönetin.",
       "filterAria": "Bildirimleri duruma göre filtrele",
       "statuses": {
         "open": "Açık",

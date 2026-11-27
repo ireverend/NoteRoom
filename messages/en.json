@@ -88,7 +88,11 @@
       "reportResolved": "Your report on a {target} was resolved.",
       "reportDismissed": "Your report on a {target} was dismissed.",
       "contentRemoved": "Your {target} in {course} was removed by a moderator.",
-      "courseRemoved": "You were removed from {course} by the owner."
+      "courseRemoved": "You were removed from {course} by the owner.",
+      "requestApprovedDelete": "Your request to delete {course} was approved.",
+      "requestRejectedDelete": "Your request to delete {course} was rejected.",
+      "requestApprovedReset": "Your request for a new join code for {course} was approved.",
+      "requestRejectedReset": "Your request for a new join code for {course} was rejected."
     }
   },
   "activity": {
@@ -573,7 +577,7 @@
     },
     "reports": {
       "subtitle": "Review member reports, remove violating content, or dismiss.",
-      "adminSubtitle": "Review and handle reports for rooms you belong to.",
+      "adminSubtitle": "Review and handle reports for rooms you created.",
       "filterAria": "Filter reports by status",
       "statuses": {
         "open": "Open",

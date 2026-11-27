@@ -111,6 +111,14 @@ export function NotificationsView({
         });
       case 'course_removed':
         return t('messages.courseRemoved', { course: item.course_name });
+      case 'request_approved':
+        return item.target_type === 'delete_course'
+          ? t('messages.requestApprovedDelete', { course: item.course_name })
+          : t('messages.requestApprovedReset', { course: item.course_name });
+      case 'request_rejected':
+        return item.target_type === 'delete_course'
+          ? t('messages.requestRejectedDelete', { course: item.course_name })
+          : t('messages.requestRejectedReset', { course: item.course_name });
       default:
         return '';
     }
@@ -188,7 +196,9 @@ export function NotificationsView({
                     </time>
                     {!clickable &&
                       item.type !== 'course_removed' &&
-                      item.type !== 'content_removed' && (
+                      item.type !== 'content_removed' &&
+                      item.type !== 'request_approved' &&
+                      item.type !== 'request_rejected' && (
                         <span>· {t('unavailable')}</span>
                       )}
                   </div>

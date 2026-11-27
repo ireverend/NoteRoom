@@ -74,6 +74,8 @@ export const NOTIFICATION_TYPES = [
   'report_dismissed',
   'content_removed',
   'course_removed',
+  'request_approved',
+  'request_rejected',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -87,7 +89,7 @@ export interface NotificationItem {
   actor_display_name: string | null;
   course_name: string;
   post_title: string;
-  target_type: 'post' | 'comment' | null;
+  target_type: 'post' | 'comment' | 'delete_course' | 'reset_code' | null;
   is_read: boolean;
   created_at: string;
   target_exists: boolean;

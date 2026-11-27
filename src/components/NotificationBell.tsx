@@ -215,6 +215,14 @@ export function NotificationBell({
         });
       case 'course_removed':
         return t('messages.courseRemoved', { course: item.course_name });
+      case 'request_approved':
+        return item.target_type === 'delete_course'
+          ? t('messages.requestApprovedDelete', { course: item.course_name })
+          : t('messages.requestApprovedReset', { course: item.course_name });
+      case 'request_rejected':
+        return item.target_type === 'delete_course'
+          ? t('messages.requestRejectedDelete', { course: item.course_name })
+          : t('messages.requestRejectedReset', { course: item.course_name });
       default:
         return '';
     }
@@ -312,9 +320,13 @@ export function NotificationBell({
                         >
                           {formatShortDate(item.created_at, locale)}
                         </time>
-                        {!clickable && item.type !== 'course_removed' && item.type !== 'content_removed' && (
-                          <span>· {t('unavailable')}</span>
-                        )}
+                        {!clickable &&
+                          item.type !== 'course_removed' &&
+                          item.type !== 'content_removed' &&
+                          item.type !== 'request_approved' &&
+                          item.type !== 'request_rejected' && (
+                            <span>· {t('unavailable')}</span>
+                          )}
                       </div>
                     </button>
 

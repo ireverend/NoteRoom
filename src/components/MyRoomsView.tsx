@@ -527,7 +527,7 @@ export function MyRoomsView({
         </div>
 
         {activeTopForm === 'none' && (
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={openJoinForm}
@@ -539,10 +539,11 @@ export function MyRoomsView({
               <button
                 type="button"
                 onClick={openCreateForm}
-                className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md border border-border bg-card px-4 py-2 text-sm font-semibold text-text transition-colors hover:border-accent hover:text-accent"
+                aria-label={tRooms('createCourse')}
+                title={tRooms('createCourse')}
+                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-border bg-card text-text transition-colors hover:border-accent hover:text-accent"
               >
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                <span>{tRooms('createCourse')}</span>
+                <Plus className="h-5 w-5" aria-hidden="true" />
               </button>
             )}
           </div>
@@ -750,7 +751,7 @@ export function MyRoomsView({
           </p>
 
           {activeTopForm === 'none' && (
-            <div className="mt-6 flex flex-wrap gap-2.5">
+            <div className="mt-6 flex items-center gap-2.5">
               <button
                 type="button"
                 onClick={openJoinForm}
@@ -762,10 +763,11 @@ export function MyRoomsView({
                 <button
                   type="button"
                   onClick={openCreateForm}
-                  className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-border bg-bg px-5 py-2.5 text-sm font-semibold text-text transition-colors hover:border-accent hover:text-accent"
+                  aria-label={tRooms('createCourse')}
+                  title={tRooms('createCourse')}
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md border border-border bg-bg text-text transition-colors hover:border-accent hover:text-accent"
                 >
-                  <Plus className="h-4 w-4" aria-hidden="true" />
-                  <span>{tRooms('createCourse')}</span>
+                  <Plus className="h-5 w-5" aria-hidden="true" />
                 </button>
               )}
             </div>
@@ -961,8 +963,8 @@ export function MyRoomsView({
                         </>
                       )}
 
-                      {/* Admin request actions (owner approval required) */}
-                      {isNonOwnerAdmin && (
+                      {/* Admin request actions (ONLY on courses this admin created) */}
+                      {isNonOwnerAdmin && room.is_creator && (
                         <>
                           <button
                             type="button"
@@ -997,7 +999,7 @@ export function MyRoomsView({
                         </>
                       )}
 
-                      {(canShowCode || canRename || isStaff) && (
+                      {(canShowCode || canRename || isOwner || (isNonOwnerAdmin && room.is_creator)) && (
                         <div
                           role="separator"
                           className="my-1 border-t border-border"
