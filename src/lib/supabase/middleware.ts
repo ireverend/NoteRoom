@@ -11,6 +11,7 @@ type CookieToSet = {
 const AUTH_ROUTES = ['/login', '/signup', '/verify', '/forgot-password'];
 const PUBLIC_ROUTES = ['/privacy', '/terms'];
 const ONBOARDING_ROUTE = '/onboarding';
+const WALKTHROUGH_ROUTE = '/how-to-use';
 
 export async function updateSession(request: NextRequest) {
   let supabaseResponse = NextResponse.next({
@@ -61,6 +62,9 @@ export async function updateSession(request: NextRequest) {
   const isOnboardingRoute =
     pathname === ONBOARDING_ROUTE ||
     pathname.startsWith(`${ONBOARDING_ROUTE}/`);
+  const isWalkthroughRoute =
+    pathname === WALKTHROUGH_ROUTE ||
+    pathname.startsWith(`${WALKTHROUGH_ROUTE}/`);
 
   if (!user && !isAuthRoute && !isPublicRoute) {
     const redirectUrl = request.nextUrl.clone();
@@ -78,7 +82,7 @@ export async function updateSession(request: NextRequest) {
   if (user && !isPublicRoute) {
     const { data: profile, error: profileError } = await supabase
       .from('profiles')
-      .select('onboarding_done')
+      .select('onboarding_done, walkthrough_done')
       .eq('id', user.id)
       .maybeSingle();
 
@@ -91,6 +95,39 @@ export async function updateSession(request: NextRequest) {
       }
 
       if (profile.onboarding_done === true && isOnboardingRoute) {
+        const redirectUrl = request.nextUrl.clone();
+        redirectUrl.pathname =
+          profile.walkthrough_done === false ? WALKTHROUGH_ROUTE : '/';
+        redirectUrl.search = '';
+        return NextResponse.redirect(redirectUrl);
+      }
+
+      if (
+        profile.onboarding_done === true &&
+        profile.walkthrough_done === false &&
+        !isWalkthroughRoute
+      ) {
+        const redirectUrl = request.nextUrl.clone();
+        redirectUrl.pathname = WALKTHROUGH_ROUTE;
+        redirectUrl.search = '';
+        return NextResponse.redirect(redirectUrl);
+      }
+    } else if (profileError) {
+      // Safe fallback if walkthrough_done migration hasn't been run yet
+      const { data: fallbackProfile } = await supabase
+        .from('profiles')
+        .select('onboarding_done')
+        .eq('id', user.id)
+        .maybeSingle();
+
+      if (fallbackProfile?.onboarding_done === false && !isOnboardingRoute) {
+        const redirectUrl = request.nextUrl.clone();
+        redirectUrl.pathname = ONBOARDING_ROUTE;
+        redirectUrl.search = '';
+        return NextResponse.redirect(redirectUrl);
+      }
+
+      if (fallbackProfile?.onboarding_done === true && isOnboardingRoute) {
         const redirectUrl = request.nextUrl.clone();
         redirectUrl.pathname = '/';
         redirectUrl.search = '';

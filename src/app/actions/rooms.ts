@@ -127,3 +127,70 @@ export async function leaveRoomAction(
   revalidatePath(`/rooms/${courseId}`);
   redirect('/');
 }
+
+export async function leaveRoomFromListAction(
+  courseId: string
+): Promise<{ ok: boolean; debugMessage?: string }> {
+  if (!isSupabaseConfigured() || !isValidUuid(courseId)) {
+    return { ok: false };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { ok: false };
+  }
+
+  const { error } = await supabase
+    .from('memberships')
+    .delete()
+    .eq('user_id', user.id)
+    .eq('course_id', courseId);
+
+  if (error) {
+    console.error('[NoteRoom rooms:leaveRoomFromList]', error);
+    return { ok: false, debugMessage: formatDbError(error) };
+  }
+
+  revalidatePath('/');
+  revalidatePath('/admin');
+  revalidatePath(`/rooms/${courseId}`);
+  return { ok: true };
+}
+
+export async function reorderMyRoomsAction(
+  orderedCourseIds: string[]
+): Promise<{ ok: boolean; debugMessage?: string }> {
+  if (!isSupabaseConfigured() || !Array.isArray(orderedCourseIds)) {
+    return { ok: false };
+  }
+
+  const validIds = orderedCourseIds.filter((id) => isValidUuid(id));
+  if (validIds.length === 0) {
+    return { ok: true };
+  }
+
+  const supabase = await createClient();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
+  if (!user) {
+    return { ok: false };
+  }
+
+  const { error } = await supabase.rpc('reorder_my_rooms', {
+    ordered_course_ids: validIds,
+  });
+
+  if (error) {
+    console.error('[NoteRoom rooms:reorder]', error);
+    return { ok: false, debugMessage: formatDbError(error) };
+  }
+
+  revalidatePath('/');
+  return { ok: true };
+}

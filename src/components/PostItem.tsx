@@ -74,7 +74,8 @@ export function PostItem({
   post,
   courseId,
   isMember,
-  isAdmin,
+  canModerate,
+  canSeeAnonymous,
   initialReported,
   reportedCommentIds,
   isBookmarked,
@@ -86,7 +87,8 @@ export function PostItem({
   post: RoomPost;
   courseId: string;
   isMember: boolean;
-  isAdmin: boolean;
+  canModerate: boolean;
+  canSeeAnonymous: boolean;
   initialReported: boolean;
   reportedCommentIds: string[];
   isBookmarked: boolean;
@@ -105,13 +107,13 @@ export function PostItem({
 
   const isAuthor = post.is_own;
   const canEdit = isAuthor && isMember;
-  const canDelete = isAuthor || isAdmin;
+  const canDelete = isAuthor || canModerate;
   const canReport = isMember && !isAuthor;
 
   const authorLabel = post.is_anonymous
     ? post.is_own
       ? tPosts('authorYouAnonymous')
-      : isAdmin && post.author_display_name?.trim()
+      : canSeeAnonymous && post.author_display_name?.trim()
         ? tPosts('authorNameAnonymous', {
             name: post.author_display_name.trim(),
           })
@@ -833,7 +835,8 @@ export function PostItem({
         initialComments={post.comments}
         initialReportedCommentIds={reportedCommentIds}
         isMember={isMember}
-        isAdmin={isAdmin}
+        canModerate={canModerate}
+        canSeeAnonymous={canSeeAnonymous}
       />
     </article>
   );

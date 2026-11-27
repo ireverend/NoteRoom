@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import { ArrowDown, ArrowUp, Bookmark } from 'lucide-react';
+import { Bookmark, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { toggleBookmarkAction } from '@/app/actions/votes';
 import { BackButton } from '@/components/BackButton';
 import type { Locale } from '@/i18n/config';
@@ -285,9 +285,9 @@ export function ActivityView({
                       }`}
                     >
                       {isUp ? (
-                        <ArrowUp className="h-3 w-3" aria-hidden="true" />
+                        <ThumbsUp className="h-3 w-3" aria-hidden="true" />
                       ) : (
-                        <ArrowDown className="h-3 w-3" aria-hidden="true" />
+                        <ThumbsDown className="h-3 w-3" aria-hidden="true" />
                       )}
                       {isUp ? t('upvoted') : t('downvoted')}
                     </span>

@@ -5,9 +5,11 @@ import { createClient } from '@/lib/supabase/server';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import {
   COURSE_FILES_BUCKET,
+  isStaffRole,
   isValidReportReason,
   isValidReportStatus,
   isValidReportTargetType,
+  isValidUserRole,
   type ReportReason,
   type ReportStatus,
   type ReportTargetType,
@@ -129,7 +131,7 @@ export async function submitReportAction(input: {
   return { ok: true };
 }
 
-async function requireAdminClient() {
+async function requireStaffClient() {
   if (!isSupabaseConfigured()) {
     return null;
   }
@@ -149,7 +151,7 @@ async function requireAdminClient() {
     .eq('id', user.id)
     .maybeSingle();
 
-  if (error || profile?.role !== 'admin') {
+  if (error || !isValidUserRole(profile?.role) || !isStaffRole(profile.role)) {
     return null;
   }
 
@@ -164,7 +166,7 @@ export async function adminUpdateReportStatusAction(input: {
     return { ok: false };
   }
 
-  const supabase = await requireAdminClient();
+  const supabase = await requireStaffClient();
   if (!supabase) {
     return { ok: false };
   }
@@ -198,7 +200,7 @@ export async function adminDeleteReportedContentAction(input: {
     return { ok: false };
   }
 
-  const supabase = await requireAdminClient();
+  const supabase = await requireStaffClient();
   if (!supabase) {
     return { ok: false };
   }

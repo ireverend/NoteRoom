@@ -35,14 +35,16 @@ export function CommentSection({
   initialComments,
   initialReportedCommentIds,
   isMember,
-  isAdmin,
+  canModerate,
+  canSeeAnonymous,
 }: {
   courseId: string;
   postId: string;
   initialComments: PostComment[];
   initialReportedCommentIds: string[];
   isMember: boolean;
-  isAdmin: boolean;
+  canModerate: boolean;
+  canSeeAnonymous: boolean;
 }) {
   const tComments = useTranslations('room.comments');
   const tReport = useTranslations('report');
@@ -233,7 +235,7 @@ export function CommentSection({
               {comments.map((comment) => {
                 const isAuthor = comment.is_own;
                 const canEdit = isAuthor && isMember;
-                const canDelete = isAuthor || isAdmin;
+                const canDelete = isAuthor || canModerate;
                 const canReport = isMember && !isAuthor;
                 const hasReportedThis = reportedIds.includes(comment.id);
                 const isReportingThis = reportingCommentId === comment.id;
@@ -246,7 +248,7 @@ export function CommentSection({
                 const displayName = comment.is_anonymous
                   ? comment.is_own
                     ? tComments('authorYouAnonymous')
-                    : isAdmin && comment.author_display_name?.trim()
+                    : canSeeAnonymous && comment.author_display_name?.trim()
                       ? tComments('authorNameAnonymous', {
                           name: comment.author_display_name.trim(),
                         })

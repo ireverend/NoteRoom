@@ -14,13 +14,15 @@ import { recordAppNavigation } from '@/lib/nav-history';
 
 export function Header({
   isAuthenticated,
-  isAdmin,
-  openReportCount,
+  isStaff,
+  isOwner,
+  staffBadgeCount,
   initialUnreadNotifications = 0,
 }: {
   isAuthenticated: boolean;
-  isAdmin: boolean;
-  openReportCount: number;
+  isStaff: boolean;
+  isOwner: boolean;
+  staffBadgeCount: number;
   initialUnreadNotifications?: number;
   userDisplayName?: string | null;
 }) {
@@ -88,7 +90,8 @@ export function Header({
   const isOnProfile =
     pathname === '/profile' ||
     pathname.startsWith('/profile/') ||
-    pathname === '/activity';
+    pathname === '/activity' ||
+    pathname === '/how-to-use';
   const isOnAdmin = pathname === '/admin' || pathname.startsWith('/admin/');
 
   const languageSwitch = (
@@ -142,11 +145,13 @@ export function Header({
 
           {isAuthenticated ? (
             <nav className="flex min-w-0 items-center gap-2 sm:gap-3">
-              {isAdmin && (
+              {isStaff && (
                 <>
                   <Link
                     href="/admin"
-                    aria-label={tHeader('adminAria')}
+                    aria-label={
+                      isOwner ? tHeader('ownerAria') : tHeader('adminAria')
+                    }
                     aria-current={isOnAdmin ? 'page' : undefined}
                     className={`inline-flex shrink-0 items-center gap-1.5 py-1 text-sm transition-colors ${
                       isOnAdmin
@@ -154,15 +159,17 @@ export function Header({
                         : 'text-muted hover:text-accent'
                     }`}
                   >
-                    <span>{tHeader('adminLink')}</span>
-                    {openReportCount > 0 && (
+                    <span>
+                      {isOwner ? tHeader('ownerLink') : tHeader('adminLink')}
+                    </span>
+                    {staffBadgeCount > 0 && (
                       <span
                         aria-label={tHeader('openReportsAria', {
-                          count: openReportCount,
+                          count: staffBadgeCount,
                         })}
                         className="rounded-sm bg-error-soft px-1.5 py-0.5 text-xs font-semibold leading-none text-error"
                       >
-                        {openReportCount}
+                        {staffBadgeCount}
                       </span>
                     )}
                   </Link>
@@ -233,6 +240,14 @@ export function Header({
                     >
                       {tHeader('menu.changePassword')}
                     </Link>
+                    <Link
+                      href="/how-to-use"
+                      role="menuitem"
+                      onClick={() => setMenuOpen(false)}
+                      className="flex min-h-10 items-center px-4 py-2 text-sm text-text transition-colors hover:bg-soft-accent hover:text-accent"
+                    >
+                      {tHeader('menu.howToUse')}
+                    </Link>
                     <button
                       type="button"
                       role="menuitem"
@@ -281,6 +296,15 @@ export function Header({
                     >
                       {isLoggingOut ? tCommon('loggingOut') : tCommon('logOut')}
                     </button>
+
+                    <div
+                      role="separator"
+                      className="my-1.5 border-t border-border"
+                    />
+
+                    <p className="select-none px-4 py-1 text-[11px] text-muted/80">
+                      {tHeader('versionLabel')}
+                    </p>
                   </div>
                 )}
               </div>

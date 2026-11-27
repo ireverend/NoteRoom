@@ -2,7 +2,11 @@ import { redirect } from 'next/navigation';
 import { ProfileView, type ProfileSection } from '@/components/ProfileView';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/server';
-import type { NotificationPreferences, UserRole } from '@/lib/types';
+import {
+  isValidUserRole,
+  type NotificationPreferences,
+  type UserRole,
+} from '@/lib/types';
 
 function parseSection(value: string | undefined): ProfileSection {
   if (
@@ -50,7 +54,9 @@ export default async function ProfilePage({
     profile?.display_name ?? email.split('@')[0] ?? '';
   const initialDepartment = profile?.department ?? '';
   const initialStudyYear = profile?.study_year ?? '';
-  const role: UserRole = profile?.role === 'admin' ? 'admin' : 'member';
+  const role: UserRole = isValidUserRole(profile?.role)
+    ? profile.role
+    : 'member';
   const initialNotificationPrefs: NotificationPreferences = {
     notify_new_posts: profile?.notify_new_posts ?? true,
     notify_comments: profile?.notify_comments ?? true,

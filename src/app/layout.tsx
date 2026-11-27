@@ -13,8 +13,11 @@ import { createClient } from '@/lib/supabase/server';
 import {
   DEFAULT_FONT,
   FONT_COOKIE_NAME,
+  isOwnerRole,
+  isStaffRole,
   isValidFont,
   isValidTheme,
+  isValidUserRole,
   THEME_COOKIE_NAME,
   type FontPreference,
   type ThemePreference,
@@ -50,8 +53,9 @@ export default async function RootLayout({
     : DEFAULT_FONT;
 
   let isAuthenticated = false;
-  let isAdmin = false;
-  let openReportCount = 0;
+  let isStaff = false;
+  let isOwner = false;
+  let staffBadgeCount = 0;
   let initialUnreadNotifications = 0;
   let userDisplayName: string | null = null;
   let syncThemeFromServer = false;
@@ -88,13 +92,32 @@ export default async function RootLayout({
         if (profile.display_name && profile.display_name.trim().length > 0) {
           userDisplayName = profile.display_name.trim();
         }
-        if (profile.role === 'admin') {
-          isAdmin = true;
-          const { count } = await supabase
-            .from('reports')
-            .select('id', { count: 'exact', head: true })
-            .eq('status', 'open');
-          openReportCount = count ?? 0;
+        const role = isValidUserRole(profile.role) ? profile.role : 'member';
+        if (isStaffRole(role)) {
+          isStaff = true;
+          isOwner = isOwnerRole(role);
+          if (isOwner) {
+            const [{ count: openReports }, { count: pendingRequests }] =
+              await Promise.all([
+                supabase
+                  .from('reports')
+                  .select('id', { count: 'exact', head: true })
+                  .eq('status', 'open'),
+                supabase
+                  .from('change_requests')
+                  .select('id', { count: 'exact', head: true })
+                  .eq('status', 'pending'),
+              ]);
+            staffBadgeCount = (openReports ?? 0) + (pendingRequests ?? 0);
+          } else {
+            const { data: openReports } = await supabase.rpc(
+              'admin_list_reports',
+              { filter_status: 'open' }
+            );
+            staffBadgeCount = Array.isArray(openReports)
+              ? openReports.length
+              : 0;
+          }
         }
         if (isValidTheme(profile.theme)) {
           initialTheme = profile.theme;
@@ -161,8 +184,9 @@ export default async function RootLayout({
               <div className="flex min-h-dvh flex-col">
                 <Header
                   isAuthenticated={isAuthenticated}
-                  isAdmin={isAdmin}
-                  openReportCount={openReportCount}
+                  isStaff={isStaff}
+                  isOwner={isOwner}
+                  staffBadgeCount={staffBadgeCount}
                   initialUnreadNotifications={initialUnreadNotifications}
                   userDisplayName={userDisplayName}
                 />

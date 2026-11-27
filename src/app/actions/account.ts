@@ -133,14 +133,17 @@ export async function deleteAccountAction(input: {
     return { ok: false, errorKey: 'deleteFailed' };
   }
 
-  // Check if the caller is an admin and require explicit acknowledgment
+  // Check if the caller is owner or admin and require explicit acknowledgment
   const { data: profile } = await supabase
     .from('profiles')
     .select('role')
     .eq('id', user.id)
     .maybeSingle();
 
-  if (profile?.role === 'admin' && !input.adminAcknowledged) {
+  if (
+    (profile?.role === 'owner' || profile?.role === 'admin') &&
+    !input.adminAcknowledged
+  ) {
     return { ok: false, errorKey: 'adminAckRequired' };
   }
 

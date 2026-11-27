@@ -1,7 +1,19 @@
 import type { Locale } from '@/i18n/config';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
-export type UserRole = 'member' | 'admin';
+export type UserRole = 'owner' | 'admin' | 'member';
+
+export function isValidUserRole(value: string | undefined | null): value is UserRole {
+  return value === 'owner' || value === 'admin' || value === 'member';
+}
+
+export function isOwnerRole(role: UserRole): boolean {
+  return role === 'owner';
+}
+
+export function isStaffRole(role: UserRole): boolean {
+  return role === 'owner' || role === 'admin';
+}
 
 export const FONT_OPTIONS = [
   'inter',
@@ -62,6 +74,8 @@ export const NOTIFICATION_TYPES = [
   'report_dismissed',
   'content_removed',
   'course_removed',
+  'request_approved',
+  'request_rejected',
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -75,7 +89,7 @@ export interface NotificationItem {
   actor_display_name: string | null;
   course_name: string;
   post_title: string;
-  target_type: 'post' | 'comment' | null;
+  target_type: 'post' | 'comment' | 'delete_course' | 'reset_code' | null;
   is_read: boolean;
   created_at: string;
   target_exists: boolean;
@@ -221,7 +235,13 @@ export interface Profile {
 export interface JoinedRoom {
   id: string;
   name: string;
+  professor_name: string;
   joined_at: string;
+  sort_order: number;
+  is_creator: boolean;
+  code: string | null;
+  pending_delete_request: boolean;
+  pending_reset_request: boolean;
 }
 
 export interface CourseMember {
@@ -238,9 +258,46 @@ export interface CourseMember {
 export interface AdminCourse {
   id: string;
   name: string;
-  code: string;
+  professor_name: string;
+  code: string | null;
+  is_creator: boolean;
+  member_count: number;
   created_at: string;
+  pending_delete_request: boolean;
+  pending_reset_request: boolean;
   members: CourseMember[];
+}
+
+export const CHANGE_REQUEST_TYPES = ['delete_course', 'reset_code'] as const;
+export type ChangeRequestType = (typeof CHANGE_REQUEST_TYPES)[number];
+
+export const CHANGE_REQUEST_STATUSES = [
+  'pending',
+  'approved',
+  'rejected',
+] as const;
+export type ChangeRequestStatus = (typeof CHANGE_REQUEST_STATUSES)[number];
+
+export interface ChangeRequestItem {
+  id: string;
+  course_id: string | null;
+  course_name: string;
+  professor_name: string;
+  course_exists: boolean;
+  request_type: ChangeRequestType;
+  status: ChangeRequestStatus;
+  requested_by_name: string;
+  decided_by_name: string;
+  created_at: string;
+  decided_at: string | null;
+}
+
+export interface StaffMemberItem {
+  user_id: string;
+  display_name: string;
+  email: string;
+  role: UserRole;
+  created_at: string;
 }
 
 export interface PostFile {
@@ -373,6 +430,18 @@ export function isAllowedUploadMimeType(
   value: string
 ): value is AllowedUploadMimeType {
   return (ALLOWED_UPLOAD_MIME_TYPES as readonly string[]).includes(value);
+}
+
+export function isValidChangeRequestType(
+  value: string | undefined | null
+): value is ChangeRequestType {
+  return value === 'delete_course' || value === 'reset_code';
+}
+
+export function isValidChangeRequestStatus(
+  value: string | undefined | null
+): value is ChangeRequestStatus {
+  return value === 'pending' || value === 'approved' || value === 'rejected';
 }
 
 export function isImageMimeType(value: string): boolean {
