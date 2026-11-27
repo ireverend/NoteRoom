@@ -11,6 +11,7 @@
     "saved": "Kaydedildi",
     "cancel": "İptal",
     "close": "Kapat",
+    "back": "Geri",
     "logOut": "Çıkış yap",
     "loggingOut": "Çıkış yapılıyor...",
     "showPassword": "Şifreyi göster",
@@ -116,12 +117,10 @@
   },
   "footer": {
     "navAria": "Yasal sayfalar",
-    "credit": "Bir lisans yapay zeka mühendisliği öğrencisi tarafından geliştirildi",
     "privacy": "Gizlilik Politikası",
     "terms": "Kullanım Koşulları"
   },
   "legal": {
-    "draftBadge": "Taslak — incelenecek",
     "backToRooms": "Odalarıma dön",
     "backToLogin": "Giriş sayfasına dön",
     "alsoRead": "Ayrıca bakınız:",

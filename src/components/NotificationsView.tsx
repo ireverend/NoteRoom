@@ -10,6 +10,7 @@ import {
   markAllNotificationsReadAction,
   markNotificationReadAction,
 } from '@/app/actions/notifications';
+import { BackButton } from '@/components/BackButton';
 import type { Locale } from '@/i18n/config';
 import { getNotificationHref } from '@/lib/notifications';
 import type { NotificationItem } from '@/lib/types';
@@ -117,6 +118,10 @@ export function NotificationsView({
 
   return (
     <section className="mx-auto w-full max-w-2xl">
+      <div className="mb-5">
+        <BackButton fallbackHref="/" />
+      </div>
+
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
         <div>
           <h1 className="text-3xl font-normal tracking-tight text-text">

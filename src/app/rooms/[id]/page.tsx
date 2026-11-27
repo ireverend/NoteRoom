@@ -60,8 +60,8 @@ export default async function RoomPage({
   const [
     { data: course, error: courseError },
     { data: memberCount },
-    { data: postsData },
-    { data: commentsData },
+    { data: postsData, error: postsError },
+    { data: commentsData, error: commentsError },
     { data: ownReportsData },
     { data: ownBookmarksData },
   ] = await Promise.all([
@@ -80,6 +80,13 @@ export default async function RoomPage({
       .select('post_id')
       .eq('user_id', user.id),
   ]);
+
+  if (postsError) {
+    console.error('[NoteRoom room:getCoursePosts]', postsError);
+  }
+  if (commentsError) {
+    console.error('[NoteRoom room:getCourseComments]', commentsError);
+  }
 
   if (courseError || !course) {
     notFound();

@@ -26,16 +26,29 @@ export default async function ActivityPage() {
   }
 
   const [
-    { data: postsData },
-    { data: commentsData },
-    { data: votesData },
-    { data: bookmarksData },
+    { data: postsData, error: postsError },
+    { data: commentsData, error: commentsError },
+    { data: votesData, error: votesError },
+    { data: bookmarksData, error: bookmarksError },
   ] = await Promise.all([
     supabase.rpc('get_my_activity_posts'),
     supabase.rpc('get_my_activity_comments'),
     supabase.rpc('get_my_activity_votes'),
     supabase.rpc('get_my_activity_bookmarks'),
   ]);
+
+  if (postsError) {
+    console.error('[NoteRoom activity:posts]', postsError);
+  }
+  if (commentsError) {
+    console.error('[NoteRoom activity:comments]', commentsError);
+  }
+  if (votesError) {
+    console.error('[NoteRoom activity:votes]', votesError);
+  }
+  if (bookmarksError) {
+    console.error('[NoteRoom activity:bookmarks]', bookmarksError);
+  }
 
   const posts: ActivityPostItem[] = Array.isArray(postsData)
     ? postsData.map((row) => ({

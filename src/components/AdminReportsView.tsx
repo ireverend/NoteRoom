@@ -9,6 +9,7 @@ import {
   adminDeleteReportedContentAction,
   adminUpdateReportStatusAction,
 } from '@/app/actions/reports';
+import { BackButton } from '@/components/BackButton';
 import type { Locale } from '@/i18n/config';
 import {
   REPORT_STATUSES,
@@ -346,19 +347,15 @@ export function AdminReportsView({
 
   return (
     <section className="mx-auto w-full max-w-3xl">
-      <div className="mb-6 flex flex-col gap-2 border-b border-border pb-6 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <h1 className="text-3xl font-normal tracking-tight text-text sm:text-4xl">
-            {tAdmin('title')}
-          </h1>
-          <p className="mt-2 text-sm text-muted">{tReports('subtitle')}</p>
-        </div>
-        <Link
-          href="/"
-          className="text-sm text-muted underline-offset-4 transition-colors hover:text-accent hover:underline"
-        >
-          {tAdmin('backToRooms')}
-        </Link>
+      <div className="mb-5">
+        <BackButton fallbackHref="/admin" />
+      </div>
+
+      <div className="mb-6 border-b border-border pb-6">
+        <h1 className="text-3xl font-normal tracking-tight text-text sm:text-4xl">
+          {tAdmin('title')}
+        </h1>
+        <p className="mt-2 text-sm text-muted">{tReports('subtitle')}</p>
       </div>
 
       {/* Admin section nav: Courses | Reports */}

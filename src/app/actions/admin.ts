@@ -108,24 +108,27 @@ export async function renameCourseAction(
     return { ok: false, errorKey: 'renameFailed' };
   }
 
-  const { error } = await supabase
+  // Update ONLY the name column in-place on the exact existing course row (never delete/recreate/upsert).
+  const { data: updatedCourse, error } = await supabase
     .from('courses')
     .update({ name })
-    .eq('id', courseId);
+    .eq('id', courseId)
+    .select('id, name')
+    .single();
 
-  if (error) {
+  if (error || !updatedCourse || updatedCourse.id !== courseId) {
     console.error('[NoteRoom admin:renameCourse]', error);
     return {
       ok: false,
       errorKey: 'renameFailed',
-      debugMessage: formatDbError(error),
+      debugMessage: error ? formatDbError(error) : undefined,
     };
   }
 
   revalidatePath('/admin');
   revalidatePath('/');
   revalidatePath(`/rooms/${courseId}`);
-  return { ok: true, name };
+  return { ok: true, name: updatedCourse.name };
 }
 
 export async function resetCourseCodeAction(courseId: string): Promise<{

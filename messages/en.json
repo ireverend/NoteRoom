@@ -11,6 +11,7 @@
     "saved": "Saved",
     "cancel": "Cancel",
     "close": "Close",
+    "back": "Back",
     "logOut": "Log out",
     "loggingOut": "Logging out...",
     "showPassword": "Show password",
@@ -116,12 +117,10 @@
   },
   "footer": {
     "navAria": "Legal pages",
-    "credit": "Made by an undergraduate AI engineer",
     "privacy": "Privacy Policy",
     "terms": "Terms of Use"
   },
   "legal": {
-    "draftBadge": "Draft — to be reviewed",
     "backToRooms": "Back to My rooms",
     "backToLogin": "Back to log in",
     "alsoRead": "See also:",

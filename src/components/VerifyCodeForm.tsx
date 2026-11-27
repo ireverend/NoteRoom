@@ -10,6 +10,7 @@ import {
   type AuthErrorKey,
 } from '@/app/actions/auth';
 import { isValidEmailFormat, isValidOtpCode } from '@/lib/validation';
+import { BackButton } from '@/components/BackButton';
 import { useFont } from '@/components/FontProvider';
 import { useTheme } from '@/components/ThemeProvider';
 
@@ -106,6 +107,10 @@ export function VerifyCodeForm({ initialEmail }: { initialEmail: string }) {
 
   return (
     <div className="mx-auto my-auto w-full max-w-md py-4">
+      <div className="mb-6">
+        <BackButton fallbackHref="/signup" />
+      </div>
+
       <div className="mb-8 space-y-2">
         <h1 className="text-3xl font-normal tracking-tight text-text">
           {tVerify('title')}

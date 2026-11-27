@@ -1,9 +1,9 @@
 'use client';
 
-import Link from 'next/link';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslations } from 'next-intl';
 import { toggleBookmarkAction } from '@/app/actions/votes';
+import { BackButton } from '@/components/BackButton';
 import { LeaveRoomButton } from '@/components/LeaveRoomButton';
 import { PhotoLightbox } from '@/components/PhotoLightbox';
 import { PostComposer } from '@/components/PostComposer';
@@ -203,13 +203,8 @@ export function RoomFeedView({
 
   return (
     <section className="mx-auto w-full max-w-3xl">
-      <div className="mb-6">
-        <Link
-          href="/"
-          className="text-sm text-muted underline-offset-4 transition-colors hover:text-accent hover:underline"
-        >
-          {tRoom('backToRooms')}
-        </Link>
+      <div className="mb-5">
+        <BackButton fallbackHref="/" />
       </div>
 
       {/* Room header */}

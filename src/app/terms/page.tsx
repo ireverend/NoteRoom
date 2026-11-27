@@ -1,7 +1,7 @@
-// DRAFT TO BE REVIEWED — Review legal wording before public launch.
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getTranslations } from 'next-intl/server';
+import { BackButton } from '@/components/BackButton';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { createClient } from '@/lib/supabase/server';
 
@@ -27,17 +27,9 @@ export default async function TermsPage() {
 
   return (
     <article className="mx-auto w-full max-w-2xl space-y-8">
-      <div className="space-y-3 border-b border-border pb-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <Link
-            href={isAuthenticated ? '/' : '/login'}
-            className="text-sm text-muted underline-offset-4 transition-colors hover:text-accent hover:underline"
-          >
-            {isAuthenticated ? tLegal('backToRooms') : tLegal('backToLogin')}
-          </Link>
-          <span className="rounded-sm border border-border bg-card px-2 py-0.5 text-xs text-muted">
-            {tLegal('draftBadge')}
-          </span>
+      <div className="space-y-4 border-b border-border pb-6">
+        <div>
+          <BackButton fallbackHref={isAuthenticated ? '/' : '/login'} />
         </div>
 
         <h1 className="text-3xl font-normal tracking-tight text-text">
@@ -46,7 +38,6 @@ export default async function TermsPage() {
         <p className="text-sm leading-relaxed text-muted">{t('intro')}</p>
       </div>
 
-      {/* DRAFT TO BE REVIEWED */}
       <div className="space-y-8 text-sm leading-relaxed text-text">
         <section className="space-y-2">
           <h2 className="text-lg font-semibold text-text">

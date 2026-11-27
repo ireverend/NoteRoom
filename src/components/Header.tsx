@@ -10,6 +10,7 @@ import { logOutAction } from '@/app/actions/auth';
 import { FeedbackModal } from '@/components/FeedbackModal';
 import { NotificationBell } from '@/components/NotificationBell';
 import type { Locale } from '@/i18n/config';
+import { recordAppNavigation } from '@/lib/nav-history';
 
 export function Header({
   isAuthenticated,
@@ -37,6 +38,7 @@ export function Header({
   const [isLoggingOut, startLogoutTransition] = useTransition();
 
   useEffect(() => {
+    recordAppNavigation(pathname);
     setMenuOpen(false);
   }, [pathname]);
 
