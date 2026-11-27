@@ -1023,16 +1023,6 @@ export function MyRoomsView({
         </ul>
       )}
 
-      {/* Quiet non-clickable coming soon placeholder */}
-      <div className="mt-10 rounded-lg border border-dashed border-border bg-card/60 px-5 py-4">
-        <p className="text-sm font-semibold text-text">
-          {tRooms('comingSoon.title')}
-        </p>
-        <p className="mt-1 text-xs leading-relaxed text-muted">
-          {tRooms('comingSoon.description')}
-        </p>
-      </div>
-
       {/* Action Modal */}
       {activeModal && (
         <div

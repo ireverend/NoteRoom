@@ -32,6 +32,7 @@
     "languageShortEn": "EN",
     "settingsAria": "Ayarlar menüsünü aç",
     "settingsMenuAria": "Ayarlar menüsü",
+    "versionLabel": "NoteRoom v1.1",
     "menu": {
       "profile": "Profil",
       "preferences": "Tercihler",
@@ -197,9 +198,15 @@
     "description": "Aradığınız sayfa mevcut değil veya erişilemiyor.",
     "backHome": "Odalarıma dön"
   },
+  "errorPage": {
+    "title": "Bir sorun oluştu",
+    "description": "Bu sayfa yüklenirken beklenmeyen bir hata oluştu. Lütfen tekrar deneyin veya Odalarıma dönün.",
+    "tryAgain": "Tekrar dene",
+    "backHome": "Odalarıma dön"
+  },
   "setupBanner": {
-    "title": "Supabase bağlantısı henüz ayarlanmadı",
-    "description": "Kayıt ve giriş işlemlerini etkinleştirmek için NEXT_PUBLIC_SUPABASE_URL ve NEXT_PUBLIC_SUPABASE_ANON_KEY değerlerini .env.local dosyasına ekleyip geliştirme sunucusunu yeniden başlatın."
+    "title": "Hizmet geçici olarak kullanılamıyor",
+    "description": "NoteRoom şu anda yapılandırılıyor. Lütfen kısa süre sonra tekrar deneyin."
   },
   "auth": {
     "emailLabel": "E-posta",
@@ -271,7 +278,7 @@
       "backToLogin": "Giriş sayfasına dön"
     },
     "errors": {
-      "supabaseNotConfigured": "Supabase henüz yapılandırılmadı. Lütfen önce anahtarlarınızı .env.local dosyasına ekleyin.",
+      "supabaseNotConfigured": "NoteRoom geçici olarak kullanılamıyor. Lütfen kısa süre sonra tekrar deneyin.",
       "invalidEmail": "Lütfen geçerli bir e-posta adresi girin.",
       "emailNotAllowed": "Yalnızca @stu.aydin.edu.tr öğrenci e-postaları veya önceden onaylı e-posta adresleri kayıt olabilir.",
       "passwordTooShort": "Şifre en az 8 karakter olmalıdır.",
@@ -335,10 +342,6 @@
       "reorderFailed": "Yeni oda sırası kaydedilemedi. Lütfen tekrar deneyin.",
       "leaveFailed": "Odadan ayrılınamadı. Lütfen tekrar deneyin.",
       "generic": "Odaya katılınamadı. Lütfen tekrar deneyin."
-    },
-    "comingSoon": {
-      "title": "Hoca değerlendirmeleri — çok yakında!",
-      "description": "Yakında sınıf arkadaşlarınızla ders ve öğretim görevlisi değerlendirmelerini anonim olarak paylaşabilecek ve okuyabileceksiniz."
     }
   },
   "room": {

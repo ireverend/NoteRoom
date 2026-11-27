@@ -17,6 +17,7 @@ import {
 
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 const IS_DEV = process.env.NODE_ENV === 'development';
+const COOKIE_SECURE = process.env.NODE_ENV === 'production';
 
 function formatDbError(error: {
   code?: string;
@@ -39,6 +40,7 @@ export async function setLanguageAction(locale: Locale) {
     path: '/',
     maxAge: COOKIE_MAX_AGE,
     sameSite: 'lax',
+    secure: COOKIE_SECURE,
   });
 
   if (isSupabaseConfigured()) {
@@ -75,6 +77,7 @@ export async function setThemeAction(theme: ThemePreference) {
     path: '/',
     maxAge: COOKIE_MAX_AGE,
     sameSite: 'lax',
+    secure: COOKIE_SECURE,
   });
 
   if (isSupabaseConfigured()) {
@@ -111,6 +114,7 @@ export async function setFontAction(font: FontPreference) {
     path: '/',
     maxAge: COOKIE_MAX_AGE,
     sameSite: 'lax',
+    secure: COOKIE_SECURE,
   });
 
   if (isSupabaseConfigured()) {
@@ -214,16 +218,19 @@ export async function completeOnboardingAction(input: {
     path: '/',
     maxAge: COOKIE_MAX_AGE,
     sameSite: 'lax',
+    secure: COOKIE_SECURE,
   });
   cookieStore.set(THEME_COOKIE_NAME, input.theme, {
     path: '/',
     maxAge: COOKIE_MAX_AGE,
     sameSite: 'lax',
+    secure: COOKIE_SECURE,
   });
   cookieStore.set(FONT_COOKIE_NAME, input.font, {
     path: '/',
     maxAge: COOKIE_MAX_AGE,
     sameSite: 'lax',
+    secure: COOKIE_SECURE,
   });
 
   if (!isSupabaseConfigured()) {

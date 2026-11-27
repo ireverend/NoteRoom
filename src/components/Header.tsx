@@ -296,6 +296,15 @@ export function Header({
                     >
                       {isLoggingOut ? tCommon('loggingOut') : tCommon('logOut')}
                     </button>
+
+                    <div
+                      role="separator"
+                      className="my-1.5 border-t border-border"
+                    />
+
+                    <p className="select-none px-4 py-1 text-[11px] text-muted/80">
+                      {tHeader('versionLabel')}
+                    </p>
                   </div>
                 )}
               </div>

@@ -32,6 +32,7 @@
     "languageShortEn": "EN",
     "settingsAria": "Open settings menu",
     "settingsMenuAria": "Settings menu",
+    "versionLabel": "NoteRoom v1.1",
     "menu": {
       "profile": "Profile",
       "preferences": "Preferences",
@@ -197,9 +198,15 @@
     "description": "The page you are looking for does not exist or is not available.",
     "backHome": "Go to My rooms"
   },
+  "errorPage": {
+    "title": "Something went wrong",
+    "description": "NoteRoom ran into an unexpected error while loading this page. Please try again or return to My rooms.",
+    "tryAgain": "Try again",
+    "backHome": "Go to My rooms"
+  },
   "setupBanner": {
-    "title": "Supabase connection not configured yet",
-    "description": "Add your NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_ANON_KEY to .env.local and restart the dev server to enable sign up and log in."
+    "title": "Service temporarily unavailable",
+    "description": "NoteRoom is currently being configured. Please try again shortly."
   },
   "auth": {
     "emailLabel": "Email",
@@ -271,7 +278,7 @@
       "backToLogin": "Back to log in"
     },
     "errors": {
-      "supabaseNotConfigured": "Supabase is not configured yet. Please add your keys to .env.local first.",
+      "supabaseNotConfigured": "NoteRoom is temporarily unavailable. Please try again shortly.",
       "invalidEmail": "Please enter a valid email address.",
       "emailNotAllowed": "Only @stu.aydin.edu.tr student emails or pre-approved email addresses can sign up.",
       "passwordTooShort": "Password must be at least 8 characters long.",
@@ -335,10 +342,6 @@
       "reorderFailed": "Could not save the new room order. Please try again.",
       "leaveFailed": "Could not leave the room. Please try again.",
       "generic": "Could not join the room. Please try again."
-    },
-    "comingSoon": {
-      "title": "Professor ratings — coming soon!",
-      "description": "Soon you will be able to read and share anonymous course and professor ratings with classmates."
     }
   },
   "room": {

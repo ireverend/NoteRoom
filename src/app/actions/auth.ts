@@ -86,6 +86,7 @@ export interface PasswordResetCompleteResult {
 
 const COOKIE_MAX_AGE = 60 * 60 * 24 * 365;
 const IS_DEV = process.env.NODE_ENV === 'development';
+const COOKIE_SECURE = process.env.NODE_ENV === 'production';
 
 function formatDebugError(error: {
   message?: string;
@@ -193,6 +194,7 @@ async function syncCookiesFromProfile(): Promise<{
       path: '/',
       maxAge: COOKIE_MAX_AGE,
       sameSite: 'lax',
+      secure: COOKIE_SECURE,
     });
   }
 
@@ -201,6 +203,7 @@ async function syncCookiesFromProfile(): Promise<{
       path: '/',
       maxAge: COOKIE_MAX_AGE,
       sameSite: 'lax',
+      secure: COOKIE_SECURE,
     });
     theme = profile.theme;
   }
@@ -210,6 +213,7 @@ async function syncCookiesFromProfile(): Promise<{
       path: '/',
       maxAge: COOKIE_MAX_AGE,
       sameSite: 'lax',
+      secure: COOKIE_SECURE,
     });
     font = profile.font;
   }
