@@ -25,14 +25,11 @@ A site where students keep each course's notes, photos, and PDFs in one place in
 7. Report button on posts and comments. The admin sees reports and can delete content or remove users.
 8. Turkish and English with a language switch, plus a theme choice (dark, light, or follow the device) saved to the user's profile. Works on phone and laptop.
 
-## Not in version 1
-
-Deadlines and exam calendar, "Doctor said" section, auto-translate of notes, past exam collection, global search, study groups, the marketplace, AI features.
 
 ## Safety rules (build these in from the start)
 
 1. The email restriction is enforced in the database (allow only @stu.aydin.edu.tr addresses or exact emails in the SQL-only `allowed_signup_emails` allowlist table), not only in the form.
-2. Row Level Security is on for every table, with tests proving a user cannot read other courses' content or edit other people's data.
+2. Row-level security is on for every table, with tests proving a user cannot read other courses' content or edit other people's data.
 3. Anonymous posts: the real author ID is never sent to normal users' browsers. Only the admin can read it. Verify by checking the network response.
 4. Files go in a private storage bucket. Only members of that course can open them. Limit 10 MB per file. Allow only JPG, PNG, WebP, and PDF.
 5. No secret keys in code or on GitHub. Keys live in .env.local and in Vercel settings. .env files are git-ignored. Only the public Supabase anon key appears in browser code. The service role key is server-only.
@@ -49,43 +46,3 @@ Deadlines and exam calendar, "Doctor said" section, auto-translate of notes, pas
 - post\_files: id, post id, storage path, file type
 - comments: id, post id, author id, is\_anonymous, body, created at
 - reports: id, reporter id, target type, target id, reason, note, status
-
-## Working rules for the agent
-
-- Work in small steps, one feature at a time, and explain what you are doing in plain language.
-- Commit to a git branch after each working step. Never push straight to production.
-- Ask before anything destructive, like deleting files or resetting the database.
-- Tell me exactly what I must do by hand (creating accounts, copying keys) and wait.
-- After each step, give me a short checklist to test it on my phone and laptop.
-
-## Build order
-
-1. Setup, login, language switch (done)
-2. Courses, codes, rooms (done)
-3. Posts with photos and PDFs, fixed categories and optional week (done)
-4. Comments (done)
-5. Reports and moderation (done)
-6. Anonymous posting (done)
-7. Privacy and terms pages, account deletion, backups and launch (current)
-
-## Prompt for step 1
-
-Paste this into Antigravity with SPEC.md in the project:
-
-> Read SPEC.md first. We are doing build step 1 only: project setup, login, and the language switch. Do not build anything from later steps.
->
-> 1. Create a Next.js project with Tailwind CSS, mobile-first and responsive.
-> 2. Set up Supabase Auth with email signup confirmed by a 6-digit code that the user types into the site (no confirm link), and change the Supabase email template so it sends the code. Tell me exactly what I need to create in Supabase and which keys to copy, then wait for me.
-> 3. Enforce in the database that only emails ending in @stu.aydin.edu.tr can sign up (a database-level check, not only the form), and show a clear error on the form too.
-> 4. Create the profiles table with a role column (member or admin, default member) and turn on Row Level Security so each user can only read and edit their own profile.
-> 5. Build sign up with a code-entry screen, log in, log out, and a simple logged-in home page.
-> 6. Add Turkish and English with a language switch, using a standard i18n library. All interface text goes in translation files, nothing hard-coded. Also add a dark, light, or follow-device theme toggle in the header, saved in the profile (a theme column) and defaulting to the device setting.
-> 7. Put keys in .env.local, make sure .env files are in .gitignore, and give me a .env.example.
-> 8. Initialize git, commit on a branch, and explain how to push to GitHub.
->
-> Explain each step in plain language as you go, ask before anything destructive, and finish with a checklist I can use to test sign up, the wrong-email rejection, the code email arriving, and the language switch and theme toggle on my phone and laptop.
-
-## Still open
-
-- Review drafted text on /privacy and /terms (replace placeholder name and contact email before launch)
-- Turn on automatic database backups before real users join
